@@ -2,63 +2,65 @@
 
 ## Overview
 
-This project is a native Android application for generating images from either
-written prompts or audio input. A user provides an idea as text or speech, and
-the app works with a Python API backend to turn that input into an image and
-make the result available on the mobile device.
+This repository contains a full-stack mobile application system for generating images from written text prompts or voice audio input.
 
-The Android client is built with **Java** and **XML**. Java implements the
-application behavior, while XML defines the Android user interface. The Python
-backend provides the API that connects the mobile app to the image-generation
-processing.
+The project is organized as a monorepo containing:
+- **`mobile/`**: Native Android application (Java & XML).
+- **`backend/`**: Python FastAPI backend service, integrated with Supabase and Cloudflare R2.
 
-## How it works
+---
 
-At a high level, the application follows this flow:
+## 🏗 Technology Stack
 
-1. The user enters a text prompt or provides audio.
-2. The Android app sends the input to the Python API.
-3. The backend processes the request and generates an image.
-4. The app receives the result and presents it to the user.
-
-The exact audio handling, image-generation model, API routes, and response
-format depend on the backend implementation.
-
-## Technology stack
-
-| Component | Technology | Responsibility |
+| Component | Technology | Description |
 | --- | --- | --- |
-| Mobile application | Android, Java | App behavior and communication with the API |
-| User interface | Android XML layouts | Screens and UI elements |
-| Backend | Python API | Receives input and handles image-generation requests |
+| **Mobile App** | Android (Java / XML) | Native user interface, voice recording, prompt entry, & image display |
+| **Backend API** | Python (FastAPI, Uvicorn) | Handles API endpoints, audio processing, and AI model orchestration |
+| **Database** | Supabase (PostgreSQL) | Stores user records, prompt history, and generation metadata |
+| **Object Storage** | Cloudflare R2 | S3-compatible cloud storage for generated images & audio files |
 
-## Project structure
+---
 
-This repository currently contains the project README and license; Android
-application and Python backend source files are not included in this checkout.
-As a result, implementation-specific details such as package names, API
-endpoints, model requirements, and build configuration are not available here.
+## 📁 Project Structure
 
-## Running the application
+```
+ImageGeneration/
+├── mobile/                  # Android Native App (Java/XML)
+│   ├── app/
+│   ├── build.gradle.kts
+│   └── settings.gradle.kts
+├── backend/                 # Python FastAPI Backend
+│   ├── main.py              # Application entry point
+│   ├── config.py            # Settings & Environment variables loader
+│   ├── requirements.txt     # Dependencies (FastAPI, Supabase, boto3, etc.)
+│   ├── .env.example         # Environment template for Supabase & Cloudflare R2 credentials
+│   └── README.md            # Detailed backend & database setup documentation
+├── .gitignore
+├── LICENSE
+└── README.md
+```
 
-When the Android and backend source projects are available:
+---
 
-1. Open the Android project in Android Studio and install the SDK version
-   required by that project.
-2. Start the Python API using its own setup instructions and note the address
-   where it is listening.
-3. Configure the Android app to use that API address. For an Android emulator,
-   the host machine may need to be reached using the emulator's host address
-   rather than `localhost`.
-4. Build and run the app on an emulator or Android device, and provide a text
-   prompt or audio input to try image generation.
+## 🚀 Getting Started
 
-This repository does not currently include the source code or configuration
-needed to execute these steps.
+### 1. Mobile App Setup (`mobile/`)
+1. Open the `mobile/` directory in **Android Studio**.
+2. Sync Gradle dependencies and build the project.
+3. Update the API base URL in the app to target your local FastAPI server (e.g. `http://10.0.2.2:8000` for Android Emulator).
 
-## Development notes
+### 2. Backend Setup (`backend/`)
+1. Navigate to `backend/` and follow the instructions in [`backend/README.md`](file:///Users/apple/AndroidStudioProjects/ImageGeneration/backend/README.md).
+2. Copy `.env.example` to `.env` and configure your **Supabase** and **Cloudflare R2** credentials.
+3. Install dependencies and start the server:
+   ```bash
+   pip install -r requirements.txt
+   uvicorn main:app --reload
+   ```
 
-- Keep the API contract consistent between the Android client and Python
-  backend when changing request inputs or image responses.
-- Use a reachable backend URL for the selected device or emulator.
-- Do not commit credentials or private service URLs to the repository.
+---
+
+## 🔒 Security Notice
+
+- Never commit real secrets, API keys, or `.env` files to Git.
+- Use `.env.example` to document required configuration variables without exposing credentials.

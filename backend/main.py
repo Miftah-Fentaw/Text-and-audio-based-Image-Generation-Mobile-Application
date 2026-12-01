@@ -1,8 +1,15 @@
 from fastapi import FastAPI
+from config import settings
 
-app = FastAPI()
+app = FastAPI(
+    title="Text & Audio Image Generation API",
+    debug=settings.DEBUG,
+)
 
 
 @app.get("/")
 def read_root():
-    return {"message": "FastAPI backend initialized"}
+    return {
+        "status": "online",
+        "message": "Text & Audio Image Generation API is running",
+    }

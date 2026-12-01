@@ -1,2 +1,12 @@
 fastapi
 uvicorn[standard]
+python-dotenv
+pydantic
+
+# Database (Supabase / PostgreSQL)
+supabase
+psycopg2-binary
+sqlalchemy
+
+# Cloud Object Storage (Cloudflare R2 / S3 API)
+boto3
