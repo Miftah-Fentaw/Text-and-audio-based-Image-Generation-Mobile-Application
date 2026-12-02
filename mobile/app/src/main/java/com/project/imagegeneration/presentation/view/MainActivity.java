@@ -1,9 +1,9 @@
 package com.project.imagegeneration.presentation.view;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
-import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -16,9 +16,11 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationView;
 import com.project.imagegeneration.R;
 import com.project.imagegeneration.presentation.view.about.AboutFragment;
+import com.project.imagegeneration.presentation.view.auth.AuthActivity;
 import com.project.imagegeneration.presentation.view.browse.BrowseFragment;
 import com.project.imagegeneration.presentation.view.history.HistoryFragment;
 import com.project.imagegeneration.presentation.view.home.HomeFragment;
+import com.project.imagegeneration.presentation.view.onboarding.OnboardingActivity;
 import com.project.imagegeneration.presentation.view.profile.ProfileFragment;
 import com.project.imagegeneration.presentation.view.settings.SettingsFragment;
 
@@ -30,6 +32,15 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Check if onboarding is completed; if not, launch OnboardingActivity
+        boolean isOnboardingComplete = getSharedPreferences("app_prefs", MODE_PRIVATE).getBoolean("onboarding_complete", false);
+        if (!isOnboardingComplete) {
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+            return;
+        }
+
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
 
@@ -77,8 +88,6 @@ public class MainActivity extends AppCompatActivity {
             if (itemId == R.id.nav_drawer_home) {
                 loadFragment(new HomeFragment());
                 bottomNavigationView.setSelectedItemId(R.id.nav_home);
-            } else if (itemId == NavDrawerBrowse(itemId)) {
-                // handled below
             } else if (itemId == R.id.nav_drawer_browse) {
                 loadFragment(new BrowseFragment());
                 bottomNavigationView.setSelectedItemId(R.id.nav_browse);
@@ -91,15 +100,13 @@ public class MainActivity extends AppCompatActivity {
                 loadFragment(new AboutFragment());
             } else if (itemId == R.id.nav_drawer_signout) {
                 Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, AuthActivity.class));
+                finish();
             }
 
             drawerLayout.closeDrawers();
             return true;
         });
-    }
-
-    private int NavDrawerBrowse(int itemId) {
-        return itemId;
     }
 
     private void loadFragment(Fragment fragment) {

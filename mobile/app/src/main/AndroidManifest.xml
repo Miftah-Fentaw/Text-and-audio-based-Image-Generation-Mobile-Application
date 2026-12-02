@@ -17,6 +17,17 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.ImageGeneration">
+
+        <activity
+            android:name=".presentation.view.onboarding.OnboardingActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".presentation.view.auth.AuthActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".presentation.view.MainActivity"
             android:exported="true"
