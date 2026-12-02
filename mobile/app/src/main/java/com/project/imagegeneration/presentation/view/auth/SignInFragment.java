@@ -1,5 +1,6 @@
 package com.project.imagegeneration.presentation.view.auth;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -37,7 +38,11 @@ public class SignInFragment extends Fragment {
                 return;
             }
 
-            // Simulate successful sign-in
+            requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("user_logged_in", true)
+                    .apply();
+
             Toast.makeText(requireContext(), "Sign in successful!", Toast.LENGTH_SHORT).show();
             startActivity(new Intent(requireContext(), MainActivity.class));
             requireActivity().finish();

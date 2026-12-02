@@ -19,6 +19,16 @@
         android:theme="@style/Theme.ImageGeneration">
 
         <activity
+            android:name=".presentation.view.splash.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".presentation.view.onboarding.OnboardingActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize" />
@@ -31,13 +41,7 @@
         <activity
             android:name=".presentation.view.MainActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
