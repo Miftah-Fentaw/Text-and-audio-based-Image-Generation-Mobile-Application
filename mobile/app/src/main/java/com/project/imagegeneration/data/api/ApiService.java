@@ -11,6 +11,7 @@ import retrofit2.http.GET;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.Part;
+import retrofit2.http.Path;
 
 public interface ApiService {
 
@@ -20,6 +21,9 @@ public interface ApiService {
     @Multipart
     @POST("api/generate/audio")
     Call<GenerationResponseDto> generateFromAudio(@Part MultipartBody.Part audioFile);
+
+    @GET("api/generations/{id}")
+    Call<GenerationResponseDto> getGeneration(@Path("id") String id);
 
     @GET("api/history")
     Call<HistoryResponseDto> getHistory();
