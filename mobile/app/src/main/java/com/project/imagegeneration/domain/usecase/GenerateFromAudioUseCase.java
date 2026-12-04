@@ -1,5 +1,7 @@
 package com.project.imagegeneration.domain.usecase;
 
+import androidx.annotation.Nullable;
+
 import com.project.imagegeneration.domain.model.GenerationResult;
 import com.project.imagegeneration.domain.repository.ImageRepository;
 
@@ -13,11 +15,12 @@ public class GenerateFromAudioUseCase {
         this.imageRepository = imageRepository;
     }
 
-    public void execute(File audioFile, ImageRepository.Callback<GenerationResult> callback) {
+    @Nullable
+    public ImageRepository.Job execute(File audioFile, ImageRepository.Callback<GenerationResult> callback) {
         if (audioFile == null || !audioFile.exists()) {
-            callback.onError("Audio file does not exist");
-            return;
+            callback.onError("The recording is no longer available. Record it again.");
+            return null;
         }
-        imageRepository.generateFromAudio(audioFile, callback);
+        return imageRepository.generateFromAudio(audioFile, callback);
     }
 }
