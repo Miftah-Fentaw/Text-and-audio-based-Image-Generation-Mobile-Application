@@ -78,3 +78,5 @@ CREATE INDEX IF NOT EXISTS idx_generations_created_at ON generations(created_at 
 | `/api/generate/audio` | `POST` | Transcribe audio & generate image |
 | `/api/history` | `GET` | Fetch generation history for mobile user |
 | `/api/generations/{id}` | `GET` | Fetch status/details for specific generation ID |
+
+Only `/` exists so far. The requests and answers the Android app expects from the other routes are described in [`mobile/docs/api.md`](../mobile/docs/api.md).
