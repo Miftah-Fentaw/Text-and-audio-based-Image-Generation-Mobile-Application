@@ -1,32 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:background="@color/screen_background"
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Settings"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="24dp" />
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_header" />
 
-    <Switch
-        android:id="@+id/switch_dark_mode"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Dark Mode"
-        android:textSize="16sp"
-        android:paddingBottom="16dp" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
-    <Switch
-        android:id="@+id/switch_notifications"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Enable Push Notifications"
-        android:textSize="16sp"
-        android:paddingBottom="16dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="32dp">
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:background="@drawable/bg_surface_card"
+                android:clipToOutline="true"
+                android:orientation="vertical"
+                android:outlineProvider="background"
+                android:paddingVertical="6dp">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_dark_mode"
+                    style="@style/Widget.Material3.CompoundButton.MaterialSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="16dp"
+                    android:minHeight="56dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/dark_mode"
+                    android:textAppearance="@style/Text.MediaHub.Body"
+                    app:drawableStartCompat="@drawable/ic_moon"
+                    app:drawableTint="@color/link" />
+
+                <TextView
+                    android:id="@+id/row_clear"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/clear_creations"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_delete" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_surface_card"
+                android:clipToOutline="true"
+                android:orientation="vertical"
+                android:outlineProvider="background"
+                android:paddingVertical="6dp">
+
+                <TextView
+                    android:id="@+id/row_privacy"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/privacy_policy"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_shield" />
+
+                <TextView
+                    android:id="@+id/row_terms"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/terms_of_service"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_document" />
+
+                <TextView
+                    android:id="@+id/row_about"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/about"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_info" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/version"
+                style="@style/Text.MediaHub.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>
