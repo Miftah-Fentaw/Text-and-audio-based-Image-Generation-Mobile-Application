@@ -1,59 +1,73 @@
 package com.project.imagegeneration.presentation.view.auth;
 
-import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.project.imagegeneration.R;
-import com.project.imagegeneration.presentation.view.MainActivity;
+import com.project.imagegeneration.databinding.FragmentSignUpBinding;
+import com.project.imagegeneration.presentation.state.UiState;
+import com.project.imagegeneration.presentation.view.Ui;
+import com.project.imagegeneration.presentation.viewmodel.AuthViewModel;
+import com.project.imagegeneration.util.Validators;
 
 public class SignUpFragment extends Fragment {
+
+    private FragmentSignUpBinding binding;
+    private AuthViewModel viewModel;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_sign_up, container, false);
+        binding = FragmentSignUpBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
 
-        EditText etName = view.findViewById(R.id.et_name);
-        EditText etEmail = view.findViewById(R.id.et_email);
-        EditText etPassword = view.findViewById(R.id.et_password);
-        Button btnSignUp = view.findViewById(R.id.btn_sign_up);
-        Button btnGoToSignIn = view.findViewById(R.id.btn_go_to_signin);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        Ui.insetTopMargin(binding.dots);
+        Ui.padBottom(binding.sheet);
+        AuthActivity activity = (AuthActivity) requireActivity();
+        Ui.matchStatusBarToBackground(activity);
 
-        btnSignUp.setOnClickListener(v -> {
-            String name = etName.getText().toString().trim();
-            String email = etEmail.getText().toString().trim();
-            String password = etPassword.getText().toString().trim();
-
-            if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
-                Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show();
-                return;
+        viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
+        viewModel.getState().observe(getViewLifecycleOwner(), state -> {
+            binding.btnSignUp.setEnabled(state.getStatus() != UiState.Status.LOADING);
+            if (state.getStatus() == UiState.Status.SUCCESS) {
+                activity.openApp();
+            } else if (state.getStatus() == UiState.Status.ERROR) {
+                binding.tilEmail.setError(state.getErrorMessage());
             }
-
-            requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                    .edit()
-                    .putBoolean("user_logged_in", true)
-                    .apply();
-
-            Toast.makeText(requireContext(), "Account created successfully!", Toast.LENGTH_SHORT).show();
-            startActivity(new Intent(requireContext(), MainActivity.class));
-            requireActivity().finish();
         });
 
-        btnGoToSignIn.setOnClickListener(v -> {
-            requireActivity().getSupportFragmentManager().popBackStack();
-        });
+        binding.btnSignUp.setOnClickListener(v -> submit());
+        Ui.onDone(binding.etPassword, this::submit);
+        binding.btnGoToSignin.setOnClickListener(v -> activity.show(new SignInFragment()));
+    }
 
-        return view;
+    private void submit() {
+        String name = binding.etName.getText().toString().trim();
+        String email = binding.etEmail.getText().toString().trim();
+        String password = binding.etPassword.getText().toString();
+
+        // Not short-circuited, so that every problem is shown at once
+        boolean valid = Ui.check(binding.tilName, !name.isEmpty(), R.string.error_name)
+                & Ui.check(binding.tilEmail, Validators.isEmail(email), R.string.error_email)
+                & Ui.check(binding.tilPassword, Validators.isLongEnough(password), R.string.error_password_length);
+        if (valid) {
+            viewModel.signUp(name, email, password);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }
