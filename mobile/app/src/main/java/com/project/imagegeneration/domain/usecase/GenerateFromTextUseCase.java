@@ -1,5 +1,7 @@
 package com.project.imagegeneration.domain.usecase;
 
+import androidx.annotation.Nullable;
+
 import com.project.imagegeneration.domain.model.GenerationResult;
 import com.project.imagegeneration.domain.repository.ImageRepository;
 
@@ -11,11 +13,12 @@ public class GenerateFromTextUseCase {
         this.imageRepository = imageRepository;
     }
 
-    public void execute(String prompt, ImageRepository.Callback<GenerationResult> callback) {
+    @Nullable
+    public ImageRepository.Job execute(String prompt, ImageRepository.Callback<GenerationResult> callback) {
         if (prompt == null || prompt.trim().isEmpty()) {
-            callback.onError("Prompt cannot be empty");
-            return;
+            callback.onError("Describe what you want to see first.");
+            return null;
         }
-        imageRepository.generateFromText(prompt.trim(), callback);
+        return imageRepository.generateFromText(prompt.trim(), callback);
     }
 }
