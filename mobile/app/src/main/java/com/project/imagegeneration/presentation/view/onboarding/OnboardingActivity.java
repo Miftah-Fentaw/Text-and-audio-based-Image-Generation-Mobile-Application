@@ -1,51 +1,33 @@
 package com.project.imagegeneration.presentation.view.onboarding;
 
-import android.content.Intent;
+import android.graphics.Paint;
 import android.os.Bundle;
-import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.viewpager2.widget.ViewPager2;
+import androidx.core.view.WindowCompat;
 
-import com.project.imagegeneration.R;
-import com.project.imagegeneration.presentation.view.auth.AuthActivity;
+import com.project.imagegeneration.databinding.ActivityOnboardingBinding;
+import com.project.imagegeneration.presentation.view.Ui;
+import com.project.imagegeneration.presentation.view.intro.IntroActivity;
+import com.project.imagegeneration.presentation.view.legal.LegalActivity;
 
+/** The welcome screen, shown until the user starts for the first time. */
 public class OnboardingActivity extends AppCompatActivity {
-
-    private ViewPager2 viewPager;
-    private Button btnNext, btnSkip;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_onboarding);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        ActivityOnboardingBinding binding = ActivityOnboardingBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        Ui.matchStatusBarToBackground(this);
+        Ui.insetTopMargin(binding.dots);
+        Ui.padBottom(binding.sheet);
 
-        viewPager = findViewById(R.id.view_pager_onboarding);
-        btnNext = findViewById(R.id.btn_next);
-        btnSkip = findViewById(R.id.btn_skip);
-
-        OnboardingPagerAdapter adapter = new OnboardingPagerAdapter();
-        viewPager.setAdapter(adapter);
-
-        btnNext.setOnClickListener(v -> {
-            int currentItem = viewPager.getCurrentItem();
-            if (currentItem < 2) {
-                viewPager.setCurrentItem(currentItem + 1);
-            } else {
-                finishOnboarding();
-            }
-        });
-
-        btnSkip.setOnClickListener(v -> finishOnboarding());
-    }
-
-    private void finishOnboarding() {
-        getSharedPreferences("app_prefs", MODE_PRIVATE)
-                .edit()
-                .putBoolean("onboarding_complete", true)
-                .apply();
-
-        startActivity(new Intent(this, AuthActivity.class));
-        finish();
+        binding.btnStart.setOnClickListener(v -> IntroActivity.openFirstRun(this));
+        binding.btnPrivacy.setPaintFlags(binding.btnPrivacy.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        binding.btnTerms.setPaintFlags(binding.btnTerms.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        binding.btnPrivacy.setOnClickListener(v -> LegalActivity.openPrivacy(this));
+        binding.btnTerms.setOnClickListener(v -> LegalActivity.openTerms(this));
     }
 }
