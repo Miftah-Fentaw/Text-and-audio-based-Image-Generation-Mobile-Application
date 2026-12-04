@@ -10,6 +10,9 @@ public class GenerationResponseDto {
     @SerializedName("prompt_text")
     private String promptText;
 
+    @SerializedName("input_type")
+    private String inputType;
+
     @SerializedName("image_url")
     private String imageUrl;
 
@@ -28,6 +31,11 @@ public class GenerationResponseDto {
 
     public String getPromptText() {
         return promptText;
+    }
+
+    /** "text" or "audio" */
+    public String getInputType() {
+        return inputType;
     }
 
     public String getImageUrl() {
