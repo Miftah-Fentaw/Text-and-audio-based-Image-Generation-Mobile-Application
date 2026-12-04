@@ -2,13 +2,13 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="@color/splash_background">
 
     <ImageView
         android:id="@+id/iv_splash_gif"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:contentDescription="Splash Animation" />
+        android:contentDescription="@string/app_name"
+        android:scaleType="fitCenter" />
 
 </FrameLayout>
