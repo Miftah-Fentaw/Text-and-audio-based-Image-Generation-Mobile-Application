@@ -13,9 +13,14 @@ public interface ImageRepository {
         void onError(String errorMessage);
     }
 
-    void generateFromText(String prompt, Callback<GenerationResult> callback);
+    /** A running request. No callback is delivered after it is cancelled. */
+    interface Job {
+        void cancel();
+    }
 
-    void generateFromAudio(File audioFile, Callback<GenerationResult> callback);
+    Job generateFromText(String prompt, Callback<GenerationResult> callback);
+
+    Job generateFromAudio(File audioFile, Callback<GenerationResult> callback);
 
     void getHistory(Callback<List<HistoryItem>> callback);
 }
