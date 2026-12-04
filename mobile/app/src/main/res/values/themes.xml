@@ -1,9 +1,41 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
     <style name="Base.Theme.ImageGeneration" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/orange</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/peach</item>
+        <item name="colorOnPrimaryContainer">@color/brown</item>
+        <item name="colorSecondary">@color/orange_accent</item>
+        <item name="colorOnSecondary">@color/brown</item>
+        <item name="colorSecondaryContainer">@color/peach</item>
+        <item name="colorOnSecondaryContainer">@color/brown</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/surface</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/text_secondary</item>
+        <item name="colorError">@color/error</item>
+        <item name="android:colorBackground">@color/screen_background</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+        <item name="android:windowBackground">@color/screen_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MediaHub.Dialog</item>
     </style>
 
     <style name="Theme.ImageGeneration" parent="Base.Theme.ImageGeneration" />
+
+    <!-- The splash animation has a light background baked in, so this screen is always light. -->
+    <style name="Theme.ImageGeneration.Splash">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="ThemeOverlay.MediaHub.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorPrimary">@color/link</item>
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
 </resources>
