@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="screen_background">#1E1716</color>
+    <color name="surface">#2E2422</color>
+    <color name="tile">#4D3C38</color>
+    <color name="gold">#E3B23C</color>
+    <color name="text_primary">#F7EDE6</color>
+    <color name="text_secondary">#C9B5AC</color>
+    <color name="error">#FFB4AB</color>
+    <color name="link">#FE9A6C</color>
+</resources>
