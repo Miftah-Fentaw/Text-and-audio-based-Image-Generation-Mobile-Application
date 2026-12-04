@@ -1,34 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <group android:checkableBehavior="single">
+    <group android:id="@+id/group_main">
         <item
-            android:id="@+id/nav_drawer_home"
-            android:icon="@android:drawable/ic_menu_edit"
-            android:title="Generate Home" />
+            android:id="@+id/nav_drawer_gallery"
+            android:icon="@drawable/ic_image"
+            android:title="@string/nav_gallery" />
         <item
-            android:id="@+id/nav_drawer_browse"
-            android:icon="@android:drawable/ic_menu_gallery"
-            android:title="Browse Gallery" />
+            android:id="@+id/nav_drawer_ideas"
+            android:icon="@drawable/ic_heart"
+            android:title="@string/saved_ideas" />
         <item
-            android:id="@+id/nav_drawer_history"
-            android:icon="@android:drawable/ic_menu_recent_history"
-            android:title="My History" />
+            android:id="@+id/nav_drawer_how"
+            android:icon="@drawable/ic_help"
+            android:title="@string/how_it_works" />
         <item
             android:id="@+id/nav_drawer_settings"
-            android:icon="@android:drawable/ic_menu_manage"
-            android:title="Settings" />
+            android:icon="@drawable/ic_settings"
+            android:title="@string/settings" />
         <item
             android:id="@+id/nav_drawer_about"
-            android:icon="@android:drawable/ic_menu_info_details"
-            android:title="About &amp; Help" />
+            android:icon="@drawable/ic_info"
+            android:title="@string/about" />
     </group>
-
-    <item android:title="Account">
-        <menu>
-            <item
-                android:id="@+id/nav_drawer_signout"
-                android:icon="@android:drawable/ic_lock_power_off"
-                android:title="Sign Out" />
-        </menu>
-    </item>
+    <group android:id="@+id/group_account">
+        <item
+            android:id="@+id/nav_drawer_signout"
+            android:icon="@drawable/ic_logout"
+            android:title="@string/sign_out" />
+    </group>
 </menu>
