@@ -1,156 +1,88 @@
 package com.project.imagegeneration.presentation.view.home;
 
-import android.Manifest;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ImageView;
-import android.widget.ProgressBar;
-import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.GridLayoutManager;
 
-import com.bumptech.glide.Glide;
 import com.project.imagegeneration.R;
-import com.project.imagegeneration.data.audio.AudioRecorder;
-import com.project.imagegeneration.domain.model.GenerationResult;
-import com.project.imagegeneration.presentation.state.UiState;
-import com.project.imagegeneration.presentation.viewmodel.ImageGenerationViewModel;
+import com.project.imagegeneration.databinding.FragmentHomeBinding;
+import com.project.imagegeneration.domain.model.HistoryItem;
+import com.project.imagegeneration.domain.model.Idea;
+import com.project.imagegeneration.presentation.adapter.CreationAdapter;
+import com.project.imagegeneration.presentation.adapter.IdeaAdapter;
+import com.project.imagegeneration.presentation.adapter.StyleAdapter;
+import com.project.imagegeneration.presentation.view.Navigator;
+import com.project.imagegeneration.presentation.view.Ui;
+import com.project.imagegeneration.presentation.view.creations.CreationFragment;
+import com.project.imagegeneration.presentation.view.ideas.IdeaFragment;
+import com.project.imagegeneration.presentation.view.intro.IntroActivity;
+import com.project.imagegeneration.util.ServiceLocator;
 
-import java.io.File;
-import java.io.IOException;
+import java.util.List;
 
+/** Where every image starts: type it, say it, pick a style or borrow an idea. */
 public class HomeFragment extends Fragment {
 
-    private static final int REQUEST_AUDIO_PERMISSION_CODE = 200;
+    private static final int COLUMNS = 3;
+    private static final int IDEAS_SHOWN = 6;
 
-    private EditText etPrompt;
-    private Button btnGenerateText;
-    private Button btnRecordAudio;
-    private Button btnGenerateAudio;
-    private ProgressBar progressBar;
-    private TextView tvStatus;
-    private ImageView ivResult;
-
-    private ImageGenerationViewModel viewModel;
-    private AudioRecorder audioRecorder;
-    private File recordedAudioFile;
-    private boolean isRecording = false;
+    private FragmentHomeBinding binding;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_home, container, false);
+        binding = FragmentHomeBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
 
-        etPrompt = view.findViewById(R.id.et_prompt);
-        btnGenerateText = view.findViewById(R.id.btn_generate_text);
-        btnRecordAudio = view.findViewById(R.id.btn_record_audio);
-        btnGenerateAudio = view.findViewById(R.id.btn_generate_audio);
-        progressBar = view.findViewById(R.id.progress_bar);
-        tvStatus = view.findViewById(R.id.tv_status);
-        ivResult = view.findViewById(R.id.iv_result);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        Navigator navigator = Navigator.from(this);
 
-        audioRecorder = new AudioRecorder();
-        viewModel = new ViewModelProvider(requireActivity()).get(ImageGenerationViewModel.class);
+        // The box on this screen only leads to the real one in Create
+        Ui.padTop(binding.promptBar.header);
+        binding.promptBar.etSearch.setHint(R.string.prompt_hint);
+        binding.promptBar.etSearch.setFocusable(false);
+        binding.promptBar.etSearch.setOnClickListener(v -> navigator.openTyping(null, null));
+        binding.promptBar.btnSearch.setImageResource(R.drawable.ic_sparkle);
+        binding.promptBar.btnSearch.setContentDescription(getString(R.string.create_image));
+        binding.promptBar.btnSearch.setOnClickListener(v -> navigator.openTyping(null, null));
+        binding.promptBar.btnMenu.setOnClickListener(v -> navigator.openMenu());
 
-        viewModel.getGenerationState().observe(getViewLifecycleOwner(), this::handleUiState);
+        binding.banner.setOnClickListener(v -> IntroActivity.open(requireContext()));
+        binding.cardType.setOnClickListener(v -> navigator.openTyping(null, null));
+        binding.cardSay.setOnClickListener(v -> navigator.openSpeaking());
 
-        btnGenerateText.setOnClickListener(v -> {
-            String prompt = etPrompt.getText().toString();
-            viewModel.generateFromText(prompt);
+        binding.recyclerStyles.setLayoutManager(new GridLayoutManager(requireContext(), 4));
+        binding.recyclerStyles.setAdapter(new StyleAdapter(style -> navigator.openTyping(null, style)));
+
+        CreationAdapter latest = new CreationAdapter(item -> navigator.open(CreationFragment.newInstance(item)));
+        binding.recyclerLatest.setLayoutManager(new GridLayoutManager(requireContext(), COLUMNS));
+        binding.recyclerLatest.setAdapter(latest);
+        binding.btnGallery.setOnClickListener(v -> navigator.selectTab(Navigator.Tab.GALLERY));
+        ServiceLocator.library().getCreations().observe(getViewLifecycleOwner(), items -> {
+            List<HistoryItem> newest = items.subList(0, Math.min(COLUMNS, items.size()));
+            latest.setItems(newest);
+            Ui.show(binding.latest, !newest.isEmpty());
         });
 
-        btnRecordAudio.setOnClickListener(v -> {
-            if (checkAudioPermission()) {
-                toggleAudioRecording();
-            } else {
-                requestAudioPermission();
-            }
-        });
-
-        btnGenerateAudio.setOnClickListener(v -> {
-            if (recordedAudioFile != null && recordedAudioFile.exists()) {
-                viewModel.generateFromAudio(recordedAudioFile);
-            }
-        });
-
-        return view;
+        List<Idea> all = ServiceLocator.ideas().getIdeas();
+        IdeaAdapter ideas = new IdeaAdapter(idea -> navigator.open(IdeaFragment.newInstance(idea.getId())));
+        ideas.setIdeas(all.subList(0, Math.min(IDEAS_SHOWN, all.size())));
+        binding.recyclerIdeas.setLayoutManager(new GridLayoutManager(requireContext(), COLUMNS));
+        binding.recyclerIdeas.setAdapter(ideas);
+        binding.btnIdeas.setOnClickListener(v -> navigator.selectTab(Navigator.Tab.EXPLORE));
     }
 
-    private void toggleAudioRecording() {
-        if (!isRecording) {
-            try {
-                audioRecorder.startRecording(requireContext());
-                isRecording = true;
-                btnRecordAudio.setText("Stop Recording");
-                btnGenerateAudio.setEnabled(false);
-                Toast.makeText(requireContext(), "Recording started...", Toast.LENGTH_SHORT).show();
-            } catch (IOException e) {
-                Toast.makeText(requireContext(), "Failed to start recording", Toast.LENGTH_SHORT).show();
-            }
-        } else {
-            recordedAudioFile = audioRecorder.stopRecording();
-            isRecording = false;
-            btnRecordAudio.setText("Record Audio");
-            if (recordedAudioFile != null && recordedAudioFile.exists()) {
-                btnGenerateAudio.setEnabled(true);
-                Toast.makeText(requireContext(), "Recording saved!", Toast.LENGTH_SHORT).show();
-            }
-        }
-    }
-
-    private void handleUiState(UiState<GenerationResult> state) {
-        switch (state.getStatus()) {
-            case LOADING:
-                progressBar.setVisibility(View.VISIBLE);
-                tvStatus.setVisibility(View.GONE);
-                btnGenerateText.setEnabled(false);
-                btnGenerateAudio.setEnabled(false);
-                break;
-            case SUCCESS:
-                progressBar.setVisibility(View.GONE);
-                btnGenerateText.setEnabled(true);
-                if (recordedAudioFile != null && recordedAudioFile.exists()) {
-                    btnGenerateAudio.setEnabled(true);
-                }
-                if (state.getData() != null && state.getData().getImageUrl() != null) {
-                    Glide.with(this)
-                            .load(state.getData().getImageUrl())
-                            .into(ivResult);
-                }
-                break;
-            case ERROR:
-                progressBar.setVisibility(View.GONE);
-                tvStatus.setVisibility(View.VISIBLE);
-                tvStatus.setText(state.getErrorMessage());
-                btnGenerateText.setEnabled(true);
-                if (recordedAudioFile != null && recordedAudioFile.exists()) {
-                    btnGenerateAudio.setEnabled(true);
-                }
-                break;
-            case IDLE:
-            default:
-                progressBar.setVisibility(View.GONE);
-                tvStatus.setVisibility(View.GONE);
-                break;
-        }
-    }
-
-    private boolean checkAudioPermission() {
-        return ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private void requestAudioPermission() {
-        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_AUDIO_PERMISSION_CODE);
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }
