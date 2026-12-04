@@ -1,5 +1,6 @@
 package com.project.imagegeneration.data.api;
 
+import com.project.imagegeneration.BuildConfig;
 import com.project.imagegeneration.util.Constants;
 
 import java.util.concurrent.TimeUnit;
@@ -16,7 +17,10 @@ public class ApiClient {
     public static ApiService getApiService() {
         if (retrofit == null) {
             HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor();
-            loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+            // Not the bodies: they hold the recordings
+            loggingInterceptor.setLevel(BuildConfig.DEBUG
+                    ? HttpLoggingInterceptor.Level.BASIC
+                    : HttpLoggingInterceptor.Level.NONE);
 
             OkHttpClient okHttpClient = new OkHttpClient.Builder()
                     .connectTimeout(Constants.CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
