@@ -1,3 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Image Generation</string>
+    <string name="app_name">Media Hub</string>
+
+    <!-- Shared -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="see_all">See all</string>
+
+    <!-- Welcome -->
+    <string name="welcome">welcome</string>
+    <string name="welcome_title">WELCOME TO\nMEDIA HUB</string>
+    <string name="welcome_message">Type or say what you imagine, and AI turns it into an image.</string>
+    <string name="lets_start">Let’s Start</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="terms_of_service">Terms of service</string>
+
+    <!-- How it works -->
+    <string name="how_it_works">How it works</string>
+    <string name="intro_type_title">Type it</string>
+    <string name="intro_type_message">Write what you want to see in your own words. Pick a style too: photo, watercolor, 3D, pixel art and more.</string>
+    <string name="intro_say_title">Say it</string>
+    <string name="intro_say_message">Or tap the microphone and describe your image out loud. Your voice becomes the prompt.</string>
+    <string name="intro_see_title">See it</string>
+    <string name="intro_see_message">AI creates your image. Save it to your photos, share it, or change a few words and try again.</string>
+    <string name="page_position">Step %1$d of %2$d</string>
+    <string name="skip">Skip</string>
+    <string name="close">Close</string>
+    <string name="got_it">Got it</string>
+
+    <!-- Account -->
+    <string name="welcome_to">Welcome to</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="name">Name</string>
+    <string name="name_hint">First Last Name</string>
+    <string name="email">Email</string>
+    <string name="email_hint">sample@gmail.com</string>
+    <string name="password">Password</string>
+    <string name="password_hint">******</string>
+    <string name="next">Next</string>
+    <string name="have_account">Already have an account? <b>Sign in</b></string>
+    <string name="sign_in_to_continue">Sign in to continue</string>
+    <string name="log_in">Log in</string>
+    <string name="login">Login</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="create_account">Create account</string>
+    <string name="reset_password">Reset password</string>
+    <string name="reset_password_message">Enter the email of an account on this phone and choose a new password.</string>
+    <string name="new_password">New password</string>
+    <string name="save_password">Save password</string>
+    <string name="password_changed">Password changed. Log in with your new password.</string>
+    <string name="error_name">Enter your name</string>
+    <string name="error_email">Enter a valid email address</string>
+    <string name="error_password_length">Use at least 8 characters</string>
+    <string name="error_password_empty">Enter your password</string>
+    <string name="error_email_taken">An account with this email already exists. Sign in instead.</string>
+    <string name="error_wrong_login">Email or password is incorrect</string>
+    <string name="error_no_account">There is no account with this email on this phone</string>
+    <string name="error_wrong_password">Current password is incorrect</string>
+    <string name="error_generic">Something went wrong. Try again.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_create">Create an image</string>
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_profile">Profile</string>
+    <string name="open_menu">Open menu</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_question">Sign out of Media Hub?</string>
+
+    <!-- Home -->
+    <string name="banner_title">Turn words\ninto images</string>
+    <string name="banner_action">See how it works</string>
+    <string name="type_it">Type it</string>
+    <string name="type_it_message">Describe your image in your own words</string>
+    <string name="say_it">Say it</string>
+    <string name="say_it_message">Describe your image out loud</string>
+    <string name="pick_style">Pick a style</string>
+    <string name="latest_images">Your latest images</string>
+    <string name="ideas_to_try">Ideas to try</string>
+
+    <!-- Explore -->
+    <string name="search_hint">Search ideas …</string>
+    <string name="search">Search</string>
+    <string name="theme_all">All</string>
+    <string name="theme_nature">Nature</string>
+    <string name="theme_animals">Animals</string>
+    <string name="theme_places">Places</string>
+    <string name="theme_space">Space</string>
+    <string name="theme_fantasy">Fantasy</string>
+    <string name="theme_food">Food</string>
+    <string name="explore_empty_title">No idea like that yet</string>
+    <string name="explore_empty_message">Make it yourself: use your words as the prompt.</string>
+    <string name="create_it">Create it</string>
+
+    <!-- Idea -->
+    <string name="idea">Idea</string>
+    <!-- Theme, then style -->
+    <string name="idea_details">%1$s · Suggested style: %2$s</string>
+    <string name="idea_picture_note">A drawing of the idea. Yours will be made by AI.</string>
+    <string name="use_prompt">Use this prompt</string>
+    <string name="copy_prompt">Copy prompt</string>
+    <string name="prompt">Prompt</string>
+    <string name="prompt_copied">Prompt copied</string>
+    <string name="save_idea">Save idea</string>
+    <string name="unsave_idea">Remove from saved ideas</string>
+    <string name="saved_ideas">Saved ideas</string>
+    <string name="saved_ideas_empty_title">No saved ideas yet</string>
+    <string name="saved_ideas_empty_message">Tap the heart on an idea to keep it here.</string>
+    <string name="see_ideas">See ideas</string>
+
+    <!-- Prompt ideas -->
+    <string name="idea_garden">Rooftop garden</string>
+    <string name="idea_garden_prompt">A friendly yellow robot watering flowers in a rooftop garden at sunset, with the city behind it</string>
+    <string name="idea_moon">Moon fishing</string>
+    <string name="idea_moon_prompt">An astronaut sitting on a crescent moon, fishing for a glowing star above the clouds</string>
+    <string name="idea_coffee">Highland coffee</string>
+    <string name="idea_coffee_prompt">A traditional coffee ceremony at sunrise in the highlands, a black clay pot steaming next to small white cups</string>
+    <string name="idea_fox">Reading fox</string>
+    <string name="idea_fox_prompt">A fox with round glasses reading an old book by candlelight, with stars outside the window</string>
+    <string name="idea_skycity">Sky city</string>
+    <string name="idea_skycity_prompt">A small city with red roofs on an island floating above the clouds, a waterfall falling off its edge</string>
+    <string name="idea_neon">Neon rain</string>
+    <string name="idea_neon_prompt">A person in a yellow raincoat with a red umbrella on a rainy street at night, lit by neon signs</string>
+    <string name="idea_whale">Star whale</string>
+    <string name="idea_whale_prompt">A giant blue whale swimming through a starry night sky above pink clouds</string>
+    <string name="idea_lighthouse">Lighthouse</string>
+    <string name="idea_lighthouse_prompt">A red and white lighthouse on a rock in a storm, its beam cutting through dark clouds, big waves below</string>
+    <string name="idea_treehouse">Treehouse</string>
+    <string name="idea_treehouse_prompt">A cozy wooden treehouse in a huge old tree at dusk, with warm windows and glowing lanterns</string>
+    <string name="idea_balloons">Hot air balloons</string>
+    <string name="idea_balloons_prompt">Colorful hot air balloons drifting over green hills on a clear morning, soft golden light</string>
+    <string name="idea_planet">Ringed planet</string>
+    <string name="idea_planet_prompt">A tiny explorer with a flag on red dunes, looking up at a huge ringed planet in a purple sky</string>
+    <string name="idea_ramen">Midnight ramen</string>
+    <string name="idea_ramen_prompt">A steaming bowl of ramen with a soft egg and seaweed, seen up close in a warm late night kitchen</string>
+
+    <!-- Create -->
+    <string name="create_image">Create an image</string>
+    <string name="create_question">What do you want to see?</string>
+    <string name="prompt_hint">Describe an image …</string>
+    <string name="need_an_idea">Need an idea?</string>
+    <string name="style">Style</string>
+    <string name="style_any">Any</string>
+    <string name="style_photo">Photo</string>
+    <string name="style_illustration">Illustration</string>
+    <string name="style_3d">3D</string>
+    <string name="style_watercolor">Watercolor</string>
+    <string name="style_sketch">Sketch</string>
+    <string name="style_comic">Comic</string>
+    <string name="style_pixel">Pixel art</string>
+    <string name="generate">Generate</string>
+    <string name="voice_idle">Tap the microphone and describe your image</string>
+    <string name="voice_recording">Listening … tap to stop</string>
+    <string name="voice_ready">Tap to listen, or generate your image</string>
+    <string name="voice_hint">For example: “A whale swimming through the stars, like a watercolor painting.”\nYou have up to one minute.</string>
+    <string name="start_recording">Start recording</string>
+    <string name="stop_recording">Stop recording</string>
+    <string name="play_recording">Play recording</string>
+    <string name="stop_playing">Stop playing</string>
+    <string name="record_again">Record again</string>
+    <string name="recording_failed">The microphone couldn’t record. Try again.</string>
+    <string name="playback_failed">The recording couldn’t be played. Record it again.</string>
+    <string name="microphone_denied">Allow the microphone in your phone’s settings to use your voice.</string>
+    <string name="open_settings">Settings</string>
+    <string name="error_prompt_empty">Describe what you want to see first</string>
+    <string name="creating">Creating your image …</string>
+    <string name="creating_message">This can take a minute. You can look around, and we’ll tell you when it’s ready.</string>
+    <string name="image_ready">Your image is ready</string>
+    <string name="image_not_ready">Your image couldn’t be created</string>
+    <string name="view">View</string>
+
+    <!-- Gallery -->
+    <string name="creation">Your image</string>
+    <!-- Shown for a spoken prompt when the server doesn’t say what it heard -->
+    <string name="voice_image">Voice prompt</string>
+    <string name="spoken">Made with your voice</string>
+    <string name="your_prompt">Your prompt</string>
+    <!-- The date -->
+    <string name="made_by_voice">Spoken · %1$s</string>
+    <string name="made_by_typing">Typed · %1$s</string>
+    <string name="gallery_empty_title">No images yet</string>
+    <string name="gallery_empty_message">Every image you create is kept here.</string>
+    <string name="gallery_offline">Showing the images saved on this phone. The server couldn’t be reached.</string>
+    <string name="save_image">Save</string>
+    <string name="share_image">Share</string>
+    <string name="create_again">Change the prompt and try again</string>
+    <string name="image_saved">Saved to your photos</string>
+    <string name="image_retry">The image couldn’t be loaded. Tap it to try again.</string>
+    <string name="image_failed">The image couldn’t be loaded. Check your connection and try again.</string>
+    <string name="storage_denied">Allow storage access to save images.</string>
+    <string name="delete_creation_question">Remove this image from your gallery?</string>
+
+    <!-- Profile -->
+    <string name="edit_profile">Edit profile</string>
+    <string name="save_changes">Save changes</string>
+    <string name="change_password">Change password</string>
+    <string name="change_password_message">Leave both empty to keep your current password.</string>
+    <string name="current_password">Current password</string>
+    <string name="profile_saved">Profile saved</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="clear_creations">Clear gallery</string>
+    <string name="clear_creations_question">Remove every image from your gallery on this phone?</string>
+    <string name="clear">Clear</string>
+    <string name="creations_cleared">Gallery cleared</string>
+
+    <!-- About -->
+    <string name="about">About &amp; help</string>
+    <string name="version">Version %1$s</string>
+    <string name="about_message">Media Hub makes images from your words. Type a description or say it out loud, and AI creates the picture. Your images stay in your gallery, ready to save, share or try again.</string>
+    <string name="help_type_title">How do I create an image?</string>
+    <string name="help_type_message">Tap the plus button, describe what you want to see and tap Generate.</string>
+    <string name="help_say_title">Can I use my voice?</string>
+    <string name="help_say_message">Yes. Choose Say it, tap the microphone and describe your image. You can listen to the recording before you use it.</string>
+    <string name="help_style_title">What do the styles do?</string>
+    <string name="help_style_message">A style sets the look of a typed image, such as photo, watercolor or pixel art. When you use your voice, just say the style you want.</string>
+    <string name="help_prompt_title">How do I get better results?</string>
+    <string name="help_prompt_message">Name the subject, the place, the light and the mood. For example: a yellow robot watering a rooftop garden at sunset. Explore has more ideas to start from.</string>
+    <string name="help_find_title">Where are my images?</string>
+    <string name="help_find_message">In Gallery. Tap an image to save it to your photos, share it or change its prompt.</string>
+    <string name="help_time_title">How long does it take?</string>
+    <string name="help_time_message">Usually up to a minute. You can look around the app while you wait.</string>
+
+    <!-- Legal. Draft wording that describes what the app does today; have it reviewed before release. -->
+    <string name="privacy_text"><b>What stays on your phone</b>\nYour name, email, saved ideas and the list of your images are stored on this phone. Your password is stored only as a salted hash.\n\n<b>What we send</b>\nWhen you generate an image, the text you type or the voice recording you make is sent to the Media Hub server to create it. The server stores the prompt, the recording and the finished image.\n\n<b>Microphone</b>\nThe microphone is used only while you are recording a voice prompt.\n\n<b>Photos</b>\nMedia Hub adds an image to your photos only when you tap Save.\n\n<b>Removing your data</b>\nYou can remove images from your gallery one by one, or all at once in Settings. Uninstalling the app removes everything stored on the phone.</string>
+    <string name="terms_text"><b>Using Media Hub</b>\nUse Media Hub lawfully and respect other people. Don’t create images that harass, deceive or harm anyone, or that copy work you have no right to use.\n\n<b>Your images</b>\nYou are responsible for what you ask for and for how you use the results. Images are made by AI, so they can be inaccurate or similar to images made for other people.\n\n<b>Availability</b>\nMedia Hub is provided as it is. Image generation may be slow or unavailable at times.\n\n<b>Changes</b>\nThese terms may change as the app grows. The current version is always available in the app.</string>
+
+    <plurals name="count_images">
+        <item quantity="one">Image</item>
+        <item quantity="other">Images</item>
+    </plurals>
+    <plurals name="count_spoken">
+        <item quantity="one">By voice</item>
+        <item quantity="other">By voice</item>
+    </plurals>
+    <plurals name="count_ideas">
+        <item quantity="one">Saved idea</item>
+        <item quantity="other">Saved ideas</item>
+    </plurals>
 </resources>
