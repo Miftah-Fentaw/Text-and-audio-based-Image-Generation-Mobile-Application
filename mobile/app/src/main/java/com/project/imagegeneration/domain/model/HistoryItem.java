@@ -6,12 +6,14 @@ public class HistoryItem {
     private final String promptText;
     private final String imageUrl;
     private final String createdAt;
+    private final boolean fromVoice;
 
-    public HistoryItem(String id, String promptText, String imageUrl, String createdAt) {
+    public HistoryItem(String id, String promptText, String imageUrl, String createdAt, boolean fromVoice) {
         this.id = id;
         this.promptText = promptText;
         this.imageUrl = imageUrl;
         this.createdAt = createdAt;
+        this.fromVoice = fromVoice;
     }
 
     public String getId() {
@@ -28,5 +30,10 @@ public class HistoryItem {
 
     public String getCreatedAt() {
         return createdAt;
+    }
+
+    /** True when the prompt was spoken, false when it was typed. */
+    public boolean isFromVoice() {
+        return fromVoice;
     }
 }
