@@ -1,40 +1,200 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:background="@color/screen_background"
+    android:orientation="vertical">
 
-    <ImageView
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:layout_marginTop="24dp"
-        android:src="@mipmap/ic_launcher"
-        android:contentDescription="Profile Picture" />
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_header" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingTop="12dp"
-        android:text="Miftah Fentaw"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingTop="4dp"
-        android:text="user@example.com"
-        android:textSize="14sp"
-        android:textColor="#666666" />
-
-    <Button
-        android:id="@+id/btn_sign_out"
-        style="@style/Widget.Material3.Button.ElevatedButton"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:text="Sign Out" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="32dp">
+
+            <TextView
+                android:id="@+id/avatar"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/bg_circle_yellow"
+                android:fontFamily="@font/poppins_bold"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textColor="@color/brown"
+                android:textSize="32sp" />
+
+            <TextView
+                android:id="@+id/user_name"
+                style="@style/Text.MediaHub.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/user_email"
+                style="@style/Text.MediaHub.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_surface_card"
+                android:baselineAligned="false"
+                android:clipToOutline="true"
+                android:orientation="horizontal"
+                android:outlineProvider="background">
+
+                <LinearLayout
+                    android:id="@+id/stat_images"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="12dp">
+
+                    <TextView
+                        android:id="@+id/count_images"
+                        style="@style/Text.MediaHub.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        android:id="@+id/label_images"
+                        style="@style/Text.MediaHub.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/stat_spoken"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="12dp">
+
+                    <TextView
+                        android:id="@+id/count_spoken"
+                        style="@style/Text.MediaHub.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        android:id="@+id/label_spoken"
+                        style="@style/Text.MediaHub.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/stat_ideas"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="12dp">
+
+                    <TextView
+                        android:id="@+id/count_ideas"
+                        style="@style/Text.MediaHub.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        android:id="@+id/label_ideas"
+                        style="@style/Text.MediaHub.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_surface_card"
+                android:clipToOutline="true"
+                android:orientation="vertical"
+                android:outlineProvider="background"
+                android:paddingVertical="6dp">
+
+                <TextView
+                    android:id="@+id/row_edit"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/edit_profile"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_edit" />
+
+                <TextView
+                    android:id="@+id/row_gallery"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/nav_gallery"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_image" />
+
+                <TextView
+                    android:id="@+id/row_ideas"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/saved_ideas"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_heart" />
+
+                <TextView
+                    android:id="@+id/row_how"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/how_it_works"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_help" />
+
+                <TextView
+                    android:id="@+id/row_settings"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/settings"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_settings" />
+
+                <TextView
+                    android:id="@+id/row_about"
+                    style="@style/Widget.MediaHub.Row"
+                    android:text="@string/about"
+                    app:drawableEndCompat="@drawable/ic_chevron"
+                    app:drawableStartCompat="@drawable/ic_info" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sign_out"
+                style="@style/Widget.MediaHub.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/sign_out"
+                app:icon="@drawable/ic_logout"
+                app:iconGravity="textStart" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>
