@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_background"
+    android:background="@color/background"
     android:orientation="vertical">
 
     <include
@@ -13,80 +13,218 @@
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false">
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="32dp">
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="28dp">
 
+            <!-- Appearance -->
+            <TextView
+                style="@style/Text.MediaHub.CardTitle"
+                android:layout_marginTop="4dp"
+                android:text="@string/section_appearance" />
+
+            <!-- Each button keeps its own pill, which a toggle group would square off -->
             <LinearLayout
+                android:id="@+id/theme_group"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
-                android:background="@drawable/bg_surface_card"
-                android:clipToOutline="true"
-                android:orientation="vertical"
-                android:outlineProvider="background"
-                android:paddingVertical="6dp">
+                android:background="@drawable/bg_segment_track"
+                android:orientation="horizontal"
+                android:padding="4dp">
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_dark_mode"
-                    style="@style/Widget.Material3.CompoundButton.MaterialSwitch"
-                    android:layout_width="match_parent"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/theme_dark"
+                    style="@style/Widget.MediaHub.Segment"
+                    android:checkable="true"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:drawablePadding="16dp"
-                    android:minHeight="56dp"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="16dp"
-                    android:text="@string/dark_mode"
-                    android:textAppearance="@style/Text.MediaHub.Body"
-                    app:drawableStartCompat="@drawable/ic_moon"
-                    app:drawableTint="@color/link" />
+                    android:layout_weight="1"
+                    android:text="@string/theme_dark" />
 
-                <TextView
-                    android:id="@+id/row_clear"
-                    style="@style/Widget.MediaHub.Row"
-                    android:text="@string/clear_creations"
-                    app:drawableEndCompat="@drawable/ic_chevron"
-                    app:drawableStartCompat="@drawable/ic_delete" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/theme_light"
+                    style="@style/Widget.MediaHub.Segment"
+                    android:checkable="true"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/theme_light" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/theme_system"
+                    style="@style/Widget.MediaHub.Segment"
+                    android:checkable="true"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/theme_system" />
             </LinearLayout>
 
+            <!-- Creating -->
+            <TextView
+                style="@style/Text.MediaHub.CardTitle"
+                android:text="@string/section_creating" />
+
+            <LinearLayout style="@style/Widget.MediaHub.RowCard">
+
+                <include
+                    android:id="@+id/row_style"
+                    layout="@layout/view_setting_row" />
+
+                <include
+                    android:id="@+id/row_ratio"
+                    layout="@layout/view_setting_row" />
+
+                <include
+                    android:id="@+id/row_voice_mode"
+                    layout="@layout/view_setting_row" />
+
+                <include
+                    android:id="@+id/row_language"
+                    layout="@layout/view_setting_row" />
+
+                <include
+                    android:id="@+id/row_auto_save"
+                    layout="@layout/view_setting_row" />
+
+                <include
+                    android:id="@+id/row_notify"
+                    layout="@layout/view_setting_row" />
+            </LinearLayout>
+
+            <!-- Storage -->
+            <TextView
+                style="@style/Text.MediaHub.CardTitle"
+                android:text="@string/section_storage" />
+
+            <LinearLayout style="@style/Widget.MediaHub.RowCard">
+
+                <include
+                    android:id="@+id/row_clear"
+                    layout="@layout/view_setting_row" />
+
+                <include
+                    android:id="@+id/row_cache"
+                    layout="@layout/view_setting_row" />
+            </LinearLayout>
+
+            <!-- Server, for development -->
             <LinearLayout
+                android:id="@+id/server_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_surface_card"
-                android:clipToOutline="true"
                 android:orientation="vertical"
-                android:outlineProvider="background"
-                android:paddingVertical="6dp">
+                android:visibility="gone">
 
                 <TextView
-                    android:id="@+id/row_privacy"
-                    style="@style/Widget.MediaHub.Row"
-                    android:text="@string/privacy_policy"
-                    app:drawableEndCompat="@drawable/ic_chevron"
-                    app:drawableStartCompat="@drawable/ic_shield" />
+                    style="@style/Text.MediaHub.CardTitle"
+                    android:text="@string/section_server" />
 
-                <TextView
-                    android:id="@+id/row_terms"
-                    style="@style/Widget.MediaHub.Row"
-                    android:text="@string/terms_of_service"
-                    app:drawableEndCompat="@drawable/ic_chevron"
-                    app:drawableStartCompat="@drawable/ic_document" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                <TextView
+                    <TextView
+                        style="@style/Text.MediaHub.FieldLabel"
+                        android:layout_marginTop="0dp"
+                        android:labelFor="@id/et_server"
+                        android:text="@string/server_address" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/til_server"
+                        style="@style/Widget.MediaHub.Field"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:startIconDrawable="@drawable/ic_wifi">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/et_server"
+                            style="@style/Widget.MediaHub.FieldText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/server_hint"
+                            android:imeOptions="actionDone"
+                            android:importantForAutofill="no"
+                            android:inputType="textUri" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        style="@style/Text.MediaHub.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/server_note" />
+
+                    <TextView
+                        android:id="@+id/server_status"
+                        style="@style/Text.MediaHub.Message"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_server_default"
+                            style="@style/Widget.MediaHub.Button.Outlined"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:minHeight="46dp"
+                            android:text="@string/server_default"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_server_test"
+                            style="@style/Widget.MediaHub.Button.Tonal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:minHeight="46dp"
+                            android:text="@string/server_test"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/accounts"
+                        style="@style/Text.MediaHub.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- About -->
+            <TextView
+                style="@style/Text.MediaHub.CardTitle"
+                android:text="@string/section_about" />
+
+            <LinearLayout style="@style/Widget.MediaHub.RowCard">
+
+                <include
                     android:id="@+id/row_about"
-                    style="@style/Widget.MediaHub.Row"
-                    android:text="@string/about"
-                    app:drawableEndCompat="@drawable/ic_chevron"
-                    app:drawableStartCompat="@drawable/ic_info" />
+                    layout="@layout/view_setting_row" />
+
+                <include
+                    android:id="@+id/row_privacy"
+                    layout="@layout/view_setting_row" />
+
+                <include
+                    android:id="@+id/row_terms"
+                    layout="@layout/view_setting_row" />
             </LinearLayout>
 
             <TextView
@@ -94,7 +232,7 @@
                 style="@style/Text.MediaHub.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
