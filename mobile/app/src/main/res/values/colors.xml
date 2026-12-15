@@ -1,39 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand. The same in light and dark. -->
+    <!-- Brand: Ink. Near black in the light theme and near white in the dark one; values-night has those.
+         One colour, no gradients: buttons, the Create button, the chosen tab and links all use it. -->
+    <color name="brand">#111111</color>
+    <!-- Text and icons on the brand fill -->
+    <color name="on_brand">#FFFFFF</color>
+    <!-- The press ripple on the brand fill -->
+    <color name="on_brand_ripple">#38FFFFFF</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
-    <color name="brand_pink">#FF4F81</color>
-    <color name="brand_violet">#8B5CF6</color>
-    <color name="brand_yellow">#FFC61A</color>
-    <!-- The lettering of the logo -->
-    <color name="orange_accent">#FE854F</color>
     <!-- Behind the launcher icon -->
     <color name="splash_background">#E7F0F1</color>
 
-    <!-- The "AI" gradient of buttons, rings and loaders. Dark enough for white text. -->
-    <color name="gradient_start">#EE5F24</color>
-    <color name="gradient_middle">#E0356A</color>
-    <color name="gradient_end">#7C3AED</color>
-
-    <!-- Light theme. values-night has the dark ones. -->
-    <color name="background">#F6F4F9</color>
+    <!-- Light theme, plain greys. values-night has the dark ones. -->
+    <color name="background">#F6F6F6</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_raised">#FFFFFF</color>
-    <color name="surface_sunken">#EEEAF3</color>
-    <color name="outline">#E3DEEA</color>
-    <color name="outline_strong">#CFC8D8</color>
-    <color name="text_primary">#17141C</color>
-    <color name="text_secondary">#5F5869</color>
-    <color name="text_tertiary">#8E879A</color>
+    <color name="surface_sunken">#EFEFEF</color>
+    <color name="outline">#E5E5E5</color>
+    <color name="outline_strong">#D0D0D0</color>
+    <color name="text_primary">#111111</color>
+    <color name="text_secondary">#5C5C5C</color>
+    <color name="text_tertiary">#8A8A8A</color>
     <color name="text_inverse">#FFFFFF</color>
-    <color name="accent">#D24E17</color>
-    <color name="accent_soft">#FFE8DC</color>
-    <color name="violet_soft">#EEE6FF</color>
+    <!-- Brand coloured text and icons on the page -->
+    <color name="accent">#111111</color>
+    <!-- Tinted backgrounds: chosen tab, icon circles, tags -->
+    <color name="accent_soft">#EBEBEB</color>
+    <!-- Selected text -->
+    <color name="text_highlight">#33111111</color>
     <color name="error">#C4282B</color>
     <color name="error_soft">#FDE7E7</color>
-    <color name="image_placeholder">#E7E2EE</color>
-    <color name="snackbar">#24202B</color>
-    <color name="snackbar_text">#F4F1F8</color>
-    <color name="snackbar_action">#FF9B66</color>
+    <color name="image_placeholder">#EBEBEB</color>
+    <color name="snackbar">#1C1C1C</color>
+    <color name="snackbar_text">#F2F2F2</color>
+    <color name="snackbar_action">#FFFFFF</color>
+    <!-- Floating bottom bar -->
+    <color name="nav_bar">#FFFFFF</color>
+    <color name="nav_shadow">#29000000</color>
+    <!-- Over the screen while the side menu is open -->
+    <color name="drawer_scrim">#52000000</color>
+
+    <!-- Sign in with Google button, as Google's guidelines set it -->
+    <color name="google_button_fill">#FFFFFF</color>
+    <color name="google_button_stroke">#747775</color>
+    <color name="google_button_text">#1F1F1F</color>
+    <color name="google_button_ripple">#14000000</color>
 </resources>
