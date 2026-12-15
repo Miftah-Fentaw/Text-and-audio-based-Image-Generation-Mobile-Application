@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.fragment.app.Fragment;
 
 import com.project.imagegeneration.BuildConfig;
@@ -23,10 +24,13 @@ import com.project.imagegeneration.presentation.view.about.AboutFragment;
 import com.project.imagegeneration.presentation.view.creations.GalleryFragment;
 import com.project.imagegeneration.presentation.view.ideas.SavedIdeasFragment;
 import com.project.imagegeneration.presentation.view.onboarding.OnboardingActivity;
+import com.project.imagegeneration.presentation.view.prompts.PromptsFragment;
 import com.project.imagegeneration.presentation.view.settings.SettingsFragment;
+import com.project.imagegeneration.presentation.view.styles.StylesFragment;
+import com.project.imagegeneration.presentation.view.tools.StatsFragment;
 import com.project.imagegeneration.util.ServiceLocator;
 
-/** The account, a count of what was made, and the way to settings and help. */
+/** The account, a count of what was made, and the way to settings and help. Opened from the avatar on home and the side menu. */
 public class ProfileFragment extends Fragment {
 
     private FragmentProfileBinding binding;
@@ -43,11 +47,16 @@ public class ProfileFragment extends Fragment {
         Navigator navigator = Navigator.from(this);
         AuthRepository auth = ServiceLocator.auth();
         LibraryRepository library = ServiceLocator.library();
-        Ui.padTop(binding.top);
+        Ui.setUpHeader(this, binding.header, R.string.profile);
+        binding.header.btnAction.setImageResource(R.drawable.ic_settings);
+        binding.header.btnAction.setContentDescription(getString(R.string.settings));
+        TooltipCompat.setTooltipText(binding.header.btnAction, getString(R.string.settings));
+        Ui.show(binding.header.btnAction, true);
+        binding.header.btnAction.setOnClickListener(v -> navigator.open(new SettingsFragment()));
 
         User user = auth.getCurrentUser();
         if (user != null) {
-            binding.avatar.setText(user.getInitials());
+            binding.avatar.setUser(user);
             binding.name.setText(user.getName());
             binding.email.setText(user.getEmail());
         }
@@ -56,7 +65,6 @@ public class ProfileFragment extends Fragment {
         binding.accountPlace.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 onServer ? R.drawable.ic_cloud : R.drawable.ic_lock, 0, 0, 0);
         binding.btnEdit.setOnClickListener(v -> navigator.open(new EditProfileFragment()));
-        binding.btnSettings.setOnClickListener(v -> navigator.open(new SettingsFragment()));
 
         library.getCreations().observe(getViewLifecycleOwner(), items -> {
             int spoken = 0;
@@ -80,6 +88,12 @@ public class ProfileFragment extends Fragment {
                 () -> navigator.open(GalleryFragment.showing(GalleryFragment.FILTER_FAVORITES)));
         Rows.link(binding.rowIdeas, R.drawable.ic_sparkle, R.string.saved_ideas, null,
                 () -> navigator.open(new SavedIdeasFragment()));
+        Rows.link(binding.rowPrompts, R.drawable.ic_history, R.string.prompts_title, null,
+                () -> navigator.open(new PromptsFragment()));
+        Rows.link(binding.rowStyles, R.drawable.ic_palette, R.string.styles_title, null,
+                () -> navigator.open(new StylesFragment()));
+        Rows.link(binding.rowStats, R.drawable.ic_chart, R.string.stats_title, null,
+                () -> navigator.open(new StatsFragment()));
         Rows.link(binding.rowSettings, R.drawable.ic_settings, R.string.settings, null,
                 () -> navigator.open(new SettingsFragment()));
         Rows.link(binding.rowHow, R.drawable.ic_play, R.string.how_it_works, null,
