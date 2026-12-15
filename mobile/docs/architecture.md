@@ -58,11 +58,10 @@ To move accounts to a server, write a class that implements `AuthRepository` and
 | Activity | Purpose |
 | --- | --- |
 | `SplashActivity` | The only one that can be started from outside the app. Decides where to go next. |
-| `OnboardingActivity` | Welcome screen. |
-| `IntroActivity` | How it works, on the first start or again later. |
-| `AuthActivity` | Hosts the sign up, log in and reset password fragments. |
-| `MainActivity` | Hosts everything after logging in. |
-| `LegalActivity` | Privacy policy or terms. An activity because it can be opened before logging in. |
+| `OnboardingActivity` | How it works: three pages on the first start, and again from the side menu, Profile or About. |
+| `AuthActivity` | Sign in with Google, through `data/auth/GoogleSignIn` (Android's Credential Manager). Debug builds also offer a test user. |
+| `MainActivity` | Hosts everything after signing in: the five tabs, the screens opened on top of them, and the side menu (a `DrawerLayout` with a `NavigationView`). |
+| `LegalActivity` | Privacy policy or terms. An activity because it can be opened before signing in. |
 
 `SplashActivity` chooses like this: signed in leads to `MainActivity`, otherwise a finished first start leads to `AuthActivity`, otherwise to `OnboardingActivity`.
 
@@ -76,12 +75,14 @@ To move accounts to a server, write a class that implements `AuthRepository` and
 | `openTyping(prompt, style)` | Opens Create in typing mode. Null keeps what is already there. The keyboard opens if the prompt is empty. |
 | `openSpeaking()` | Opens Create in speaking mode |
 | `open(fragment)` | Puts a screen on top of the current tab |
-| `openMenu()` | Opens the menu |
+| `openCreation(id, card)` | Shows one image, growing it out of the card that was tapped |
+| `openDrawer()` | Slides in the side menu |
 | `confirmSignOut()` | Asks, then signs out |
+| `leave(sessionEnded)` | Goes back to signing in, after signing out, deleting the account, or a 401 |
 
-The name and email in the menu are filled in whenever it starts to open, also when it is pulled in from the edge.
+The tabs are `Home`, `Explore`, `Create`, `Gallery` and `Tools`. Profile is not a tab; it is opened on top from the avatar on Home or the side menu.
 
-The tab bar is a custom layout, because the round plus button sticks out of it. The selected tab survives rotation.
+The tab bar is a custom layout, because the round Create button sticks out of it; `NavBarMotion` moves its pill. The selected tab survives rotation. The side menu marks the open tab, and its swipe from the edge only works on a tab's first screen, so it never fights with the back swipe of a screen on top.
 
 If nobody is signed in when `MainActivity` starts, it opens `AuthActivity` instead.
 
@@ -152,7 +153,7 @@ A new image gets the phone's time until the next refresh replaces it with the se
 | Work | Thread |
 | --- | --- |
 | Network | OkHttp's threads, with callbacks on the main thread |
-| Password hashing and account storage | One background thread in `LocalAuthRepository`, with callbacks on the main thread |
+| Account storage | Main thread, in `LocalAuthRepository`; Google's sheet answers on the main thread |
 | Saving and sharing images | One background thread in `CreationFragment` |
 | Loading images | Glide |
 | Library and view models | Main thread only |
@@ -173,7 +174,7 @@ Views are reached with view binding. Fragments set `binding` to null in `onDestr
 | ConstraintLayout | 2.1.4 | Layouts |
 | Lifecycle (ViewModel, LiveData) | 2.8.7 | State |
 | Retrofit with the Gson converter | 2.11.0 | Server requests, and Gson for storage |
-| OkHttp logging interceptor | 4.12.0 | One log line per request in debug builds |
+| OkHttp signing interceptor | 4.12.0 | One log line per request in debug builds |
 | Glide | 4.16.0 | Images and the splash animation |
 | JUnit | 4.13.2 | Unit tests |
 | AndroidX Test, Espresso | 1.3.0, 3.7.0 | Device tests (only the template test exists) |
