@@ -39,6 +39,7 @@ public class ExploreFragment extends Fragment {
         Navigator navigator = Navigator.from(this);
         IdeasViewModel viewModel = new ViewModelProvider(this).get(IdeasViewModel.class);
         Ui.padTop(binding.top);
+        binding.btnMenu.setOnClickListener(v -> navigator.openDrawer());
         binding.btnSaved.setOnClickListener(v -> navigator.open(new SavedIdeasFragment()));
 
         IdeaAdapter adapter = new IdeaAdapter(idea -> navigator.open(IdeaFragment.newInstance(idea.getId())));
