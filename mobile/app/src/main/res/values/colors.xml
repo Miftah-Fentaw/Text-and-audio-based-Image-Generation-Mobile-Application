@@ -1,21 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Palette taken from the Media Hub design. -->
-    <color name="black">#FF000000</color>
+    <!-- Brand. The same in light and dark. -->
     <color name="white">#FFFFFFFF</color>
-    <color name="orange">#BF592B</color>
+    <color name="black">#FF000000</color>
+    <color name="brand_pink">#FF4F81</color>
+    <color name="brand_violet">#8B5CF6</color>
+    <color name="brand_yellow">#FFC61A</color>
+    <!-- The lettering of the logo -->
     <color name="orange_accent">#FE854F</color>
-    <color name="peach">#EDBEA4</color>
-    <color name="yellow">#FFC61A</color>
-    <color name="cream">#FFF4EA</color>
-    <color name="brown">#372A28</color>
+    <!-- Behind the launcher icon -->
     <color name="splash_background">#E7F0F1</color>
-    <color name="screen_background">#E7F0F1</color>
+
+    <!-- The "AI" gradient of buttons, rings and loaders. Dark enough for white text. -->
+    <color name="gradient_start">#EE5F24</color>
+    <color name="gradient_middle">#E0356A</color>
+    <color name="gradient_end">#7C3AED</color>
+
+    <!-- Light theme. values-night has the dark ones. -->
+    <color name="background">#F6F4F9</color>
     <color name="surface">#FFFFFF</color>
-    <color name="tile">#372A28</color>
-    <color name="gold">#946C0A</color>
-    <color name="text_primary">#372A28</color>
-    <color name="text_secondary">#6B5A55</color>
-    <color name="error">#B3261E</color>
-    <color name="link">#BF592B</color>
+    <color name="surface_raised">#FFFFFF</color>
+    <color name="surface_sunken">#EEEAF3</color>
+    <color name="outline">#E3DEEA</color>
+    <color name="outline_strong">#CFC8D8</color>
+    <color name="text_primary">#17141C</color>
+    <color name="text_secondary">#5F5869</color>
+    <color name="text_tertiary">#8E879A</color>
+    <color name="text_inverse">#FFFFFF</color>
+    <color name="accent">#D24E17</color>
+    <color name="accent_soft">#FFE8DC</color>
+    <color name="violet_soft">#EEE6FF</color>
+    <color name="error">#C4282B</color>
+    <color name="error_soft">#FDE7E7</color>
+    <color name="image_placeholder">#E7E2EE</color>
+    <color name="snackbar">#24202B</color>
+    <color name="snackbar_text">#F4F1F8</color>
+    <color name="snackbar_action">#FF9B66</color>
 </resources>
