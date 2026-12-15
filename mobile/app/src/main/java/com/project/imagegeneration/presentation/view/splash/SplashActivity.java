@@ -2,65 +2,62 @@ package com.project.imagegeneration.presentation.view.splash;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;
 import androidx.lifecycle.Lifecycle;
-import androidx.vectordrawable.graphics.drawable.Animatable2Compat;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.gif.GifDrawable;
-import com.bumptech.glide.request.target.ImageViewTarget;
-import com.project.imagegeneration.R;
 import com.project.imagegeneration.databinding.ActivitySplashBinding;
 import com.project.imagegeneration.presentation.view.MainActivity;
+import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.view.auth.AuthActivity;
 import com.project.imagegeneration.presentation.view.onboarding.OnboardingActivity;
 import com.project.imagegeneration.util.ServiceLocator;
 
-// A custom splash is needed because the system one cannot play the animated lettering
+/** The robot grows in, the name follows, then the right first screen opens. */
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {
 
-    /** The animation takes 2 seconds. This only matters if it cannot be played. */
-    private static final long MAX_DURATION_MS = 4000;
+    private static final long DURATION_MS = 1300;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(true);
+        Ui.goEdgeToEdge(this);
         ActivitySplashBinding binding = ActivitySplashBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        Glide.with(this).asGif().load(R.drawable.mediahub_splash).into(new ImageViewTarget<GifDrawable>(binding.ivSplashGif) {
-            @Override
-            protected void setResource(@Nullable GifDrawable animation) {
-                view.setImageDrawable(animation);
-                if (animation != null) {
-                    animation.setLoopCount(1);
-                    animation.registerAnimationCallback(new Animatable2Compat.AnimationCallback() {
-                        @Override
-                        public void onAnimationEnd(Drawable drawable) {
-                            navigateNext();
-                        }
-                    });
-                }
-            }
-        });
+        binding.logo.setScaleX(0.6f);
+        binding.logo.setScaleY(0.6f);
+        binding.logo.setAlpha(0f);
+        binding.logo.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(520)
+                .setInterpolator(new OvershootInterpolator(1.6f)).start();
+
+        binding.glow.setAlpha(0f);
+        binding.glow.setScaleX(0.4f);
+        binding.glow.setScaleY(0.4f);
+        binding.glow.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(900)
+                .setInterpolator(new DecelerateInterpolator()).start();
+
+        binding.wordmark.setAlpha(0f);
+        binding.wordmark.setTranslationY(24f);
+        binding.wordmark.animate().alpha(1f).translationY(0f).setStartDelay(260).setDuration(420)
+                .setInterpolator(new DecelerateInterpolator()).start();
+
+        binding.tagline.setAlpha(0f);
+        binding.tagline.animate().alpha(1f).setStartDelay(520).setDuration(400).start();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        handler.postDelayed(this::navigateNext, MAX_DURATION_MS);
+        handler.postDelayed(this::navigateNext, DURATION_MS);
     }
 
     @Override
@@ -74,15 +71,14 @@ public class SplashActivity extends AppCompatActivity {
         if (isFinishing() || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
             return;
         }
-        Class<?> next;
         if (ServiceLocator.auth().getCurrentUser() != null) {
-            next = MainActivity.class;
+            startActivity(new Intent(this, MainActivity.class));
         } else if (ServiceLocator.preferences().isOnboardingComplete()) {
-            next = AuthActivity.class;
+            AuthActivity.open(this, false);
         } else {
-            next = OnboardingActivity.class;
+            startActivity(new Intent(this, OnboardingActivity.class));
         }
-        startActivity(new Intent(this, next));
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         finish();
     }
 }
