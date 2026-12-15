@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screen readers can jump from heading to heading from Android 9 on -->
+    <style name="Text.MediaHub.Section" parent="Base.Text.MediaHub.Section">
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="Text.MediaHub.CardTitle" parent="Base.Text.MediaHub.CardTitle">
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+</resources>
