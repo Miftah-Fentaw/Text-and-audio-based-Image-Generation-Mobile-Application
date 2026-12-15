@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An image in the row of recent ones on the home screen. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item"
+    android:layout_width="136dp"
+    android:layout_height="170dp"
+    android:layout_marginEnd="10dp"
+    android:foreground="@drawable/fg_image_ripple"
+    android:stateListAnimator="@animator/press">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/image_placeholder"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/Shape.MediaHub.Image" />
+
+    <ImageView
+        android:id="@+id/voice_badge"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:background="@drawable/bg_badge"
+        android:contentDescription="@string/spoken_badge"
+        android:padding="6dp"
+        android:src="@drawable/ic_mic"
+        android:visibility="gone"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/favorite_badge"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="8dp"
+        android:background="@drawable/bg_badge"
+        android:contentDescription="@string/favorite_badge"
+        android:padding="6dp"
+        android:src="@drawable/ic_heart"
+        android:visibility="gone"
+        app:tint="@color/brand_pink" />
+</FrameLayout>
