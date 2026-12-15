@@ -19,11 +19,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Accounts that exist only on this phone.
+ * Accounts that exist only on this phone, used while BuildConfig.SERVER_ACCOUNTS is false.
  *
- * The backend has no account endpoints yet. Replace this class with one that talks to the server
- * (Supabase Auth in the backend plan) before release: in particular, {@link #resetPassword} cannot
- * prove that the person owns the email address.
+ * Switch to {@link com.project.imagegeneration.data.repository.RemoteAuthRepository} once the backend
+ * has accounts: {@link #resetPassword} here cannot prove that the person owns the email address.
  */
 public class LocalAuthRepository implements AuthRepository {
 
@@ -41,8 +40,9 @@ public class LocalAuthRepository implements AuthRepository {
         }
     }
 
-    /** Runs off the main thread because password hashing is slow on purpose. */
+    /** Runs off the main thread because password hashing is slow on purpose. Returns null when signed out. */
     private interface Work {
+        @Nullable
         Account run() throws AuthException;
     }
 
@@ -75,6 +75,11 @@ public class LocalAuthRepository implements AuthRepository {
     }
 
     @Override
+    public boolean isOnServer() {
+        return false;
+    }
+
+    @Override
     public void signUp(String name, String email, String password, Callback callback) {
         execute(callback, () -> {
             if (find(email) != null) {
@@ -104,13 +109,13 @@ public class LocalAuthRepository implements AuthRepository {
     }
 
     @Override
-    public void resetPassword(String email, String newPassword, Callback callback) {
+    public void resetPassword(String email, @Nullable String newPassword, Callback callback) {
         execute(callback, () -> {
             Account account = find(email);
             if (account == null) {
                 throw new AuthException(R.string.error_no_account);
             }
-            account.passwordHash = PasswordHasher.hash(newPassword);
+            account.passwordHash = PasswordHasher.hash(newPassword != null ? newPassword : "");
             save(account);
             return account;
         });
@@ -137,6 +142,27 @@ public class LocalAuthRepository implements AuthRepository {
     }
 
     @Override
+    public void refresh(Callback callback) {
+        callback.onSuccess(getCurrentUser());
+    }
+
+    @Override
+    public void deleteAccount(String password, Callback callback) {
+        execute(callback, () -> {
+            String email = preferences.getString(SESSION, null);
+            Account account = email != null ? find(email) : null;
+            if (account == null) {
+                throw new AuthException(R.string.error_generic);
+            }
+            if (!PasswordHasher.verify(password, account.passwordHash)) {
+                throw new AuthException(R.string.error_wrong_password);
+            }
+            preferences.edit().remove(ACCOUNT_PREFIX + account.email).remove(SESSION).apply();
+            return null;
+        });
+    }
+
+    @Override
     public void signOut() {
         preferences.edit().remove(SESSION).apply();
     }
@@ -144,7 +170,8 @@ public class LocalAuthRepository implements AuthRepository {
     private void execute(Callback callback, Work work) {
         executor.execute(() -> {
             try {
-                User user = work.run().toUser();
+                Account account = work.run();
+                User user = account != null ? account.toUser() : null;
                 mainThread.post(() -> callback.onSuccess(user));
             } catch (AuthException e) {
                 mainThread.post(() -> callback.onError(context.getString(e.message)));
