@@ -6,7 +6,6 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -18,7 +17,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.project.imagegeneration.R;
-import com.project.imagegeneration.databinding.DialogPasswordBinding;
 import com.project.imagegeneration.databinding.FragmentEditProfileBinding;
 import com.project.imagegeneration.domain.model.User;
 import com.project.imagegeneration.presentation.state.UiState;
@@ -26,9 +24,8 @@ import com.project.imagegeneration.presentation.view.Navigator;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.viewmodel.AuthViewModel;
 import com.project.imagegeneration.util.ServiceLocator;
-import com.project.imagegeneration.util.Validators;
 
-/** Name and password, and deleting the account. */
+/** Changes the name shown in the app, or deletes the account. The email comes from Google. */
 public class EditProfileFragment extends Fragment {
 
     private static final String STATE_DELETING = "deleting";
@@ -57,7 +54,7 @@ public class EditProfileFragment extends Fragment {
             binding.etName.setText(user.getName());
         }
         binding.etEmail.setText(user.getEmail());
-        showInitials();
+        binding.avatar.setUser(user);
         binding.etName.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -95,7 +92,7 @@ public class EditProfileFragment extends Fragment {
         });
 
         binding.btnSave.setOnClickListener(v -> submit());
-        Ui.onDone(binding.etNew, this::submit);
+        Ui.onDone(binding.etName, this::submit);
         binding.btnDelete.setOnClickListener(v -> confirmDelete());
     }
 
@@ -105,58 +102,35 @@ public class EditProfileFragment extends Fragment {
         outState.putBoolean(STATE_DELETING, deleting);
     }
 
+    /** The letters follow the name while it is typed, when there is no Google picture. */
     private void showInitials() {
         String name = String.valueOf(binding.etName.getText()).trim();
-        binding.avatar.setText(name.isEmpty() ? "" : new User("", name, "").getInitials());
+        binding.avatar.setInitials(name.isEmpty() ? "" : new User("", name, "").getInitials());
     }
 
     private void submit() {
         String name = String.valueOf(binding.etName.getText()).trim();
-        String current = String.valueOf(binding.etCurrent.getText());
-        String replacement = String.valueOf(binding.etNew.getText());
-        boolean changesPassword = !current.isEmpty() || !replacement.isEmpty();
-
-        // Not short-circuited, so that every problem is shown at once
-        boolean valid = Ui.check(binding.tilName, !name.isEmpty(), R.string.error_name)
-                & Ui.check(binding.tilCurrent, !changesPassword || !current.isEmpty(), R.string.error_password_empty)
-                & Ui.check(binding.tilNew, !changesPassword || Validators.isLongEnough(replacement), R.string.error_password_length);
-        if (valid) {
+        if (Ui.check(binding.tilName, !name.isEmpty(), R.string.error_name)) {
             deleting = false;
             Ui.showMessage(binding.message, null, true);
             Ui.hideKeyboard(requireActivity(), binding.etName);
-            viewModel.updateProfile(name, current, replacement);
+            viewModel.updateName(name);
         }
     }
 
-    /** Asks for the password, since deleting cannot be undone. */
+    /** Asks once more, since deleting cannot be undone. */
     private void confirmDelete() {
-        DialogPasswordBinding field = DialogPasswordBinding.inflate(getLayoutInflater());
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.delete_account)
-                .setMessage(R.string.delete_account_confirm)
-                .setView(field.getRoot())
+                .setMessage(R.string.delete_account_google)
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete_forever, null)
+                .setPositiveButton(R.string.delete_forever, (d, which) -> {
+                    deleting = true;
+                    viewModel.deleteAccount();
+                })
                 .create();
-        Runnable delete = () -> {
-            String password = String.valueOf(field.etPassword.getText());
-            if (Ui.check(field.tilPassword, !password.isEmpty(), R.string.error_password_empty)) {
-                dialog.dismiss();
-                deleting = true;
-                viewModel.deleteAccount(password);
-            }
-        };
-        dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.error));
-            // Stays open when the password is missing
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> delete.run());
-            field.etPassword.requestFocus();
-        });
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        }
-        Ui.onDone(field.etPassword, delete);
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(
+                ContextCompat.getColor(requireContext(), R.color.error)));
         dialog.show();
     }
 
