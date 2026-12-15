@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Title bar of a screen opened on top of a tab. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/header"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_header"
+    android:background="@color/background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="8dp"
-    android:paddingVertical="8dp">
+    android:paddingHorizontal="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <ImageButton
         android:id="@+id/btn_back"
-        style="@style/Widget.MediaHub.IconButton"
+        style="@style/Widget.MediaHub.IconButton.Filled"
         android:contentDescription="@string/back"
         android:src="@drawable/ic_back" />
 
@@ -21,17 +24,16 @@
         style="@style/Text.MediaHub.Title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="8dp"
+        android:layout_marginHorizontal="14dp"
         android:layout_weight="1"
+        android:accessibilityHeading="true"
         android:ellipsize="end"
-        android:maxLines="1"
-        android:minHeight="48dp"
-        android:gravity="center_vertical"
-        android:textColor="@color/white" />
+        android:maxLines="1" />
 
     <ImageButton
         android:id="@+id/btn_action"
-        style="@style/Widget.MediaHub.IconButton"
+        style="@style/Widget.MediaHub.IconButton.Filled"
         android:visibility="gone"
-        app:tint="@color/white" />
+        app:tint="@color/text_primary"
+        tools:ignore="ContentDescription" />
 </LinearLayout>
