@@ -6,45 +6,33 @@ What works, what doesn't yet, and what has to happen before the app can be publi
 
 The app is complete on the phone's side. **It can't create real images yet**, because the backend has no generation endpoints. The whole path was tested with a stand-in server that answered as described in [api.md](api.md).
 
-## Checked by hand
+## Checked
 
-On an Android 17 emulator, without a crash:
+The unit tests pass (21), Android's code checks report no errors, and the debug build installs and opens on a Samsung phone and an Android 17 emulator.
 
-- First start, sign up, log in, wrong password, password reset, edit profile, sign out
-- Home, Explore with search and no results, an idea, saved ideas
-- A typed prompt with a style, polling, a server error, cancelling, and leaving the screen while the image is made
-- A spoken prompt: recording, playing back, the 60 second limit
-- Gallery, saving, sharing, removing, the offline notice
-- The answer of today's backend (404)
-- Dark mode, rotation, settings, About
+Checked on the emulator after the latest changes: the sign-in screen in the light theme, the message when Sign in with Google isn't set up, signing in as the test user, the new Home, and the side menu. Everything else in the latest round (Tools, Prompt of the day, Prompt tips, Shapes guide, Your stats, Profile opened from the avatar, the dark theme of the new screens) is being tried by hand on the phone.
 
-The unit tests pass, Android's code checks report no errors, and the release build works.
-
-**Not checked:** a real phone, Android versions before 17 (including saving images on Android 9 and older), tablets, and a screen reader from start to finish.
+**Not checked:** Sign in with Google with a real Web client ID, Android versions before 17, tablets, and a screen reader from start to finish.
 
 ## Known limits
 
 | Limit | Effect |
 | --- | --- |
 | The backend has no generation endpoints | No real images |
-| Accounts are only on the phone | Logging in on another phone doesn't work, and uninstalling deletes the account |
-| Password reset doesn't check the email | Anyone holding the unlocked phone can set a new password |
-| Requests don't say who sent them | Every user of a shared server would get the same history |
-| Removing an image only affects the phone | It stays on the server |
-| Cancelling doesn't reach the server | The image is still made and may appear in the gallery |
+| Sign in with Google needs a Web client ID | Until one is set in `local.properties`, only debug builds can be used, through the test user |
+| Accounts are only on the phone | Until `SERVER_ACCOUNTS` is on, signing in on another phone starts an empty gallery, and uninstalling deletes the account |
+| Requests don't say who sent them, until server accounts are on | Every user of a shared server would get the same history |
 | The gallery keeps addresses, not images | Images vanish if the server deletes them |
 | The gallery loads all images at once | Slow with a very long list |
-| The style only applies to typed prompts | Spoken prompts need the style in the words |
-| Closing the app stops waiting | There is no notification. The image appears once the server lists it in the history. |
+| Ideas are built into the app | Prompt of the day repeats every twelve days |
 | English only | See [development.md](development.md#translate-the-app) |
-| `NetworkResult` is not used anywhere | Left over from an earlier version |
 
 ## Before a release
 
 **Server**
 - [ ] Build the endpoints in [api.md](api.md)
-- [ ] Real accounts with verified emails, and replace `LocalAuthRepository`
-- [ ] Send a token with every request, and return only that user's images
+- [ ] `POST /api/auth/google` that checks Google's ID token, then turn on `SERVER_ACCOUNTS`
+- [ ] Return only the signed-in user's images
 - [ ] Limit how many images one user can make
 - [ ] Check prompts and images for content that isn't allowed
 - [ ] Delete images on the server when the user removes them
@@ -52,7 +40,8 @@ The unit tests pass, Android's code checks report no errors, and the release bui
 **App**
 - [ ] Set `BASE_URL` to the real server, with `https`
 - [ ] Remove `android:usesCleartextTraffic="true"` from `AndroidManifest.xml`, which allows unencrypted connections
-- [ ] Add a way to delete the account. Google Play asks for this in apps with accounts.
+- [ ] Create the Google Cloud OAuth clients (Android and Web) and put the Web client ID in `local.properties`. See [development.md](development.md#sign-in-with-google).
+- [ ] Add the release key's SHA-1 to the Android OAuth client
 - [ ] Choose the final application ID. It can't be changed after publishing.
 - [ ] Set up a signing key, and keep it out of Git
 - [ ] Test on real phones, including an older Android version
