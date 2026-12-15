@@ -22,17 +22,13 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="28dp">
 
-            <TextView
+            <com.project.imagegeneration.presentation.widget.AvatarView
                 android:id="@+id/avatar"
-                style="@style/Text.MediaHub.Avatar"
                 android:layout_width="88dp"
                 android:layout_height="88dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="8dp"
-                android:clickable="false"
-                android:focusable="false"
-                android:importantForAccessibility="no"
-                android:textSize="30sp" />
+                android:importantForAccessibility="no" />
 
             <TextView
                 android:id="@+id/message"
@@ -59,7 +55,7 @@
                     android:layout_height="wrap_content"
                     android:autofillHints="name"
                     android:hint="@string/name_hint"
-                    android:imeOptions="actionNext"
+                    android:imeOptions="actionDone"
                     android:inputType="textPersonName|textCapWords" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -86,66 +82,14 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
-                style="@style/Text.MediaHub.Section"
+                style="@style/Text.MediaHub.Caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="@string/change_password" />
-
-            <TextView
-                style="@style/Text.MediaHub.BodySmall"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/change_password_message" />
-
-            <TextView
-                style="@style/Text.MediaHub.FieldLabel"
-                android:labelFor="@id/et_current"
-                android:text="@string/current_password" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_current"
-                style="@style/Widget.MediaHub.Field"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:endIconMode="password_toggle"
-                app:startIconDrawable="@drawable/ic_lock">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_current"
-                    style="@style/Widget.MediaHub.FieldText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autofillHints="password"
-                    android:hint="@string/password_hint_login"
-                    android:imeOptions="actionNext"
-                    android:inputType="textPassword" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                style="@style/Text.MediaHub.FieldLabel"
-                android:labelFor="@id/et_new"
-                android:text="@string/new_password" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_new"
-                style="@style/Widget.MediaHub.Field"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:endIconMode="password_toggle"
-                app:startIconDrawable="@drawable/ic_lock">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_new"
-                    style="@style/Widget.MediaHub.FieldText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autofillHints="newPassword"
-                    android:hint="@string/password_hint"
-                    android:imeOptions="actionDone"
-                    android:inputType="textPassword" />
-            </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="8dp"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:text="@string/signed_in_with_google"
+                app:drawableStartCompat="@drawable/ic_google" />
 
             <FrameLayout
                 android:layout_width="match_parent"
