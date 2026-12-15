@@ -12,18 +12,25 @@ public interface Navigator {
 
     void selectTab(Tab tab);
 
-    /** Opens the create tab to type a prompt. Null keeps the prompt or style that is already there. */
+    /**
+     * Opens the create tab to type a prompt. Null keeps the prompt or style that is already there.
+     * Without a prompt the keyboard opens.
+     */
     void openTyping(@Nullable String prompt, @Nullable ImageStyle style);
 
-    /** Opens the create tab to say a prompt out loud. */
+    /** Opens the create tab and starts listening. */
     void openSpeaking();
 
     /** Opens a screen on top of the current tab. */
     void open(Fragment screen);
 
-    void openMenu();
+    /** Shows one image from the gallery. */
+    void openCreation(String creationId);
 
     void confirmSignOut();
+
+    /** Leaves for the log in screen, after the account was deleted or the session ended. */
+    void leave(boolean sessionEnded);
 
     static Navigator from(Fragment fragment) {
         return (Navigator) fragment.requireActivity();
