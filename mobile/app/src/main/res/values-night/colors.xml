@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="screen_background">#1E1716</color>
-    <color name="surface">#2E2422</color>
-    <color name="tile">#4D3C38</color>
-    <color name="gold">#E3B23C</color>
-    <color name="text_primary">#F7EDE6</color>
-    <color name="text_secondary">#C9B5AC</color>
-    <color name="error">#FFB4AB</color>
-    <color name="link">#FE9A6C</color>
+    <!-- Dark theme, the default look. -->
+    <color name="background">#0E0C12</color>
+    <color name="surface">#16141B</color>
+    <color name="surface_raised">#1E1B24</color>
+    <color name="surface_sunken">#27232E</color>
+    <color name="outline">#2E2936</color>
+    <color name="outline_strong">#433D4D</color>
+    <color name="text_primary">#F4F1F8</color>
+    <color name="text_secondary">#ABA4B7</color>
+    <color name="text_tertiary">#777082</color>
+    <color name="text_inverse">#17141C</color>
+    <color name="accent">#FF8A4C</color>
+    <color name="accent_soft">#3A2219</color>
+    <color name="violet_soft">#2A2140</color>
+    <color name="error">#FF8A85</color>
+    <color name="error_soft">#3A1C1E</color>
+    <color name="image_placeholder">#221F28</color>
+    <color name="snackbar">#F4F1F8</color>
+    <color name="snackbar_text">#17141C</color>
+    <color name="snackbar_action">#C2410C</color>
 </resources>
