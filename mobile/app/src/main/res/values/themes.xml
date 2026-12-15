@@ -2,40 +2,108 @@
 <resources>
 
     <style name="Base.Theme.ImageGeneration" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/orange</item>
+        <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/peach</item>
-        <item name="colorOnPrimaryContainer">@color/brown</item>
-        <item name="colorSecondary">@color/orange_accent</item>
-        <item name="colorOnSecondary">@color/brown</item>
-        <item name="colorSecondaryContainer">@color/peach</item>
-        <item name="colorOnSecondaryContainer">@color/brown</item>
+        <item name="colorPrimaryContainer">@color/accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
+        <item name="colorSecondary">@color/brand_violet</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/violet_soft</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary</item>
+        <item name="colorTertiary">@color/brand_pink</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurfaceVariant">@color/surface</item>
+        <item name="colorSurfaceVariant">@color/surface_sunken</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorOutline">@color/text_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/background</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_raised</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_sunken</item>
+        <item name="colorSurfaceInverse">@color/snackbar</item>
+        <item name="colorOnSurfaceInverse">@color/snackbar_text</item>
+        <item name="colorPrimaryInverse">@color/snackbar_action</item>
+        <item name="colorOutline">@color/outline_strong</item>
+        <item name="colorOutlineVariant">@color/outline</item>
         <item name="colorError">@color/error</item>
-        <item name="android:colorBackground">@color/screen_background</item>
+        <item name="colorOnError">@color/white</item>
+        <item name="android:colorBackground">@color/background</item>
         <item name="colorOnBackground">@color/text_primary</item>
-        <item name="android:windowBackground">@color/screen_background</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="colorControlNormal">@color/text_secondary</item>
+        <item name="colorControlActivated">@color/accent</item>
+        <item name="colorControlHighlight">#1F808080</item>
+        <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="android:windowAnimationStyle">@style/Animation.MediaHub.Activity</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.MediaHub.Dialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.MediaHub.BottomSheet</item>
+        <item name="snackbarStyle">@style/Widget.MediaHub.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.MediaHub.Snackbar.Text</item>
+        <item name="snackbarButtonStyle">@style/Widget.MediaHub.Snackbar.Button</item>
+        <item name="materialSwitchStyle">@style/Widget.MediaHub.Switch</item>
+        <item name="circularProgressIndicatorStyle">@style/Widget.MediaHub.Progress</item>
     </style>
 
     <style name="Theme.ImageGeneration" parent="Base.Theme.ImageGeneration" />
 
-    <!-- The splash animation has a light background baked in, so this screen is always light. -->
+    <!-- The splash follows the theme; the system splash of Android 12 shows the same background. -->
     <style name="Theme.ImageGeneration.Splash">
-        <item name="android:windowBackground">@color/splash_background</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+
+    <!-- Full screen image viewer: always black. -->
+    <!-- The full screen picture: black, above everything else -->
+    <style name="Theme.ImageGeneration.Viewer">
+        <item name="android:windowBackground">@color/black</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.MediaHub.Viewer</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Animation.MediaHub.Viewer" parent="">
+        <item name="android:windowEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:windowExitAnimation">@android:anim/fade_out</item>
+    </style>
+
+    <style name="Animation.MediaHub.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/activity_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/activity_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/activity_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/activity_exit</item>
     </style>
 
     <style name="ThemeOverlay.MediaHub.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorPrimary">@color/link</item>
+        <item name="colorSurface">@color/surface_raised</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_raised</item>
+        <item name="colorPrimary">@color/accent</item>
         <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Text.MediaHub.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Text.MediaHub.Dialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.MediaHub.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.MediaHub.Button.Dialog.Quiet</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.MediaHub.Button.Dialog.Quiet</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Shape.MediaHub.Dialog</item>
+    </style>
+
+    <style name="ThemeOverlay.MediaHub.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.MediaHub.BottomSheet</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="enableEdgeToEdge">true</item>
+    </style>
+
+    <style name="Widget.MediaHub.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface</item>
+        <item name="shapeAppearance">@style/Shape.MediaHub.Sheet</item>
+        <item name="behavior_skipCollapsed">true</item>
     </style>
 </resources>
