@@ -3,14 +3,14 @@
 
     <style name="Base.Theme.ImageGeneration" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnPrimary">@color/text_inverse</item>
         <item name="colorPrimaryContainer">@color/accent_soft</item>
         <item name="colorOnPrimaryContainer">@color/text_primary</item>
-        <item name="colorSecondary">@color/brand_violet</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <item name="colorSecondaryContainer">@color/violet_soft</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/text_inverse</item>
+        <item name="colorSecondaryContainer">@color/accent_soft</item>
         <item name="colorOnSecondaryContainer">@color/text_primary</item>
-        <item name="colorTertiary">@color/brand_pink</item>
+        <item name="colorTertiary">@color/accent</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurfaceVariant">@color/surface_sunken</item>
@@ -34,6 +34,8 @@
         <item name="android:textColorHint">@color/text_tertiary</item>
         <item name="colorControlNormal">@color/text_secondary</item>
         <item name="colorControlActivated">@color/accent</item>
+        <item name="android:textColorHighlight">@color/text_highlight</item>
+        <item name="android:windowSharedElementsUseOverlay">false</item>
         <item name="colorControlHighlight">#1F808080</item>
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
