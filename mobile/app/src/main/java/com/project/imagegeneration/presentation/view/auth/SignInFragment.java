@@ -19,8 +19,18 @@ import com.project.imagegeneration.util.Validators;
 
 public class SignInFragment extends Fragment {
 
+    private static final String ARG_SESSION_ENDED = "session_ended";
+
     private FragmentSignInBinding binding;
     private AuthViewModel viewModel;
+
+    public static SignInFragment newInstance(boolean sessionEnded) {
+        SignInFragment fragment = new SignInFragment();
+        Bundle args = new Bundle();
+        args.putBoolean(ARG_SESSION_ENDED, sessionEnded);
+        fragment.setArguments(args);
+        return fragment;
+    }
 
     @Nullable
     @Override
@@ -31,18 +41,18 @@ public class SignInFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Ui.insetTopMargin(binding.dots);
-        Ui.padBottom(binding.links);
         AuthActivity activity = (AuthActivity) requireActivity();
-        Ui.matchStatusBarToBackground(activity);
+        if (savedInstanceState == null && getArguments() != null && getArguments().getBoolean(ARG_SESSION_ENDED)) {
+            Ui.showMessage(binding.message, getString(R.string.session_ended), false);
+        }
 
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         viewModel.getState().observe(getViewLifecycleOwner(), state -> {
-            binding.btnSignIn.setEnabled(state.getStatus() != UiState.Status.LOADING);
+            Ui.busy(binding.btnSignIn, binding.progress, state.getStatus() == UiState.Status.LOADING);
             if (state.getStatus() == UiState.Status.SUCCESS) {
                 activity.openApp();
             } else if (state.getStatus() == UiState.Status.ERROR) {
-                binding.tilPassword.setError(state.getErrorMessage());
+                Ui.showMessage(binding.message, state.getErrorMessage(), true);
             }
         });
 
@@ -53,12 +63,14 @@ public class SignInFragment extends Fragment {
     }
 
     private void submit() {
-        String email = binding.etEmail.getText().toString().trim();
-        String password = binding.etPassword.getText().toString();
+        String email = String.valueOf(binding.etEmail.getText()).trim();
+        String password = String.valueOf(binding.etPassword.getText());
 
         boolean valid = Ui.check(binding.tilEmail, Validators.isEmail(email), R.string.error_email)
                 & Ui.check(binding.tilPassword, !password.isEmpty(), R.string.error_password_empty);
         if (valid) {
+            Ui.showMessage(binding.message, null, true);
+            Ui.hideKeyboard(requireActivity(), binding.etPassword);
             viewModel.signIn(email, password);
         }
     }
