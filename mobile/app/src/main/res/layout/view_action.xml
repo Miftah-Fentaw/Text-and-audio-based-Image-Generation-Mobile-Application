@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A round button with its name under it, in the row below an image. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/action"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingVertical="4dp"
+    android:stateListAnimator="@animator/press">
+
+    <ImageView
+        android:id="@+id/action_icon"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:background="@drawable/bg_circle"
+        android:duplicateParentState="true"
+        android:importantForAccessibility="no"
+        android:padding="15dp"
+        app:tint="@color/text_primary" />
+
+    <TextView
+        android:id="@+id/action_label"
+        style="@style/Text.MediaHub.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:duplicateParentState="true"
+        android:importantForAccessibility="no"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
+</LinearLayout>
