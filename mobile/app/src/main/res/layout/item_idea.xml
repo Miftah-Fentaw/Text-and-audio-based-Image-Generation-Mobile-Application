@@ -1,42 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A prompt to start from: its picture with its title on top. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="4dp"
-    android:layout_marginBottom="12dp"
-    android:background="?attr/selectableItemBackground">
+    android:layout_margin="6dp"
+    android:foreground="@drawable/fg_image_ripple"
+    android:stateListAnimator="@animator/press">
 
-    <com.google.android.material.imageview.ShapeableImageView
+    <com.project.imagegeneration.presentation.widget.RatioImageView
         android:id="@+id/image"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:importantForAccessibility="no"
-        android:padding="1dp"
         android:scaleType="centerCrop"
-        app:layout_constraintDimensionRatio="1:1"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:shapeAppearanceOverlay="@style/Shape.MediaHub.Photo"
-        app:strokeColor="@color/tile"
-        app:strokeWidth="2.5dp" />
+        app:ratio="0.8"
+        app:shapeAppearanceOverlay="@style/Shape.MediaHub.Image" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_scrim_bottom_rounded" />
+
+    <TextView
+        android:id="@+id/style"
+        style="@style/Text.MediaHub.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="10dp"
+        android:background="@drawable/bg_badge_pill"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:textColor="@color/white"
+        android:textSize="11sp" />
 
     <TextView
         android:id="@+id/title"
-        style="@style/Text.MediaHub.Section"
-        android:layout_width="0dp"
+        style="@style/Text.MediaHub.Subtitle"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:background="@drawable/bg_tile"
+        android:layout_gravity="bottom"
         android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:minHeight="24dp"
-        android:paddingHorizontal="6dp"
-        android:textColor="@color/cream"
-        android:textSize="12sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/image" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:maxLines="2"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="12dp"
+        android:textColor="@color/white" />
+</FrameLayout>
