@@ -51,7 +51,6 @@ public class OnboardingActivity extends AppCompatActivity {
         Ui.padSystemBars(binding.root);
 
         replay = getIntent().getBooleanExtra(EXTRA_REPLAY, false);
-        Ui.show(binding.btnHaveAccount, !replay);
 
         binding.pager.setAdapter(new PageAdapter());
         binding.dots.setCount(PAGES.length);
@@ -73,11 +72,10 @@ public class OnboardingActivity extends AppCompatActivity {
             if (page < PAGES.length - 1) {
                 binding.pager.setCurrentItem(page + 1);
             } else {
-                finishOnboarding(true);
+                finishOnboarding();
             }
         });
-        binding.btnSkip.setOnClickListener(v -> finishOnboarding(true));
-        binding.btnHaveAccount.setOnClickListener(v -> finishOnboarding(false));
+        binding.btnSkip.setOnClickListener(v -> finishOnboarding());
     }
 
     private void updateButtons(int position) {
@@ -89,14 +87,10 @@ public class OnboardingActivity extends AppCompatActivity {
         binding.pager.setContentDescription(getString(R.string.page_position, position + 1, PAGES.length));
     }
 
-    private void finishOnboarding(boolean signUp) {
+    private void finishOnboarding() {
         if (!replay) {
             ServiceLocator.preferences().setOnboardingComplete();
-            if (signUp) {
-                AuthActivity.openSignUp(this);
-            } else {
-                AuthActivity.open(this, false);
-            }
+            AuthActivity.open(this, false);
         }
         finish();
     }
