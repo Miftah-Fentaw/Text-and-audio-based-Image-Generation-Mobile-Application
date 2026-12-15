@@ -1,71 +1,69 @@
 # Design
 
-The look comes from the Media Hub design in Canva: orange sheets with round corners, peach fields, the robot, and the hand-drawn lettering. The design showed a shop. The app took over its style, but none of its shop content.
+Media Hub is calm and plain so the pictures stand out: one brand colour, plain greys, round corners, and the robot from the logo. There are no gradients in the interface. The only fades are over pictures, where text or the screen edge needs them.
 
 ## Colours
 
-In `res/values/colors.xml`. Dark mode replaces some of them in `res/values-night/colors.xml`.
+The brand colour is **Ink**: near black in the light theme and near white in the dark one. Buttons, the Create button, the open tab, the open row of the side menu, links and badges use it. Light and dark are both first-class; every colour has a value in `res/values/colors.xml` and one in `res/values-night/colors.xml`.
 
 | Name | Light | Dark | Used for |
 | --- | --- | --- | --- |
-| `orange` | `#BF592B` | same | Main colour: headers, sheets, tab bar, buttons |
-| `orange_accent` | `#FE854F` | same | Lettering, banner, active dot |
-| `peach` | `#EDBEA4` | same | Text fields, notices, icons of tabs that are not selected, empty image frames |
-| `yellow` | `#FFC61A` | same | Text of selected chips, icons of styles, avatar |
-| `cream` | `#FFF4EA` | same | Names of ideas, outlines and errors on orange |
-| `brown` | `#372A28` | same | Text on peach and yellow |
-| `tile` | `#372A28` | `#4D3C38` | Cards of ideas and styles, selected chips |
-| `gold` | `#946C0A` | `#E3B23C` | The search and "See all" buttons |
-| `screen_background` | `#E7F0F1` | `#1E1716` | Behind everything |
-| `surface` | `#FFFFFF` | `#2E2422` | Cards and dialogs |
-| `text_primary` | `#372A28` | `#F7EDE6` | Text |
-| `text_secondary` | `#6B5A55` | `#C9B5AC` | Dates and hints |
-| `link` | `#BF592B` | `#FE9A6C` | Links and outlined buttons |
-| `error` | `#B3261E` | `#FFB4AB` | Errors outside the orange sheets |
-| `splash_background` | `#E7F0F1` | same | Splash and launcher icon |
+| `brand` | `#111111` | `#F2F2F2` | Filled buttons, the Create button, chosen things |
+| `on_brand` | `#FFFFFF` | `#111111` | Text and icons on the brand colour |
+| `background` | `#F6F6F6` | `#0B0B0B` | Screens |
+| `surface`, `surface_raised` | `#FFFFFF` | `#151515`, `#1C1C1C` | Cards, sheets, the side menu, the bottom bar |
+| `surface_sunken` | `#EFEFEF` | `#242424` | Pills, fields, chart tracks |
+| `outline`, `outline_strong` | `#E5E5E5`, `#D0D0D0` | `#2A2A2A`, `#3D3D3D` | Card edges, the prompt bar |
+| `text_primary`, `text_secondary`, `text_tertiary` | `#111111`, `#5C5C5C`, `#8A8A8A` | `#F2F2F2`, `#A6A6A6`, `#737373` | Text |
+| `accent_soft` | `#EBEBEB` | `#2A2A2A` | The pill behind the open tab, icon tiles |
+| `error`, `error_soft` | `#C4282B`, `#FDE7E7` | `#FF8A85`, `#3A1C1E` | Errors and Delete |
 
-Use the names for a purpose (`surface`, `text_primary`, `link`) on anything that has to work in dark mode.
+The **Continue with Google** button uses Google's own neutral colours (`google_button_*`) and the four-colour G, as Google's guidelines ask. The robot, the idea drawings and photos keep their own colours.
 
 ## Type
 
-Poppins for titles, labels and buttons. DM Sans for everything that is read. Both come from Google Fonts through Play services. On a phone without Play services, or before the first download, Android's own font is used.
-
-Text styles are in `res/values/styles.xml`:
+Headings in **Poppins**, everything else in **DM Sans**, both from Google Fonts.
 
 | Style | Font and size | Used for |
 | --- | --- | --- |
-| `Text.MediaHub.SheetTitle` | Poppins bold 36 | Titles on orange sheets |
-| `Text.MediaHub.Title` | DM Sans bold 22 | Titles on screens |
-| `Text.MediaHub.Greeting` | Poppins medium 19 | Small greeting at the top |
-| `Text.MediaHub.Section` | DM Sans 16 | Headings of sections |
-| `Text.MediaHub.FieldLabel` | Poppins 16 | Labels on orange sheets |
-| `Text.MediaHub.Body` | DM Sans 15 | Running text |
-| `Text.MediaHub.Link` | Poppins 14 | Links |
-| `Text.MediaHub.Caption` | DM Sans 13 | Dates and notes |
-
-Sizes are in `sp`, so they follow the text size the user has set on the phone.
+| `Text.MediaHub.Display` | Poppins bold 32 | The sign-in title |
+| `Text.MediaHub.Headline` | Poppins bold 24 | Tab titles, "What will you create today?" |
+| `Text.MediaHub.Title` | Poppins medium 18 | Screen titles, card titles |
+| `Text.MediaHub.Subtitle` | Poppins medium 15 | Names in cards and rows |
+| `Text.MediaHub.Label` | Poppins medium 13 | Buttons, chips, badges |
+| `Text.MediaHub.Body`, `BodySmall` | DM Sans 15, 13 | Text |
+| `Text.MediaHub.Caption` | DM Sans 12 | Dates, counts, notes |
+| `Text.MediaHub.Overline` | Poppins medium 11, spaced | Small headings above cards |
 
 ## Parts
 
-| Style | What it is |
+| Part | What it looks like |
 | --- | --- |
-| `Widget.MediaHub.Button.Primary` | Filled orange button, 56 dp high |
-| `Widget.MediaHub.Button.Secondary` | Outlined button |
-| `Widget.MediaHub.Button.Text` | Button without a frame |
-| `Widget.MediaHub.Button.Outlined.White` | Outlined button on orange sheets |
-| `Widget.MediaHub.Button.Mode` | One half of the Type it / Say it switch |
-| `Widget.MediaHub.IconButton` | 48 dp button with only an icon |
-| `Widget.MediaHub.Field` | Pill-shaped text field on orange |
-| `Widget.MediaHub.Field.OnScreen` | The same field on the normal background |
-| `Widget.MediaHub.FieldText` | Text inside those fields |
-| `Widget.MediaHub.Chip` | Theme, style and idea chips |
-| `Widget.MediaHub.Row` | Row in Profile and Settings |
-| `Widget.MediaHub.NavItem` | Tab in the bottom bar |
-| `Shape.MediaHub.Photo` | Round corners of images, 18 dp |
+| Bottom bar | A floating white pill with four tabs and the round Create button in the middle. A soft pill slides behind the open tab. |
+| Side menu | Slides in from the left, rounded on its open side. The account card and counts at the top, then rows with a brand pill behind the open tab. |
+| Prompt bar | A white pill with a line round it, a sparkle, example prompts that change every few seconds, and the brand microphone. |
+| Quick actions | Four rounded tiles with an icon and a word. |
+| Cards | `bg_card`: white, 22 dp corners, a thin line. A brand card (`bg_card_brand`) is used for the one thing on a screen that matters most. |
+| Tool cards | An icon on a rounded tile, a name, and one line about it, two to a row. |
+| Charts | Bars in the brand colour on a sunken track, with rounded ends. |
+| Avatar | The Google picture in a brand ring, or initials when there is none. |
 
-Layouts that several screens share: `view_header` (title bar), `view_search_header` (menu, field and button), `view_empty` (robot, text and button for empty screens) and `view_chip`.
+## Motion
 
-Buttons and links are at least 48 dp high, so they are easy to tap.
+Short and quiet; nothing loops except the prompt bar's examples and the progress ring.
+
+| Where | What moves |
+| --- | --- |
+| Changing tabs | The old tab fades out as the new one fades in (Material fade through) |
+| Opening a screen on top | It slides in from the side, the old one slides away (shared axis) |
+| Opening an image | It grows out of the card that was tapped, and shrinks back into it |
+| Bottom bar | The pill stretches on its way to the new tab; the icon pops |
+| Side menu | Slides in over a dimmed screen. A tapped row opens its screen after the menu has gone. |
+| Tools, Prompt tips | Cards rise in one after another |
+| Shapes guide | Each frame grows into its shape |
+| Your stats | Bars grow from zero, one after another |
+| Prompt of the day | The picture settles into place |
+| Sign in | Example pictures drift past at the top |
 
 ## Pictures
 
@@ -73,23 +71,19 @@ Buttons and links are at least 48 dp high, so they are easy to tap.
 | --- | --- |
 | `app/src/MediaHubLogo.png`, `app/src/MediaHubSplash.gif` | The original art. Not part of the installed app. |
 | `drawable-nodpi/mediahub_logo.png` | The robot, cut out of the logo |
-| `drawable/mediahub_splash.gif` | The splash animation, 414 × 896, 2 seconds |
-| `drawable/wordmark.xml` | The lettering, traced from the splash animation |
-| `drawable/paw.xml`, `drawable/dots_*.xml` | Decoration and page dots |
-| `drawable/idea_*.xml` | Twelve drawings, one per idea |
-| `drawable/intro_*.xml` | Three drawings for How it works |
-| `drawable/style_*.xml` | Icons of the styles. Any and Sketch use `ic_sparkle` and `ic_edit`. |
-| `drawable/ic_*.xml` | Interface icons |
+| `drawable/wordmark.xml` | The lettering, in the brand colour |
+| `drawable/idea_*.xml` | Twelve drawings, one per idea. Also used for the styles and the sign-in screen. |
+| `drawable/ic_*.xml`, `nav_*.xml` | Interface icons |
+| `drawable/ic_google.xml` | The Google G, only for the sign-in button |
 | `drawable/image_error.xml` | Shown when an image can't be loaded |
-| `drawable-xxxhdpi/ic_launcher_foreground.png` | The robot for the adaptive launcher icon |
-| `mipmap-*/ic_launcher*.png` | Launcher icons for Android 7, which has no adaptive icons |
+| `drawable-xxxhdpi/ic_launcher_foreground.png`, `mipmap-*/` | Launcher icons |
 
-The `idea_*` and `intro_*` drawings were made for this app. They are vectors, so they stay sharp at any size. Many of the interface icons use shapes from Google's Material Icons (Apache License 2.0). No stock photos are used.
+The `idea_*` drawings were made for this app. They are vectors, so they stay sharp at any size. Many interface icons use shapes from Google's Material Icons (Apache License 2.0). No stock photos are used.
 
 ## Dark mode
 
-Set by the user in Settings and stored in `AppPreferences`. Orange parts stay orange. The splash is always light, because the light background is part of the animation.
+Settings › Theme: follow the phone, light, or dark. Stored in `AppPreferences`.
 
 ## Words
 
-Short, plain and in the second person. Buttons say what happens: "Use this prompt", "Record again". Errors say what went wrong and what to do next. All fixed texts are in `res/values/strings.xml`, grouped by screen, except the server error messages (see [development.md](development.md#translate-the-app)).
+Short, plain and in the second person. Buttons say what happens: "Use this prompt", "Try this prompt". Errors say what went wrong and what to do next. All fixed texts are in `res/values/strings.xml`, grouped by screen, except the server error messages (see [development.md](development.md#translate-the-app)).
