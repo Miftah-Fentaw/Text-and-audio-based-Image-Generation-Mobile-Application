@@ -1,38 +1,46 @@
 package com.project.imagegeneration.presentation.view.home;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.project.imagegeneration.R;
 import com.project.imagegeneration.databinding.FragmentHomeBinding;
+import com.project.imagegeneration.databinding.ViewSectionBinding;
 import com.project.imagegeneration.domain.model.HistoryItem;
 import com.project.imagegeneration.domain.model.Idea;
+import com.project.imagegeneration.domain.model.User;
 import com.project.imagegeneration.presentation.adapter.CreationAdapter;
 import com.project.imagegeneration.presentation.adapter.IdeaAdapter;
 import com.project.imagegeneration.presentation.adapter.StyleAdapter;
 import com.project.imagegeneration.presentation.view.Navigator;
 import com.project.imagegeneration.presentation.view.Ui;
-import com.project.imagegeneration.presentation.view.creations.CreationFragment;
 import com.project.imagegeneration.presentation.view.ideas.IdeaFragment;
-import com.project.imagegeneration.presentation.view.intro.IntroActivity;
 import com.project.imagegeneration.util.ServiceLocator;
 
 import java.util.List;
+import java.util.Random;
 
-/** Where every image starts: type it, say it, pick a style or borrow an idea. */
+/** Where the app opens: a quick way to start, the styles, the latest images and some ideas. */
 public class HomeFragment extends Fragment {
 
-    private static final int COLUMNS = 3;
-    private static final int IDEAS_SHOWN = 6;
+    private static final int RECENT_COUNT = 10;
+    private static final int IDEA_COUNT = 6;
 
     private FragmentHomeBinding binding;
+    private Navigator navigator;
+    @Nullable
+    private ObjectAnimator sparkle;
 
     @Nullable
     @Override
@@ -43,46 +51,90 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Navigator navigator = Navigator.from(this);
+        navigator = Navigator.from(this);
+        Ui.padTop(binding.top);
 
-        // The box on this screen only leads to the real one in Create
-        Ui.padTop(binding.promptBar.header);
-        binding.promptBar.etSearch.setHint(R.string.prompt_hint);
-        binding.promptBar.etSearch.setFocusable(false);
-        binding.promptBar.etSearch.setOnClickListener(v -> navigator.openTyping(null, null));
-        binding.promptBar.btnSearch.setImageResource(R.drawable.ic_sparkle);
-        binding.promptBar.btnSearch.setContentDescription(getString(R.string.create_image));
-        binding.promptBar.btnSearch.setOnClickListener(v -> navigator.openTyping(null, null));
-        binding.promptBar.btnMenu.setOnClickListener(v -> navigator.openMenu());
+        showUser();
+        setUpHero();
+        setUpStyles();
+        setUpRecent();
+        setUpIdeas();
+    }
 
-        binding.banner.setOnClickListener(v -> IntroActivity.open(requireContext()));
-        binding.cardType.setOnClickListener(v -> navigator.openTyping(null, null));
-        binding.cardSay.setOnClickListener(v -> navigator.openSpeaking());
+    private void showUser() {
+        User user = ServiceLocator.auth().getCurrentUser();
+        binding.greeting.setText(Ui.greeting());
+        if (user != null) {
+            String[] names = user.getName().trim().split("\\s+");
+            binding.name.setText(names[0]);
+            binding.avatar.setText(user.getInitials());
+        }
+        binding.avatar.setOnClickListener(v -> navigator.selectTab(Navigator.Tab.PROFILE));
+    }
 
-        binding.recyclerStyles.setLayoutManager(new GridLayoutManager(requireContext(), 4));
-        binding.recyclerStyles.setAdapter(new StyleAdapter(style -> navigator.openTyping(null, style)));
-
-        CreationAdapter latest = new CreationAdapter(item -> navigator.open(CreationFragment.newInstance(item)));
-        binding.recyclerLatest.setLayoutManager(new GridLayoutManager(requireContext(), COLUMNS));
-        binding.recyclerLatest.setAdapter(latest);
-        binding.btnGallery.setOnClickListener(v -> navigator.selectTab(Navigator.Tab.GALLERY));
-        ServiceLocator.library().getCreations().observe(getViewLifecycleOwner(), items -> {
-            List<HistoryItem> newest = items.subList(0, Math.min(COLUMNS, items.size()));
-            latest.setItems(newest);
-            Ui.show(binding.latest, !newest.isEmpty());
+    private void setUpHero() {
+        binding.promptBox.setOnClickListener(v -> navigator.openTyping(null, null));
+        binding.btnMic.setOnClickListener(v -> navigator.openSpeaking());
+        binding.btnSpeak.setOnClickListener(v -> navigator.openSpeaking());
+        binding.btnSurprise.setOnClickListener(v -> {
+            List<Idea> ideas = ServiceLocator.ideas().getIdeas();
+            Idea idea = ideas.get(new Random().nextInt(ideas.size()));
+            Ui.haptic(v);
+            navigator.openTyping(idea.getPrompt(), idea.getStyle());
         });
 
-        List<Idea> all = ServiceLocator.ideas().getIdeas();
-        IdeaAdapter ideas = new IdeaAdapter(idea -> navigator.open(IdeaFragment.newInstance(idea.getId())));
-        ideas.setIdeas(all.subList(0, Math.min(IDEAS_SHOWN, all.size())));
-        binding.recyclerIdeas.setLayoutManager(new GridLayoutManager(requireContext(), COLUMNS));
-        binding.recyclerIdeas.setAdapter(ideas);
-        binding.btnIdeas.setOnClickListener(v -> navigator.selectTab(Navigator.Tab.EXPLORE));
+        sparkle = ObjectAnimator.ofFloat(binding.heroSparkle, View.ROTATION, 0f, 360f);
+        sparkle.setDuration(14_000);
+        sparkle.setRepeatCount(ValueAnimator.INFINITE);
+        sparkle.setInterpolator(new LinearInterpolator());
+        sparkle.start();
+    }
+
+    private void setUpStyles() {
+        section(binding.stylesSection, R.string.styles, null);
+        binding.styles.setAdapter(new StyleAdapter(style -> navigator.openTyping(null, style)));
+    }
+
+    private void setUpRecent() {
+        section(binding.recentSection, R.string.recent_creations, () -> navigator.selectTab(Navigator.Tab.GALLERY));
+        CreationAdapter adapter = new CreationAdapter(true,
+                item -> navigator.openCreation(item.getId()), null);
+        binding.recent.setAdapter(adapter);
+        binding.recentEmpty.setOnClickListener(v -> navigator.openTyping(null, null));
+
+        ServiceLocator.library().getCreations().observe(getViewLifecycleOwner(), creations -> {
+            List<HistoryItem> latest = creations.subList(0, Math.min(RECENT_COUNT, creations.size()));
+            adapter.setItems(latest);
+            Ui.show(binding.recent, !latest.isEmpty());
+            Ui.show(binding.recentEmpty, latest.isEmpty());
+            Ui.show(binding.recentSection.sectionAction, !latest.isEmpty());
+        });
+        ServiceLocator.library().getFavorites().observe(getViewLifecycleOwner(), adapter::setFavorites);
+    }
+
+    private void setUpIdeas() {
+        section(binding.ideasSection, R.string.inspiration, () -> navigator.selectTab(Navigator.Tab.EXPLORE));
+        IdeaAdapter adapter = new IdeaAdapter(idea -> navigator.open(IdeaFragment.newInstance(idea.getId())));
+        binding.ideas.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        binding.ideas.setAdapter(adapter);
+        List<Idea> ideas = ServiceLocator.ideas().getIdeas();
+        adapter.setIdeas(ideas.subList(0, Math.min(IDEA_COUNT, ideas.size())));
+    }
+
+    private static void section(ViewSectionBinding section, @StringRes int title, @Nullable Runnable onSeeAll) {
+        section.sectionTitle.setText(title);
+        Ui.show(section.sectionAction, onSeeAll != null);
+        if (onSeeAll != null) {
+            section.sectionAction.setOnClickListener(v -> onSeeAll.run());
+        }
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (sparkle != null) {
+            sparkle.cancel();
+        }
         binding = null;
     }
 }
