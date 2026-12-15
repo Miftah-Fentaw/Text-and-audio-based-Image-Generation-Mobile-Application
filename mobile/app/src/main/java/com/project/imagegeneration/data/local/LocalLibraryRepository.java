@@ -28,6 +28,7 @@ public class LocalLibraryRepository implements LibraryRepository {
     private static final String SAVED_IDEAS = "saved_ideas";
     private static final String CREATIONS = "creations";
     private static final String REMOVED = "removed_creations";
+    private static final String FAVORITES = "favorites";
 
     private final Context context;
     private final IdeaRepository ideas;
@@ -36,9 +37,11 @@ public class LocalLibraryRepository implements LibraryRepository {
     private SharedPreferences preferences;
     private Set<String> savedIdeaIds = new LinkedHashSet<>();
     private Set<String> removedIds = new LinkedHashSet<>();
+    private Set<String> favoriteIds = new LinkedHashSet<>();
 
     private final MutableLiveData<List<Idea>> savedIdeas = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<HistoryItem>> creations = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<Set<String>> favorites = new MutableLiveData<>(new LinkedHashSet<>());
 
     public LocalLibraryRepository(Context context, IdeaRepository ideas) {
         this.context = context.getApplicationContext();
@@ -47,11 +50,25 @@ public class LocalLibraryRepository implements LibraryRepository {
 
     @Override
     public void open(String userId) {
-        preferences = context.getSharedPreferences("library_" + userId, Context.MODE_PRIVATE);
-        savedIdeaIds = read(SAVED_IDEAS, new TypeToken<LinkedHashSet<String>>() { }.getType(), new LinkedHashSet<>());
-        removedIds = read(REMOVED, new TypeToken<LinkedHashSet<String>>() { }.getType(), new LinkedHashSet<>());
+        preferences = context.getSharedPreferences(fileOf(userId), Context.MODE_PRIVATE);
+        Type idSet = new TypeToken<LinkedHashSet<String>>() { }.getType();
+        savedIdeaIds = read(SAVED_IDEAS, idSet, new LinkedHashSet<>());
+        removedIds = read(REMOVED, idSet, new LinkedHashSet<>());
+        favoriteIds = read(FAVORITES, idSet, new LinkedHashSet<>());
         creations.setValue(read(CREATIONS, new TypeToken<ArrayList<HistoryItem>>() { }.getType(), new ArrayList<>()));
+        favorites.setValue(new LinkedHashSet<>(favoriteIds));
         publishSavedIdeas();
+    }
+
+    @Override
+    public void forget(String userId) {
+        context.deleteSharedPreferences(fileOf(userId));
+        savedIdeaIds = new LinkedHashSet<>();
+        removedIds = new LinkedHashSet<>();
+        favoriteIds = new LinkedHashSet<>();
+        creations.setValue(new ArrayList<>());
+        favorites.setValue(new LinkedHashSet<>());
+        savedIdeas.setValue(new ArrayList<>());
     }
 
     @Override
@@ -80,9 +97,12 @@ public class LocalLibraryRepository implements LibraryRepository {
             byId.put(item.getId(), item);
         }
         for (HistoryItem item : newCreations) {
-            if (!removedIds.contains(item.getId())) {
-                byId.put(item.getId(), item);
+            if (removedIds.contains(item.getId())) {
+                continue;
             }
+            HistoryItem known = byId.get(item.getId());
+            // The server's version wins, but it may not know the style or shape the phone asked for
+            byId.put(item.getId(), known != null ? known.updatedWith(item) : item);
         }
         storeCreations(byId.values());
     }
@@ -91,6 +111,10 @@ public class LocalLibraryRepository implements LibraryRepository {
     public void removeCreation(String id) {
         removedIds.add(id);
         write(REMOVED, removedIds);
+        if (favoriteIds.remove(id)) {
+            write(FAVORITES, favoriteIds);
+            favorites.setValue(new LinkedHashSet<>(favoriteIds));
+        }
         List<HistoryItem> remaining = new ArrayList<>(creations.getValue());
         remaining.removeIf(item -> item.getId().equals(id));
         storeCreations(remaining);
@@ -102,7 +126,24 @@ public class LocalLibraryRepository implements LibraryRepository {
             removedIds.add(item.getId());
         }
         write(REMOVED, removedIds);
+        favoriteIds.clear();
+        write(FAVORITES, favoriteIds);
+        favorites.setValue(new LinkedHashSet<>());
         storeCreations(new ArrayList<>());
+    }
+
+    @Override
+    public LiveData<Set<String>> getFavorites() {
+        return favorites;
+    }
+
+    @Override
+    public void toggleFavorite(String id) {
+        if (!favoriteIds.remove(id)) {
+            favoriteIds.add(id);
+        }
+        write(FAVORITES, favoriteIds);
+        favorites.setValue(new LinkedHashSet<>(favoriteIds));
     }
 
     private void storeCreations(Collection<HistoryItem> items) {
@@ -125,10 +166,17 @@ public class LocalLibraryRepository implements LibraryRepository {
 
     private <T> T read(String key, Type type, T fallback) {
         String json = preferences.getString(key, null);
-        return json != null ? gson.fromJson(json, type) : fallback;
+        T value = json != null ? gson.fromJson(json, type) : null;
+        return value != null ? value : fallback;
     }
 
     private void write(String key, Object value) {
-        preferences.edit().putString(key, gson.toJson(value)).apply();
+        if (preferences != null) {
+            preferences.edit().putString(key, gson.toJson(value)).apply();
+        }
+    }
+
+    private static String fileOf(String userId) {
+        return "library_" + userId;
     }
 }
