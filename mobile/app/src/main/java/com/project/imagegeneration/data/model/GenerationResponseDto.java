@@ -2,6 +2,7 @@ package com.project.imagegeneration.data.model;
 
 import com.google.gson.annotations.SerializedName;
 
+/** One generation, as every generation endpoint and the history return it. */
 public class GenerationResponseDto {
 
     @SerializedName("id")
@@ -24,6 +25,15 @@ public class GenerationResponseDto {
 
     @SerializedName("created_at")
     private String createdAt;
+
+    @SerializedName("style")
+    private String style;
+
+    @SerializedName("aspect_ratio")
+    private String aspectRatio;
+
+    @SerializedName("negative_prompt")
+    private String negativePrompt;
 
     public String getId() {
         return id;
@@ -52,5 +62,17 @@ public class GenerationResponseDto {
 
     public String getCreatedAt() {
         return createdAt;
+    }
+
+    public String getStyle() {
+        return style;
+    }
+
+    public String getAspectRatio() {
+        return aspectRatio;
+    }
+
+    public String getNegativePrompt() {
+        return negativePrompt;
     }
 }
