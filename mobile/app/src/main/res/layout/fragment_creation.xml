@@ -70,8 +70,7 @@
                     android:id="@+id/glow"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_margin="-40dp"
-                    android:background="@drawable/bg_glow"
+                    android:background="@drawable/bg_reveal_ring"
                     android:visibility="gone" />
 
                 <com.project.imagegeneration.presentation.widget.RatioImageView
@@ -117,6 +116,10 @@
 
                 <include
                     android:id="@+id/btn_copy"
+                    layout="@layout/view_action" />
+
+                <include
+                    android:id="@+id/btn_wallpaper"
                     layout="@layout/view_action" />
             </LinearLayout>
 
