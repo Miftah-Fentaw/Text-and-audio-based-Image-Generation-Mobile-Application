@@ -1,115 +1,171 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The tabs: one screen at a time above a bar with five places to go. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/drawer_layout"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    tools:context=".presentation.view.MainActivity">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/main"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/screen_background"
-        android:clipChildren="false">
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/nav_host_fragment"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/nav_host_fragment"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            app:layout_constraintBottom_toTopOf="@id/bottom_bar"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+    <LinearLayout
+        android:id="@+id/bottom_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_nav_bar"
+        android:baselineAligned="false"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
         <LinearLayout
-            android:id="@+id/bottom_bar"
+            android:id="@+id/nav_home"
+            style="@style/Widget.MediaHub.NavItem"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_bottom_bar"
-            android:baselineAligned="false"
-            android:orientation="horizontal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
+            android:layout_height="68dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/nav_home">
 
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
+            <ImageView
+                android:layout_width="58dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_nav_indicator"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:padding="4dp"
+                android:src="@drawable/ic_home"
+                app:tint="@color/nav_icon" />
 
-                <TextView
-                    android:id="@+id/nav_home"
-                    style="@style/Widget.MediaHub.NavItem"
-                    android:text="@string/nav_home"
-                    app:drawableTopCompat="@drawable/ic_home" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <TextView
-                    android:id="@+id/nav_explore"
-                    style="@style/Widget.MediaHub.NavItem"
-                    android:text="@string/nav_explore"
-                    app:drawableTopCompat="@drawable/ic_explore" />
-            </FrameLayout>
-
-            <Space
-                android:layout_width="92dp"
-                android:layout_height="72dp" />
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <TextView
-                    android:id="@+id/nav_gallery"
-                    style="@style/Widget.MediaHub.NavItem"
-                    android:text="@string/nav_gallery"
-                    app:drawableTopCompat="@drawable/ic_image" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <TextView
-                    android:id="@+id/nav_profile"
-                    style="@style/Widget.MediaHub.NavItem"
-                    android:text="@string/nav_profile"
-                    app:drawableTopCompat="@drawable/ic_profile" />
-            </FrameLayout>
+            <TextView
+                style="@style/Text.MediaHub.NavLabel"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:text="@string/nav_home" />
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/nav_create"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:layout_marginTop="-16dp"
-            android:background="@drawable/bg_circle_black"
-            android:contentDescription="@string/nav_create"
-            android:foreground="?attr/selectableItemBackgroundBorderless"
-            android:padding="14dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_plus"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/bottom_bar"
-            app:tint="@color/orange" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        <LinearLayout
+            android:id="@+id/nav_explore"
+            style="@style/Widget.MediaHub.NavItem"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/nav_explore">
 
-    <com.google.android.material.navigation.NavigationView
-        android:id="@+id/nav_view"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_gravity="start"
-        app:headerLayout="@layout/nav_header"
-        app:itemIconTint="@color/link"
-        app:itemTextColor="@color/text_primary"
-        app:menu="@menu/drawer_menu" />
+            <ImageView
+                android:layout_width="58dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_nav_indicator"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:padding="4dp"
+                android:src="@drawable/ic_explore"
+                app:tint="@color/nav_icon" />
 
-</androidx.drawerlayout.widget.DrawerLayout>
+            <TextView
+                style="@style/Text.MediaHub.NavLabel"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:text="@string/nav_explore" />
+        </LinearLayout>
+
+        <!-- The middle button makes an image. A ring turns around it while one is being made. -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:layout_weight="1"
+            android:clipChildren="false">
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/create_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="@color/accent"
+                app:indicatorSize="66dp"
+                app:trackThickness="3dp" />
+
+            <ImageButton
+                android:id="@+id/nav_create"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_circle_gradient"
+                android:contentDescription="@string/nav_create"
+                android:elevation="8dp"
+                android:outlineAmbientShadowColor="@color/gradient_middle"
+                android:outlineSpotShadowColor="@color/gradient_middle"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_sparkle"
+                android:stateListAnimator="@animator/press"
+                app:tint="@color/white"
+                tools:targetApi="p" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_gallery"
+            style="@style/Widget.MediaHub.NavItem"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/nav_gallery">
+
+            <ImageView
+                android:layout_width="58dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_nav_indicator"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:padding="4dp"
+                android:src="@drawable/ic_image"
+                app:tint="@color/nav_icon" />
+
+            <TextView
+                style="@style/Text.MediaHub.NavLabel"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:text="@string/nav_gallery" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_profile"
+            style="@style/Widget.MediaHub.NavItem"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/nav_profile">
+
+            <ImageView
+                android:layout_width="58dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_nav_indicator"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:padding="4dp"
+                android:src="@drawable/ic_profile"
+                app:tint="@color/nav_icon" />
+
+            <TextView
+                style="@style/Text.MediaHub.NavLabel"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:text="@string/nav_profile" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
