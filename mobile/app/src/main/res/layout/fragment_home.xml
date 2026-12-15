@@ -14,19 +14,27 @@
         android:orientation="vertical"
         android:paddingBottom="24dp">
 
-        <!-- Greeting -->
+        <!-- Menu, greeting and the way to the profile -->
         <LinearLayout
             android:id="@+id/top"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="12dp">
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="20dp">
+
+            <ImageButton
+                android:id="@+id/btn_menu"
+                style="@style/Widget.MediaHub.IconButton.Filled"
+                android:contentDescription="@string/open_menu"
+                android:src="@drawable/ic_menu" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -38,114 +46,168 @@
 
                 <TextView
                     android:id="@+id/name"
-                    style="@style/Text.MediaHub.Headline"
+                    style="@style/Text.MediaHub.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:textSize="20sp" />
             </LinearLayout>
 
-            <TextView
+            <com.project.imagegeneration.presentation.widget.AvatarView
                 android:id="@+id/avatar"
-                style="@style/Text.MediaHub.Avatar"
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:contentDescription="@string/nav_profile"
-                android:textSize="16sp" />
+                android:clickable="true"
+                android:contentDescription="@string/open_profile"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackgroundBorderless" />
         </LinearLayout>
 
-        <!-- Write or say a prompt -->
-        <LinearLayout
-            android:id="@+id/hero"
+        <TextView
+            style="@style/Text.MediaHub.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_hero"
-            android:elevation="6dp"
-            android:orientation="vertical"
-            android:outlineSpotShadowColor="@color/gradient_middle"
-            android:padding="20dp">
+            android:layout_marginTop="22dp"
+            android:accessibilityHeading="true"
+            android:text="@string/home_title"
+            android:textSize="26sp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+        <!-- Write or say a prompt -->
+        <LinearLayout
+            android:id="@+id/prompt_bar"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_prompt_bar"
+            android:clickable="true"
+            android:contentDescription="@string/home_prompt_hint"
+            android:focusable="true"
+            android:foreground="@drawable/fg_pill_ripple"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="8dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sparkle"
+                app:tint="@color/text_tertiary" />
+
+            <TextView
+                android:id="@+id/prompt_hint"
+                style="@style/Text.MediaHub.Body"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginHorizontal="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="@string/home_prompt_hint"
+                android:textColor="@color/text_tertiary" />
 
-                <TextView
-                    android:id="@+id/hero_title"
-                    style="@style/Text.MediaHub.Headline"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/home_hero_title"
-                    android:textColor="@color/white" />
+            <ImageButton
+                android:id="@+id/btn_mic"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_circle_brand"
+                android:contentDescription="@string/speak_prompt"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_mic"
+                android:stateListAnimator="@animator/press"
+                app:tint="@color/on_brand" />
+        </LinearLayout>
 
-                <ImageView
-                    android:id="@+id/hero_sparkle"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="8dp"
-                    android:alpha="0.9"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_sparkle"
-                    app:tint="@color/white" />
-            </LinearLayout>
+        <!-- Four ways to start -->
+        <LinearLayout
+            android:id="@+id/quick_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
+
+            <include
+                android:id="@+id/action_type"
+                layout="@layout/view_quick_action" />
+
+            <include
+                android:id="@+id/action_speak"
+                layout="@layout/view_quick_action" />
+
+            <include
+                android:id="@+id/action_build"
+                layout="@layout/view_quick_action" />
+
+            <include
+                android:id="@+id/action_surprise"
+                layout="@layout/view_quick_action" />
+        </LinearLayout>
+
+        <!-- Prompt of the day -->
+        <LinearLayout
+            android:id="@+id/daily"
+            style="@style/Widget.MediaHub.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="22dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="@drawable/fg_card_ripple"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/daily_picture"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageSmall" />
 
             <LinearLayout
-                android:id="@+id/prompt_box"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="18dp"
-                android:background="@drawable/bg_hero_input"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="18dp"
-                android:paddingEnd="8dp">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
-                    style="@style/Text.MediaHub.Body"
-                    android:layout_width="0dp"
+                    style="@style/Text.MediaHub.Overline"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/daily_title"
+                    app:drawableStartCompat="@drawable/ic_calendar"
+                    app:drawableTint="@color/text_tertiary" />
+
+                <TextView
+                    android:id="@+id/daily_prompt"
+                    style="@style/Text.MediaHub.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="@string/home_prompt_hint"
-                    android:textColor="@color/text_tertiary" />
-
-                <ImageButton
-                    android:id="@+id/btn_mic"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_circle_gradient"
-                    android:contentDescription="@string/speak_prompt"
-                    android:padding="11dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_mic"
-                    app:tint="@color/white" />
+                    android:maxLines="2"
+                    android:textSize="14sp" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/btn_speak"
-                    style="@style/Text.MediaHub.HeroChip"
-                    android:layout_marginEnd="8dp"
-                    android:text="@string/speak"
-                    app:drawableStartCompat="@drawable/ic_mic" />
-
-                <TextView
-                    android:id="@+id/btn_surprise"
-                    style="@style/Text.MediaHub.HeroChip"
-                    android:text="@string/surprise_me"
-                    app:drawableStartCompat="@drawable/ic_shuffle" />
-            </LinearLayout>
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_arrow_forward"
+                app:tint="@color/text_secondary" />
         </LinearLayout>
 
         <!-- Styles -->
