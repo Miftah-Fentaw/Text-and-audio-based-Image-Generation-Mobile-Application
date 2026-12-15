@@ -1,160 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Three pages that show what the app does, before the first log in. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/scroll"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_background"
-    android:fillViewport="true">
+    android:background="@color/background"
+    android:orientation="vertical">
 
-    <!-- The sheet takes the space that is left, and scrolls when there is not enough -->
-    <LinearLayout
+    <FrameLayout
+        android:id="@+id/top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <ImageView
+            android:layout_width="110dp"
+            android:layout_height="25dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitStart"
+            android:src="@drawable/wordmark" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_skip"
+            style="@style/Widget.MediaHub.Button.Text.Quiet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:text="@string/skip" />
+    </FrameLayout>
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/pager"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="12dp">
+
+        <com.project.imagegeneration.presentation.widget.PageDotsView
+            android:id="@+id/dots"
+            android:layout_width="wrap_content"
+            android:layout_height="10dp"
+            android:layout_marginBottom="24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_next"
+            style="@style/Widget.MediaHub.Button"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:text="@string/next"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="end" />
 
-            <ImageView
-                android:id="@+id/paw"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:importantForAccessibility="no"
-                android:src="@drawable/paw"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <ImageView
-                android:id="@+id/dots"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="28dp"
-                android:layout_marginTop="12dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/dots_3"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:id="@+id/greeting"
-                style="@style/Text.MediaHub.Greeting"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/welcome"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/dots" />
-
-            <ImageView
-                android:id="@+id/wordmark"
-                android:layout_width="285dp"
-                android:layout_height="64dp"
-                android:layout_marginTop="10dp"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/wordmark"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/greeting" />
-
-            <!-- Cuts the robot off where the sheet begins -->
-            <FrameLayout
-                android:id="@+id/robot"
-                android:layout_width="191dp"
-                android:layout_height="204dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.44"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/wordmark">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="253dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/mediahub_logo" />
-            </FrameLayout>
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <LinearLayout
-            android:id="@+id/sheet"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_sheet"
-            android:orientation="vertical"
-            android:paddingHorizontal="32dp"
-            android:paddingTop="44dp"
-            android:paddingBottom="16dp">
-
-            <TextView
-                style="@style/Text.MediaHub.SheetTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="14dp"
-                android:text="@string/welcome_title" />
-
-            <TextView
-                style="@style/Text.MediaHub.FieldLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                android:text="@string/welcome_message"
-                android:textSize="18sp" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_start"
-                style="@style/Widget.MediaHub.Button.Outlined.White"
-                android:layout_width="match_parent"
-                android:layout_height="88dp"
-                android:layout_marginTop="24dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="@string/lets_start"
-                android:textSize="28sp"
-                app:cornerRadius="44dp" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/btn_privacy"
-                    style="@style/Text.MediaHub.Link"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center"
-                    android:paddingHorizontal="14dp"
-                    android:text="@string/privacy_policy"
-                    android:textColor="@color/white" />
-
-                <TextView
-                    android:id="@+id/btn_terms"
-                    style="@style/Text.MediaHub.Link"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center"
-                    android:paddingHorizontal="14dp"
-                    android:text="@string/terms_of_service"
-                    android:textColor="@color/white" />
-            </LinearLayout>
-        </LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_have_account"
+            style="@style/Widget.MediaHub.Button.Text.Quiet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/have_account" />
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</LinearLayout>
