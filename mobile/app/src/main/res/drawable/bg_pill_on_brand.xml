@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pill button on a brand card: the colours swapped. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/on_brand" />
+    <corners android:radius="100dp" />
+</shape>
