@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your stats: what was made, how, and in which styles, worked out from the gallery. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_header" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingBottom="28dp">
+
+                <!-- Three numbers -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/stat_images"
+                        style="@style/Widget.MediaHub.Stat"
+                        android:layout_marginEnd="5dp">
+
+                        <TextView
+                            android:id="@+id/count_images"
+                            style="@style/Text.MediaHub.StatNumber" />
+
+                        <TextView
+                            style="@style/Text.MediaHub.StatLabel"
+                            android:text="@string/stat_images" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/stat_spoken"
+                        style="@style/Widget.MediaHub.Stat"
+                        android:layout_marginHorizontal="5dp">
+
+                        <TextView
+                            android:id="@+id/count_spoken"
+                            style="@style/Text.MediaHub.StatNumber" />
+
+                        <TextView
+                            style="@style/Text.MediaHub.StatLabel"
+                            android:text="@string/stat_voice" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/stat_favorites"
+                        style="@style/Widget.MediaHub.Stat"
+                        android:layout_marginStart="5dp">
+
+                        <TextView
+                            android:id="@+id/count_favorites"
+                            style="@style/Text.MediaHub.StatNumber" />
+
+                        <TextView
+                            style="@style/Text.MediaHub.StatLabel"
+                            android:text="@string/stat_favorites" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Days in a row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_card_brand"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="18dp">
+
+                    <ImageView
+                        android:id="@+id/streak_icon"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_circle_on_brand"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_flame"
+                        app:tint="@color/brand" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/streak"
+                            style="@style/Text.MediaHub.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/on_brand" />
+
+                        <TextView
+                            android:id="@+id/active_days"
+                            style="@style/Text.MediaHub.BodySmall"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:alpha="0.8"
+                            android:textColor="@color/on_brand" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Text.MediaHub.CardTitle"
+                    android:text="@string/stats_week" />
+
+                <LinearLayout
+                    android:id="@+id/week"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="16dp" />
+
+                <TextView
+                    style="@style/Text.MediaHub.CardTitle"
+                    android:text="@string/stats_how" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:id="@+id/split"
+                        android:layout_width="match_parent"
+                        android:layout_height="14dp"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/split_typed"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_bar" />
+
+                        <View
+                            android:id="@+id/split_gap"
+                            android:layout_width="4dp"
+                            android:layout_height="match_parent" />
+
+                        <View
+                            android:id="@+id/split_spoken"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_bar_soft" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/typed"
+                            style="@style/Text.MediaHub.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:drawablePadding="8dp"
+                            android:gravity="center_vertical"
+                            app:drawableStartCompat="@drawable/dot_brand" />
+
+                        <TextView
+                            android:id="@+id/spoken"
+                            style="@style/Text.MediaHub.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:drawablePadding="8dp"
+                            android:gravity="center_vertical"
+                            app:drawableStartCompat="@drawable/dot_soft" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Text.MediaHub.CardTitle"
+                    android:text="@string/stats_styles" />
+
+                <LinearLayout
+                    android:id="@+id/styles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="10dp" />
+
+                <TextView
+                    style="@style/Text.MediaHub.CardTitle"
+                    android:text="@string/stats_shapes" />
+
+                <LinearLayout
+                    android:id="@+id/shapes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="10dp" />
+
+                <TextView
+                    android:id="@+id/words_title"
+                    style="@style/Text.MediaHub.CardTitle"
+                    android:text="@string/stats_words" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/words"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="8dp" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <include
+            android:id="@+id/empty"
+            layout="@layout/view_empty"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>
