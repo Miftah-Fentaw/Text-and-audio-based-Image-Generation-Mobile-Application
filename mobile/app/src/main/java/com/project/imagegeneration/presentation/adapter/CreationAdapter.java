@@ -1,5 +1,6 @@
 package com.project.imagegeneration.presentation.adapter;
 
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,6 +9,7 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.util.Consumer;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -19,6 +21,7 @@ import com.project.imagegeneration.databinding.ItemCreationPendingBinding;
 import com.project.imagegeneration.databinding.ItemCreationSmallBinding;
 import com.project.imagegeneration.domain.model.AspectRatio;
 import com.project.imagegeneration.domain.model.HistoryItem;
+import com.project.imagegeneration.presentation.view.Motion;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.util.Constants;
 
@@ -37,9 +40,19 @@ public class CreationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private static final int TYPE_IMAGE = 0;
     private static final int TYPE_SMALL = 1;
     private static final int TYPE_PENDING = 2;
+    private static final Object PAYLOAD_SELECTION = new Object();
+
+    /** Opens an image. The card is passed so the image can grow out of it. */
+    public interface OnOpen {
+        void open(HistoryItem item, View card);
+    }
 
     private final boolean small;
-    private final Consumer<HistoryItem> onClick;
+    private final OnOpen onOpen;
+    @Nullable
+    private Consumer<HistoryItem> onSelect;
+    private Set<String> selected = Collections.emptySet();
+    private boolean selecting;
     @Nullable
     private final Runnable onPendingClick;
     private List<HistoryItem> items = new ArrayList<>();
@@ -48,9 +61,9 @@ public class CreationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private AspectRatio pending;
 
     /** @param small cards for a row, instead of the gallery grid */
-    public CreationAdapter(boolean small, Consumer<HistoryItem> onClick, @Nullable Runnable onPendingClick) {
+    public CreationAdapter(boolean small, OnOpen onOpen, @Nullable Runnable onPendingClick) {
         this.small = small;
-        this.onClick = onClick;
+        this.onOpen = onOpen;
         this.onPendingClick = onPendingClick;
     }
 
@@ -103,6 +116,18 @@ public class CreationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         } else {
             notifyItemChanged(0);
         }
+    }
+
+    /** Long pressing an image, and tapping one while some are chosen, goes here. */
+    public void setOnSelect(@Nullable Consumer<HistoryItem> onSelect) {
+        this.onSelect = onSelect;
+    }
+
+    /** The images that are chosen. Empty leaves choosing. */
+    public void setSelected(Set<String> chosen) {
+        selected = chosen;
+        selecting = !chosen.isEmpty();
+        notifyItemRangeChanged(offset(), items.size(), PAYLOAD_SELECTION);
     }
 
     public int getImageCount() {
@@ -166,7 +191,22 @@ public class CreationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             Ui.show(binding.favoriteBadge, favorites.contains(item.getId()));
         }
         root.setContentDescription(item.getPromptText());
-        root.setOnClickListener(v -> onClick.accept(item));
+        ViewCompat.setTransitionName(root, Motion.nameFor(item.getId()));
+        root.setOnClickListener(v -> {
+            if (selecting && onSelect != null) {
+                onSelect.accept(item);
+            } else {
+                onOpen.open(item, root);
+            }
+        });
+        root.setOnLongClickListener(onSelect == null ? null : v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            onSelect.accept(item);
+            return true;
+        });
+        if (holder instanceof ImageHolder) {
+            showSelection(((ImageHolder) holder).binding, item, false);
+        }
         Glide.with(image)
                 .load(item.getImageUrl())
                 .timeout(Constants.IMAGE_TIMEOUT_MS)
@@ -174,6 +214,32 @@ public class CreationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 .error(R.drawable.image_error)
                 .transition(DrawableTransitionOptions.withCrossFade(200))
                 .into(image);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.contains(PAYLOAD_SELECTION) && holder instanceof ImageHolder) {
+            showSelection(((ImageHolder) holder).binding, items.get(position - offset()), true);
+            return;
+        }
+        super.onBindViewHolder(holder, position, payloads);
+    }
+
+    /** A chosen image shrinks a little into a tinted frame and shows a check. */
+    private void showSelection(ItemCreationBinding binding, HistoryItem item, boolean animate) {
+        boolean chosen = selected.contains(item.getId());
+        Ui.show(binding.selectCheck, selecting);
+        binding.selectCheck.setBackgroundResource(chosen ? R.drawable.bg_circle_brand : R.drawable.bg_select_off);
+        binding.selectCheck.setImageResource(chosen ? R.drawable.ic_check : 0);
+        binding.getRoot().setBackgroundResource(chosen ? R.drawable.bg_selected_card : 0);
+        binding.getRoot().setActivated(chosen);
+        float scale = chosen ? 0.9f : 1f;
+        if (animate) {
+            binding.image.animate().scaleX(scale).scaleY(scale).setDuration(180).start();
+        } else {
+            binding.image.setScaleX(scale);
+            binding.image.setScaleY(scale);
+        }
     }
 
     /** Moves the positions of DiffUtil past the card being made. */
