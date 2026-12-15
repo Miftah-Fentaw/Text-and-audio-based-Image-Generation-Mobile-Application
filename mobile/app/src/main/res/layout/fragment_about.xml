@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_background"
+    android:background="@color/background"
     android:orientation="vertical">
 
     <include
@@ -11,154 +11,87 @@
         layout="@layout/view_header" />
 
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false">
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="32dp">
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="28dp">
 
-            <ImageView
-                android:layout_width="120dp"
-                android:layout_height="157dp"
-                android:layout_gravity="center_horizontal"
-                android:importantForAccessibility="no"
-                android:src="@drawable/mediahub_logo" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="22dp">
 
-            <ImageView
-                android:layout_width="200dp"
-                android:layout_height="45dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="12dp"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/wordmark" />
+                <FrameLayout
+                    android:layout_width="150dp"
+                    android:layout_height="130dp">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_glow" />
+
+                    <ImageView
+                        android:layout_width="72dp"
+                        android:layout_height="94dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/mediahub_logo" />
+                </FrameLayout>
+
+                <ImageView
+                    android:layout_width="150dp"
+                    android:layout_height="34dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/wordmark" />
+
+                <TextView
+                    android:id="@+id/version"
+                    style="@style/Text.MediaHub.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+
+                <TextView
+                    style="@style/Text.MediaHub.Body.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:text="@string/about_message" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_how"
+                    style="@style/Widget.MediaHub.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:minHeight="46dp"
+                    android:paddingHorizontal="22dp"
+                    android:text="@string/how_it_works"
+                    android:textSize="14sp"
+                    app:icon="@drawable/ic_play"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/accent" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/version"
-                style="@style/Text.MediaHub.Caption"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center" />
+                style="@style/Text.MediaHub.CardTitle"
+                android:text="@string/help_title" />
 
-            <TextView
-                style="@style/Text.MediaHub.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/about_message" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_how"
-                style="@style/Widget.MediaHub.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/how_it_works"
-                app:icon="@drawable/ic_help"
-                app:iconGravity="textStart" />
-
-            <TextView
-                style="@style/Text.MediaHub.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:accessibilityHeading="true"
-                android:fontFamily="@font/dm_sans_bold"
-                android:text="@string/help_type_title" />
-
-            <TextView
-                style="@style/Text.MediaHub.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/help_type_message" />
-
-            <TextView
-                style="@style/Text.MediaHub.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:accessibilityHeading="true"
-                android:fontFamily="@font/dm_sans_bold"
-                android:text="@string/help_say_title" />
-
-            <TextView
-                style="@style/Text.MediaHub.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/help_say_message" />
-
-            <TextView
-                style="@style/Text.MediaHub.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:accessibilityHeading="true"
-                android:fontFamily="@font/dm_sans_bold"
-                android:text="@string/help_style_title" />
-
-            <TextView
-                style="@style/Text.MediaHub.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/help_style_message" />
-
-            <TextView
-                style="@style/Text.MediaHub.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:accessibilityHeading="true"
-                android:fontFamily="@font/dm_sans_bold"
-                android:text="@string/help_prompt_title" />
-
-            <TextView
-                style="@style/Text.MediaHub.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/help_prompt_message" />
-
-            <TextView
-                style="@style/Text.MediaHub.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:accessibilityHeading="true"
-                android:fontFamily="@font/dm_sans_bold"
-                android:text="@string/help_find_title" />
-
-            <TextView
-                style="@style/Text.MediaHub.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/help_find_message" />
-
-            <TextView
-                style="@style/Text.MediaHub.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:accessibilityHeading="true"
-                android:fontFamily="@font/dm_sans_bold"
-                android:text="@string/help_time_title" />
-
-            <TextView
-                style="@style/Text.MediaHub.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/help_time_message" />
+            <LinearLayout
+                android:id="@+id/questions"
+                style="@style/Widget.MediaHub.RowCard"
+                android:animateLayoutChanges="true"
+                android:divider="@drawable/divider_full"
+                android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
