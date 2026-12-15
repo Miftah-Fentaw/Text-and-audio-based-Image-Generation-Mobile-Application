@@ -11,13 +11,13 @@ class Settings:
     PORT: int = int(os.getenv("PORT", 8000))
     DEBUG: bool = os.getenv("DEBUG", "True").lower() in ("true", "1", "t")
 
-    # Supabase Settings
-    SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
-    SUPABASE_ANON_KEY: str = os.getenv("SUPABASE_ANON_KEY", "")
-    SUPABASE_SERVICE_ROLE_KEY: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
-    SUPABASE_DB_URL: str = os.getenv("SUPABASE_DB_URL", "")
+    # PostgreSQL Database Settings
+    DATABASE_URL: str = os.getenv(
+        "DATABASE_URL",
+        os.getenv("SUPABASE_DB_URL", "postgresql+psycopg2://apple@localhost:5432/image_generation"),
+    )
 
-    # Cloudflare R2 Settings
+    # Cloudflare R2 Settings (optional / future)
     R2_ACCOUNT_ID: str = os.getenv("R2_ACCOUNT_ID", "")
     R2_ACCESS_KEY_ID: str = os.getenv("R2_ACCESS_KEY_ID", "")
     R2_SECRET_ACCESS_KEY: str = os.getenv("R2_SECRET_ACCESS_KEY", "")
@@ -25,7 +25,7 @@ class Settings:
     R2_ENDPOINT_URL: str = os.getenv("R2_ENDPOINT_URL", "")
     R2_PUBLIC_DOMAIN: str = os.getenv("R2_PUBLIC_DOMAIN", "")
 
-    # AI Model Settings
+    # AI Model Settings (optional / future)
     AI_MODEL_API_KEY: str = os.getenv("AI_MODEL_API_KEY", "")
 
 
