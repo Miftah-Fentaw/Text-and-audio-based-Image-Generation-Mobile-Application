@@ -63,13 +63,5 @@
             android:text="@string/next"
             app:icon="@drawable/ic_arrow_forward"
             app:iconGravity="end" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_have_account"
-            style="@style/Widget.MediaHub.Button.Text.Quiet"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/have_account" />
     </LinearLayout>
 </LinearLayout>
