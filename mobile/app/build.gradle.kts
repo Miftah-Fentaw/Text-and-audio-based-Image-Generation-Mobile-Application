@@ -1,6 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+// Read from local.properties, which is not in Git
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val googleWebClientId: String = localProperties.getProperty("google.webClientId", "")
 
 android {
     namespace = "com.project.imagegeneration"
@@ -22,6 +31,9 @@ android {
         buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8000/\"")
         // true once the backend has the /api/auth endpoints of docs/api.md; false keeps accounts on the phone
         buildConfigField("boolean", "SERVER_ACCOUNTS", "false")
+        // The Web client ID of the Google Cloud project, for Sign in with Google. Put it in
+        // local.properties as google.webClientId=... so it stays out of Git. See docs/development.md.
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"" + googleWebClientId + "\"")
     }
 
     buildTypes {
@@ -56,6 +68,10 @@ dependencies {
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
     implementation(libs.swiperefreshlayout)
+    implementation(libs.drawerlayout)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services)
+    implementation(libs.googleid)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
