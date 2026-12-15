@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A picture frame of one shape, in the shapes guide. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/surface_raised" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/text_primary" />
+    <corners android:radius="6dp" />
+</shape>
