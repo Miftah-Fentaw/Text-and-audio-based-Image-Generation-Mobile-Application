@@ -16,6 +16,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // The backend. 10.0.2.2 is the computer the emulator runs on. Keep the "/" at the end.
+        // Debug builds can change it in Settings > Server.
+        buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8000/\"")
+        // true once the backend has the /api/auth endpoints of docs/api.md; false keeps accounts on the phone
+        buildConfigField("boolean", "SERVER_ACCOUNTS", "false")
     }
 
     buildTypes {
@@ -49,6 +55,7 @@ dependencies {
     implementation(libs.glide)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
+    implementation(libs.swiperefreshlayout)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
