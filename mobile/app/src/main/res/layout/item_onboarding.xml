@@ -46,7 +46,7 @@
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_mic"
-                    app:tint="@color/white" />
+                    app:tint="@color/on_brand" />
             </FrameLayout>
 
             <TextView
