@@ -53,6 +53,23 @@ There are two build types:
 | `ACCESS_LOCAL_NETWORK` | Yes | No |
 | Signed | With the debug key | No, a key has to be set up |
 
+## Sign in with Google
+
+The app only signs in with Google, through Android's Credential Manager. It needs the **Web client ID** of a Google Cloud project:
+
+1. In the Google Cloud console, open **APIs & Services › Credentials** for your project, and set up the OAuth consent screen if it asks.
+2. Create an OAuth client of type **Android**: package `com.project.imagegeneration`, and the SHA-1 of the key the app is signed with. For debug builds, `./gradlew :app:signingReport` prints it.
+3. Create an OAuth client of type **Web application**. Its client ID is the one the app uses; the server checks tokens against it too (see [api.md](api.md#checking-the-id-token)).
+4. Put it in `mobile/local.properties`, which stays out of Git:
+
+   ```properties
+   google.webClientId=1234567890-abc123.apps.googleusercontent.com
+   ```
+
+5. Build again. The build copies it into `BuildConfig.GOOGLE_WEB_CLIENT_ID`.
+
+Without it, Continue with Google says that sign in isn't set up. Debug builds also show **Continue as test user**, which signs in as a made-up account kept on the phone, so the app can be tried before any of this is set up. Release builds never show it.
+
 ## Connect to a server
 
 The address is `BASE_URL` in `util/Constants.java`.
@@ -83,8 +100,10 @@ Without a server the app can still be used, except for creating images. The gall
 | `IdeaTest` (4) | Search by word, upper and lower case, themes |
 | `ImageStyleTest` (2) | The words each style adds |
 | `DatesTest` (3) | The date formats the server may send, and unreadable ones |
-| `ValidatorsTest` (3) | Emails and password length |
-| `PasswordHasherTest` (3) | Right and wrong passwords, salt, damaged hashes |
+| `PromptBuilderTest` (3) | How Build a prompt joins the chosen words |
+| `PromptsGroupTest` (2) | Your prompts counts the same prompt once, newest first |
+| `DailyIdeasTest` (3) | Prompt of the day: every idea before a repeat, never the same two days running, the day starts at local midnight |
+| `CreationStatsTest` (3) | Your stats: counts, the last 7 days, days in a row, top styles and words |
 | `ExampleUnitTest` (1) | Template from Android Studio |
 
 The results are in `app/build/reports/tests/testDebugUnitTest/index.html`.
@@ -115,8 +134,8 @@ Add the name to `strings.xml` and a line to the `Theme` enum. Explore shows a ch
 ### Add a screen
 Create a fragment with a layout, call `Ui.setUpHeader()` for the title bar and open it with `Navigator.from(this).open(new YourFragment())`.
 
-### Use real accounts
-Write a class that implements `AuthRepository`, return it from `ServiceLocator.init()`, and send the user's token with each request in `ApiClient`. `LocalAuthRepository` can then be deleted.
+### Use server accounts
+Once the server has the `/api/auth` endpoints of [api.md](api.md#accounts), set `SERVER_ACCOUNTS` to `true` in `app/build.gradle.kts`. `RemoteAuthRepository` then sends Google's ID token to the server and keeps the session token it gets back.
 
 ### Translate the app
 Copy `res/values/strings.xml` to, for example, `res/values-am/strings.xml` and translate it. The messages about server problems are written in Java, in `ImageRepositoryImpl`, `GenerateFromTextUseCase` and `GenerateFromAudioUseCase`. They have to be moved to `strings.xml` first. Layouts support languages that are written from right to left.
