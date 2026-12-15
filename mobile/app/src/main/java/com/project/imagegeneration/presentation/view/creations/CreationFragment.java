@@ -1,6 +1,7 @@
 package com.project.imagegeneration.presentation.view.creations;
 
 import android.Manifest;
+import android.app.WallpaperManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -14,6 +15,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -23,6 +25,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -41,6 +44,7 @@ import com.project.imagegeneration.databinding.FragmentCreationBinding;
 import com.project.imagegeneration.databinding.ViewActionBinding;
 import com.project.imagegeneration.domain.model.GenerationRequest;
 import com.project.imagegeneration.domain.model.HistoryItem;
+import com.project.imagegeneration.presentation.view.Motion;
 import com.project.imagegeneration.presentation.view.Navigator;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.viewmodel.ImageGenerationViewModel;
@@ -48,8 +52,11 @@ import com.project.imagegeneration.util.Constants;
 import com.project.imagegeneration.util.Dates;
 import com.project.imagegeneration.util.ServiceLocator;
 
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 /** One generated image, right after it was made or from the gallery. */
 public class CreationFragment extends Fragment {
@@ -107,6 +114,11 @@ public class CreationFragment extends Fragment {
         creationId = requireArguments().getString(ARG_ID);
         revealed = savedInstanceState != null && savedInstanceState.getBoolean(STATE_REVEALED);
         Ui.padTop(binding.top);
+        // Opened from a card, the image grows out of it once it has loaded
+        ViewCompat.setTransitionName(binding.image, Motion.nameFor(creationId));
+        if (savedInstanceState == null && getSharedElementEnterTransition() != null) {
+            postponeEnterTransition(700, TimeUnit.MILLISECONDS);
+        }
 
         binding.btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         binding.btnFavorite.setOnClickListener(v -> toggleFavorite());
@@ -118,6 +130,7 @@ public class CreationFragment extends Fragment {
         action(binding.btnEdit, R.drawable.ic_edit, R.string.edit_prompt, this::edit);
         action(binding.btnCopy, R.drawable.ic_copy, R.string.copy_prompt, this::copyPrompt);
         binding.btnCopy.action.setContentDescription(getString(R.string.copy_prompt_description));
+        action(binding.btnWallpaper, R.drawable.ic_wallpaper, R.string.wallpaper, this::chooseWallpaper);
         binding.btnAgain.setOnClickListener(v -> generateAgain());
 
         ServiceLocator.library().getCreations().observe(getViewLifecycleOwner(), this::onCreationsChanged);
@@ -202,6 +215,7 @@ public class CreationFragment extends Fragment {
                     @Override
                     public boolean onLoadFailed(@Nullable GlideException e, Object model,
                                                 @NonNull Target<Drawable> target, boolean isFirstResource) {
+                        startPostponedEnterTransition();
                         if (binding != null) {
                             binding.image.setAlpha(1f);
                             binding.image.setOnClickListener(v -> loadImage(url));
@@ -215,6 +229,7 @@ public class CreationFragment extends Fragment {
                     public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model,
                                                    Target<Drawable> target, @NonNull DataSource dataSource,
                                                    boolean isFirstResource) {
+                        startPostponedEnterTransition();
                         if (binding != null) {
                             binding.image.setOnClickListener(v -> openViewer());
                             if (reveal) {
@@ -227,7 +242,7 @@ public class CreationFragment extends Fragment {
                 .into(binding.image);
     }
 
-    /** The new image grows in with a glow behind it. */
+    /** The new image grows in while a brand ring pulses out from its edge. */
     private void reveal() {
         revealed = true;
         Ui.haptic(binding.image);
@@ -236,19 +251,22 @@ public class CreationFragment extends Fragment {
         binding.image.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(550)
                 .setInterpolator(new OvershootInterpolator(1.2f)).start();
         binding.glow.setVisibility(View.VISIBLE);
-        binding.glow.setAlpha(0f);
-        binding.glow.animate().alpha(1f).setDuration(400).withEndAction(() -> {
-            if (binding != null) {
-                binding.glow.animate().alpha(0f).setStartDelay(900).setDuration(900).start();
-            }
-        }).start();
+        binding.glow.setAlpha(1f);
+        binding.glow.setScaleX(0.92f);
+        binding.glow.setScaleY(0.92f);
+        binding.glow.animate().alpha(0f).scaleX(1.06f).scaleY(1.06f).setStartDelay(250).setDuration(900)
+                .setInterpolator(new DecelerateInterpolator()).withEndAction(() -> {
+                    if (binding != null) {
+                        binding.glow.setVisibility(View.GONE);
+                    }
+                }).start();
     }
 
     private void showFavorite(Set<String> favorites) {
         favorite = favorites.contains(creationId);
         binding.btnFavorite.setImageResource(favorite ? R.drawable.ic_heart : R.drawable.ic_heart_outline);
         binding.btnFavorite.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(),
-                favorite ? R.color.brand_pink : R.color.text_primary)));
+                favorite ? R.color.accent : R.color.text_primary)));
         binding.btnFavorite.setContentDescription(getString(favorite ? R.string.remove_favorite : R.string.add_favorite));
     }
 
@@ -371,6 +389,35 @@ public class CreationFragment extends Fragment {
         // Gives the share sheet itself access, so it can show a preview
         intent.setClipData(ClipData.newRawUri(null, uri));
         startActivity(Intent.createChooser(intent, getString(R.string.share_image)));
+    }
+
+    /** Sets the image as the wallpaper of the home screen, the lock screen or both. */
+    private void chooseWallpaper() {
+        if (creation == null) {
+            return;
+        }
+        int[] targets = {WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK,
+                WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK};
+        String[] names = {getString(R.string.wallpaper_home), getString(R.string.wallpaper_lock),
+                getString(R.string.wallpaper_both)};
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.wallpaper_title)
+                .setItems(names, (dialog, which) -> setWallpaper(targets[which]))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void setWallpaper(int which) {
+        if (creation == null) {
+            return;
+        }
+        showMessage(R.string.wallpaper_setting);
+        Context app = requireContext().getApplicationContext();
+        ImageFiles.withFile(app, creation.getImageUrl(), file -> {
+            try (InputStream in = new FileInputStream(file)) {
+                WallpaperManager.getInstance(app).setStream(in, null, true, which);
+            }
+        }, success -> showMessage(success ? R.string.wallpaper_set : R.string.wallpaper_failed));
     }
 
     private void showMessage(@StringRes int message) {
