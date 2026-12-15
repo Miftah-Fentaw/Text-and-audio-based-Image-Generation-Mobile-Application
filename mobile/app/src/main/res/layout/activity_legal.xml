@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_background"
+    android:background="@color/background"
     android:orientation="vertical">
 
     <include
@@ -13,23 +12,21 @@
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/body"
+            style="@style/Text.MediaHub.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="32dp">
-
-            <TextView
-                android:id="@+id/body"
-                style="@style/Text.MediaHub.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_card"
+            android:lineSpacingExtra="5dp"
+            android:padding="20dp"
+            android:textColor="@color/text_secondary"
+            android:textIsSelectable="true" />
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
