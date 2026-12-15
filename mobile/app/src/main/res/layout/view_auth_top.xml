@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The robot and the name above the account forms. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="28dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="52dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/mediahub_logo" />
+
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="27dp"
+        android:layout_marginStart="10dp"
+        android:contentDescription="@string/app_name"
+        android:scaleType="fitStart"
+        android:src="@drawable/wordmark" />
+</LinearLayout>
