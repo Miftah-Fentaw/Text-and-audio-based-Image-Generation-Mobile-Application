@@ -103,7 +103,7 @@ public final class Notifications {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(app, CHANNEL)
                 .setSmallIcon(R.drawable.ic_sparkle)
-                .setColor(ContextCompat.getColor(app, R.color.gradient_start))
+                .setColor(ContextCompat.getColor(app, R.color.brand))
                 .setContentIntent(intent)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
