@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- What a list shows when there is nothing in it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/empty"
@@ -11,33 +12,50 @@
     android:paddingVertical="24dp"
     android:visibility="gone">
 
-    <ImageView
-        android:layout_width="110dp"
-        android:layout_height="144dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/mediahub_logo" />
+    <FrameLayout
+        android:layout_width="150dp"
+        android:layout_height="150dp">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_glow" />
+
+        <ImageView
+            android:id="@+id/empty_icon"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_circle_gradient"
+            android:importantForAccessibility="no"
+            android:padding="20dp"
+            android:src="@drawable/ic_sparkle"
+            app:tint="@color/white" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/empty_title"
         style="@style/Text.MediaHub.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="4dp"
+        android:accessibilityHeading="true"
         android:gravity="center" />
 
     <TextView
         android:id="@+id/empty_message"
-        style="@style/Text.MediaHub.Body"
+        style="@style/Text.MediaHub.Body.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:gravity="center"
-        android:textColor="@color/text_secondary" />
+        android:gravity="center" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/empty_action"
-        style="@style/Widget.MediaHub.Button.Primary"
+        style="@style/Widget.MediaHub.Button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" />
+        android:layout_marginTop="22dp"
+        android:minHeight="52dp"
+        android:paddingHorizontal="28dp" />
 </LinearLayout>
