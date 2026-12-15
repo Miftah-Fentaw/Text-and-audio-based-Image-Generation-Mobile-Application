@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Side menu text and icons: the open place is in the brand colour -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/on_brand" android:state_checked="true" />
+    <item android:color="@color/text_primary" />
+</selector>
