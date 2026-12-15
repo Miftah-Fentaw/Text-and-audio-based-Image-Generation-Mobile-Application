@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The robot in the system splash of Android 12 and newer. The icon area is 240 dp, and only its inner circle of 160 dp shows, so the robot is smaller than on our own splash. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="240dp"
+        android:height="240dp"
+        android:drawable="@drawable/bg_glow" />
+    <item
+        android:width="92dp"
+        android:height="120dp"
+        android:drawable="@drawable/mediahub_logo"
+        android:gravity="center" />
+</layer-list>
