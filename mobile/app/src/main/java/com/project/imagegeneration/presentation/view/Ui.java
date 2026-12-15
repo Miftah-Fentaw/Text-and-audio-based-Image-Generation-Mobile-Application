@@ -2,13 +2,11 @@ package com.project.imagegeneration.presentation.view;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.res.Configuration;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.text.Layout;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
@@ -138,6 +136,16 @@ public final class Ui {
                 v -> fragment.requireActivity().getOnBackPressedDispatcher().onBackPressed());
     }
 
+    /** Draws the icon at the start of a text at the given size, instead of the size it was drawn at. */
+    public static void shrinkStartIcon(TextView text, int sizeDp) {
+        Drawable[] icons = text.getCompoundDrawablesRelative();
+        if (icons[0] != null) {
+            int size = dp(text.getContext(), sizeDp);
+            icons[0].setBounds(0, 0, size, size);
+            text.setCompoundDrawablesRelative(icons[0], icons[1], icons[2], icons[3]);
+        }
+    }
+
     public static void setUpEmpty(ViewEmptyBinding empty, @StringRes int title, @StringRes int message,
                                   @StringRes int action, Runnable onAction) {
         empty.emptyTitle.setText(title);
@@ -189,20 +197,6 @@ public final class Ui {
     public static void haptic(View view) {
         view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
-    }
-
-    /** Paints the text with the brand gradient. */
-    public static void gradientText(TextView text) {
-        text.post(() -> {
-            Layout layout = text.getLayout();
-            float width = layout != null ? layout.getLineWidth(0) : text.getWidth();
-            text.getPaint().setShader(new LinearGradient(0, 0, Math.max(1, width), 0,
-                    new int[]{ContextCompat.getColor(text.getContext(), R.color.gradient_start),
-                            ContextCompat.getColor(text.getContext(), R.color.gradient_middle),
-                            ContextCompat.getColor(text.getContext(), R.color.gradient_end)},
-                    null, Shader.TileMode.CLAMP));
-            text.invalidate();
-        });
     }
 
     /** Puts a spinner in place of the button's text while something is sent. */
