@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Accounts live only on the phone they were created on. -->
+<!-- Accounts on the phone and server sessions stay on the phone they were created on. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="accounts.xml" />
+    <exclude domain="sharedpref" path="session.xml" />
 </full-backup-content>
