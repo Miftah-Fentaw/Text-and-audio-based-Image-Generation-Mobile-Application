@@ -1,26 +1,19 @@
 package com.project.imagegeneration.presentation.view.create;
 
-import android.Manifest;
 import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
-import android.animation.ValueAnimator;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -28,50 +21,56 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.project.imagegeneration.R;
-import com.project.imagegeneration.data.audio.AudioPlayer;
-import com.project.imagegeneration.data.audio.AudioRecorder;
 import com.project.imagegeneration.databinding.FragmentCreateBinding;
+import com.project.imagegeneration.domain.model.AspectRatio;
+import com.project.imagegeneration.domain.model.GenerationRequest;
 import com.project.imagegeneration.domain.model.HistoryItem;
 import com.project.imagegeneration.domain.model.Idea;
 import com.project.imagegeneration.domain.model.ImageStyle;
+import com.project.imagegeneration.presentation.adapter.StyleAdapter;
 import com.project.imagegeneration.presentation.state.UiState;
 import com.project.imagegeneration.presentation.view.Navigator;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.view.creations.CreationFragment;
 import com.project.imagegeneration.presentation.viewmodel.ImageGenerationViewModel;
+import com.project.imagegeneration.util.Constants;
 import com.project.imagegeneration.util.ServiceLocator;
 
-import java.io.File;
-import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
 
-/** Type a prompt or say it, then wait for the image. */
+/** Write or say what to see, choose a style and a shape, and make the image. */
 public class CreateFragment extends Fragment {
 
-    private static final String ARG_START_TYPING = "start_typing";
+    public static final int START_NONE = 0;
+    /** Opens the keyboard. */
+    public static final int START_TYPING = 1;
+    /** Starts listening. */
+    public static final int START_SPEAKING = 2;
 
-    private final AudioRecorder recorder = new AudioRecorder();
-    private final AudioPlayer player = new AudioPlayer();
-    private final ActivityResultLauncher<String> microphonePermission = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), granted -> {
-                if (granted) {
-                    startRecording();
-                } else {
-                    showMicrophoneDenied();
-                }
-            });
+    private static final String ARG_START = "start";
+    private static final String VOICE_SHEET = "voice";
+    private static final int IDEA_CHIPS = 5;
+    private static final long STEP_MS = 3500;
+    private static final int[] STEPS = {R.string.creating_step_1, R.string.creating_step_2,
+            R.string.creating_step_3, R.string.creating_step_4, R.string.creating_step_5};
 
-    private ImageGenerationViewModel viewModel;
-    private ObjectAnimator robotAnimation;
-    private ObjectAnimator pulseAnimation;
-    private long recordingStart;
     private FragmentCreateBinding binding;
+    private ImageGenerationViewModel generation;
+    private Navigator navigator;
+    private StyleAdapter styleAdapter;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private int shownStep = -1;
+    private boolean moreOpen;
 
-    /** @param startTyping opens the keyboard right away */
-    public static CreateFragment newInstance(boolean startTyping) {
-        Bundle arguments = new Bundle();
-        arguments.putBoolean(ARG_START_TYPING, startTyping);
+    public static CreateFragment newInstance(int start) {
         CreateFragment fragment = new CreateFragment();
-        fragment.setArguments(arguments);
+        Bundle args = new Bundle();
+        args.putInt(ARG_START, start);
+        fragment.setArguments(args);
         return fragment;
     }
 
@@ -84,70 +83,39 @@ public class CreateFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Ui.setUpTabHeader(binding.header, R.string.create_image);
-        viewModel = new ViewModelProvider(requireActivity()).get(ImageGenerationViewModel.class);
+        navigator = Navigator.from(this);
+        generation = new ViewModelProvider(requireActivity()).get(ImageGenerationViewModel.class);
+        Ui.padTop(binding.top);
+        Ui.padTop(binding.creating);
 
-        setUpAnimations();
-        setUpMode();
         setUpPrompt();
         setUpIdeas();
         setUpStyles();
-        binding.btnGenerate.setOnClickListener(v -> generateFromText());
-        binding.btnRecord.setOnClickListener(v -> onBigButton());
-        binding.btnRecordAgain.setOnClickListener(v -> requestRecording());
-        binding.btnGenerateVoice.setOnClickListener(v -> {
-            player.stop();
-            viewModel.generateFromRecording(getString(R.string.voice_image));
-        });
-        binding.btnCancel.setOnClickListener(v -> viewModel.cancel());
+        setUpRatios();
+        setUpMoreOptions();
+        setUpButtons();
+        updateSummary();
 
-        showVoiceState();
-        viewModel.getGenerationState().observe(getViewLifecycleOwner(), this::showGenerationState);
+        getChildFragmentManager().setFragmentResultListener(VoiceSheet.RESULT, getViewLifecycleOwner(),
+                (key, result) -> onVoiceResult(result));
+        generation.getState().observe(getViewLifecycleOwner(), this::render);
 
-        if (savedInstanceState == null && requireArguments().getBoolean(ARG_START_TYPING)
-                && viewModel.getGenerationState().getValue().getStatus() != UiState.Status.LOADING) {
-            requireArguments().remove(ARG_START_TYPING);
-            Ui.startTyping(requireActivity(), binding.etPrompt);
-        }
-    }
-
-    private void setUpAnimations() {
-        robotAnimation = ObjectAnimator.ofFloat(binding.loadingRobot, View.TRANSLATION_Y, 0, -24);
-        pulseAnimation = ObjectAnimator.ofPropertyValuesHolder(binding.pulse,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1, 1.35f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1, 1.35f));
-        for (ObjectAnimator animation : new ObjectAnimator[]{robotAnimation, pulseAnimation}) {
-            animation.setDuration(900);
-            animation.setRepeatMode(ValueAnimator.REVERSE);
-            animation.setRepeatCount(ValueAnimator.INFINITE);
-        }
-    }
-
-    private void setUpMode() {
-        binding.mode.check(viewModel.isSpeaking() ? R.id.mode_say : R.id.mode_type);
-        showMode();
-        binding.mode.addOnButtonCheckedListener((group, checkedId, checked) -> {
-            if (checked) {
-                viewModel.setSpeaking(checkedId == R.id.mode_say);
-                showMode();
+        if (savedInstanceState == null && !generation.isGenerating()) {
+            int start = getArguments() != null ? getArguments().getInt(ARG_START, START_NONE) : START_NONE;
+            if (start == START_SPEAKING) {
+                view.post(this::openVoice);
+            } else if (start == START_TYPING) {
+                Ui.startTyping(requireActivity(), binding.etPrompt);
             }
-        });
-    }
-
-    private void showMode() {
-        boolean speaking = viewModel.isSpeaking();
-        Ui.show(binding.panelSay, speaking);
-        Ui.show(binding.panelType, !speaking);
-        if (!speaking) {
-            stopSound();
         }
     }
+
+    // The prompt
 
     private void setUpPrompt() {
-        binding.etPrompt.setText(viewModel.getDraft());
+        binding.etPrompt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(Constants.MAX_PROMPT_LENGTH)});
+        binding.etPrompt.setText(generation.getDraft());
         binding.etPrompt.setSelection(binding.etPrompt.length());
-        // The view model keeps the text, also when another screen fills it in
-        binding.etPrompt.setSaveEnabled(false);
         binding.etPrompt.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -159,188 +127,249 @@ public class CreateFragment extends Fragment {
 
             @Override
             public void afterTextChanged(Editable text) {
-                viewModel.setDraft(text.toString());
-                binding.tilPrompt.setError(null);
+                generation.editDraft(text.toString());
+                updatePrompt();
             }
         });
+        binding.etPrompt.setOnFocusChangeListener((v, focused) -> binding.promptCard.setBackgroundResource(
+                focused ? R.drawable.bg_card_gradient_border : R.drawable.bg_card_input));
+        binding.btnClear.setOnClickListener(v -> {
+            generation.setDraft("", false);
+            binding.etPrompt.setText("");
+            Ui.startTyping(requireActivity(), binding.etPrompt);
+        });
+        binding.btnSpeak.setOnClickListener(v -> openVoice());
+        updatePrompt();
     }
 
+    private void updatePrompt() {
+        int length = binding.etPrompt.length();
+        binding.counter.setText(getString(R.string.prompt_counter, length, Constants.MAX_PROMPT_LENGTH));
+        binding.counter.setTextColor(ContextCompat.getColor(requireContext(),
+                length >= Constants.MAX_PROMPT_LENGTH ? R.color.error : R.color.text_tertiary));
+        binding.btnClear.setVisibility(length > 0 ? View.VISIBLE : View.INVISIBLE);
+        Ui.show(binding.voiceTag, generation.isDraftFromVoice());
+    }
+
+    private void setPrompt(String prompt, @Nullable ImageStyle style) {
+        generation.setDraft(prompt, false);
+        binding.etPrompt.setText(prompt);
+        binding.etPrompt.setSelection(binding.etPrompt.length());
+        if (style != null) {
+            chooseStyle(style);
+        }
+    }
+
+    private void onVoiceResult(Bundle result) {
+        if (result.getBoolean(VoiceSheet.RESULT_RECORDING_SENT)) {
+            // The recording went to the server; the state shows the progress
+            return;
+        }
+        String heard = result.getString(VoiceSheet.RESULT_TEXT);
+        if (heard != null && !heard.trim().isEmpty()) {
+            binding.etPrompt.setText(heard);
+            generation.setDraft(heard, true);
+            binding.etPrompt.setSelection(binding.etPrompt.length());
+            updatePrompt();
+            binding.scroll.smoothScrollTo(0, 0);
+        }
+    }
+
+    private void openVoice() {
+        if (binding == null || generation.isGenerating()
+                || getChildFragmentManager().findFragmentByTag(VOICE_SHEET) != null) {
+            return;
+        }
+        Ui.hideKeyboard(requireActivity(), binding.etPrompt);
+        new VoiceSheet().show(getChildFragmentManager(), VOICE_SHEET);
+    }
+
+    // Ideas, style, shape and more
+
     private void setUpIdeas() {
-        for (Idea idea : ServiceLocator.ideas().getIdeas()) {
-            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.view_chip, binding.chipsIdeas, false);
-            chip.setCheckable(false);
+        List<Idea> ideas = new ArrayList<>(ServiceLocator.ideas().getIdeas());
+        Collections.shuffle(ideas);
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (Idea idea : ideas.subList(0, Math.min(IDEA_CHIPS, ideas.size()))) {
+            Chip chip = (Chip) inflater.inflate(R.layout.view_chip, binding.ideaChips, false);
             chip.setText(idea.getTitle());
+            chip.setCheckable(false);
+            chip.setChipIconResource(R.drawable.ic_sparkle);
+            chip.setChipIconVisible(true);
+            chip.setChipIconSize(Ui.dp(requireContext(), 16));
             chip.setOnClickListener(v -> {
-                binding.etPrompt.setText(idea.getPrompt());
-                binding.etPrompt.setSelection(binding.etPrompt.length());
+                Ui.haptic(v);
+                setPrompt(idea.getPrompt(), idea.getStyle());
             });
-            binding.chipsIdeas.addView(chip);
+            binding.ideaChips.addView(chip);
         }
     }
 
     private void setUpStyles() {
-        for (ImageStyle style : ImageStyle.values()) {
-            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.view_chip, binding.chipsStyle, false);
+        styleAdapter = new StyleAdapter(this::chooseStyle);
+        binding.styles.setAdapter(styleAdapter);
+        styleAdapter.setSelected(generation.getStyle());
+        binding.styles.scrollToPosition(generation.getStyle().ordinal());
+    }
+
+    private void chooseStyle(ImageStyle style) {
+        generation.setStyle(style);
+        styleAdapter.setSelected(style);
+        binding.styles.smoothScrollToPosition(style.ordinal());
+        updateSummary();
+    }
+
+    private void setUpRatios() {
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (AspectRatio ratio : AspectRatio.values()) {
+            Chip chip = (Chip) inflater.inflate(R.layout.view_chip, binding.ratioChips, false);
             chip.setId(View.generateViewId());
-            chip.setText(style.label);
-            chip.setChecked(style == viewModel.getStyle());
+            chip.setText(getString(R.string.ratio_chip, getString(ratio.label), ratio.value));
+            chip.setChipIconResource(ratio.icon);
+            chip.setChipIconVisible(true);
+            chip.setChipIconSize(Ui.dp(requireContext(), 18));
+            chip.setChecked(ratio == generation.getRatio());
             chip.setOnCheckedChangeListener((button, checked) -> {
                 if (checked) {
-                    viewModel.setStyle(style);
+                    generation.setRatio(ratio);
+                    updateSummary();
                 }
             });
-            binding.chipsStyle.addView(chip);
-            if (chip.isChecked()) {
-                Ui.scrollIntoView(binding.styleRow, chip);
+            binding.ratioChips.addView(chip);
+        }
+    }
+
+    private void setUpMoreOptions() {
+        binding.etNegative.setText(generation.getNegativePrompt());
+        binding.etNegative.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {
+                generation.setNegativePrompt(text.toString());
+            }
+        });
+        setMoreOpen(!generation.getNegativePrompt().trim().isEmpty());
+        binding.btnMore.setOnClickListener(v -> setMoreOpen(!moreOpen));
+    }
+
+    private void setMoreOpen(boolean open) {
+        moreOpen = open;
+        Ui.show(binding.moreGroup, open);
+        binding.btnMore.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_tune, 0,
+                open ? R.drawable.ic_collapse : R.drawable.ic_expand, 0);
+        if (open) {
+            binding.scroll.post(() -> binding.scroll.smoothScrollTo(0, binding.moreGroup.getBottom()));
         }
     }
 
-    private void generateFromText() {
-        if (Ui.check(binding.tilPrompt, !viewModel.getDraft().trim().isEmpty(), R.string.error_prompt_empty)) {
-            viewModel.generateFromText();
-        }
+    private void updateSummary() {
+        binding.styleName.setText(generation.getStyle().label);
+        binding.summary.setText(getString(R.string.style_and_ratio, getString(generation.getStyle().label),
+                getString(R.string.ratio_chip, getString(generation.getRatio().label), generation.getRatio().value)));
     }
 
-    private void showGenerationState(UiState<HistoryItem> state) {
-        boolean loading = state.getStatus() == UiState.Status.LOADING;
-        Ui.show(binding.loading, loading);
-        Ui.show(binding.form, !loading);
-        if (loading) {
-            robotAnimation.start();
-        } else {
-            robotAnimation.cancel();
+    // Making the image
+
+    private void setUpButtons() {
+        binding.btnGenerate.setOnClickListener(v -> generate());
+        binding.btnSurprise.setOnClickListener(v -> {
+            List<Idea> ideas = ServiceLocator.ideas().getIdeas();
+            Idea idea = ideas.get(new Random().nextInt(ideas.size()));
+            Ui.haptic(v);
+            setPrompt(idea.getPrompt(), idea.getStyle());
+        });
+        binding.btnRetry.setOnClickListener(v -> {
+            generation.reset();
+            if (generation.getRecording() != null) {
+                generation.generateFromRecording();
+            } else {
+                generate();
+            }
+        });
+        binding.btnDismissError.setOnClickListener(v -> generation.reset());
+        binding.btnCancel.setOnClickListener(v -> generation.cancel());
+        binding.btnExplore.setOnClickListener(v -> navigator.selectTab(Navigator.Tab.EXPLORE));
+    }
+
+    private void generate() {
+        if (generation.getDraft().trim().isEmpty()) {
+            shake(binding.promptCard);
+            Ui.message(binding.getRoot(), R.string.error_prompt_empty, Snackbar.LENGTH_SHORT).show();
+            Ui.startTyping(requireActivity(), binding.etPrompt);
+            return;
         }
+        Ui.haptic(binding.btnGenerate);
+        Ui.hideKeyboard(requireActivity(), binding.etPrompt);
+        binding.etPrompt.clearFocus();
+        generation.generate();
+    }
+
+    private void render(UiState<HistoryItem> state) {
+        boolean working = state.getStatus() == UiState.Status.LOADING;
+        showCreating(working);
         Ui.show(binding.error, state.getStatus() == UiState.Status.ERROR);
-        binding.error.setText(state.getErrorMessage());
         if (state.getStatus() == UiState.Status.ERROR) {
-            binding.form.scrollTo(0, 0);
+            binding.errorText.setText(state.getErrorMessage());
         } else if (state.getStatus() == UiState.Status.SUCCESS) {
-            viewModel.reset();
-            showVoiceState();
-            Navigator.from(this).open(CreationFragment.newInstance(state.getData()));
+            HistoryItem creation = state.getData();
+            generation.reset();
+            navigator.open(CreationFragment.newInstance(creation.getId(), true));
         }
     }
 
-    /** Records, stops, or plays back, depending on what is going on. */
-    private void onBigButton() {
-        if (recorder.isRecording()) {
-            stopRecording();
-        } else if (player.isPlaying()) {
-            player.stop();
-            showVoiceState();
-        } else if (viewModel.getRecording() != null) {
-            playRecording();
-        } else {
-            requestRecording();
+    private void showCreating(boolean show) {
+        handler.removeCallbacks(ticker);
+        if (show) {
+            GenerationRequest running = generation.getRunning();
+            AspectRatio ratio = running != null ? running.getRatio() : generation.getRatio();
+            binding.loaderFrame.setRatio(ratio.ratio);
+            binding.creatingPrompt.setText(running != null ? running.getPrompt() : generation.getDraft());
+            shownStep = -1;
+            ticker.run();
         }
+        Ui.fade(binding.creating, show);
     }
 
-    private void playRecording() {
-        try {
-            player.play(viewModel.getRecording(), this::showVoiceState);
-        } catch (IOException e) {
-            showMessage(R.string.playback_failed);
+    /** Updates the time and the step while the image is made. */
+    private final Runnable ticker = new Runnable() {
+        @Override
+        public void run() {
+            if (binding == null) {
+                return;
+            }
+            long elapsed = SystemClock.elapsedRealtime() - generation.getStartedAt();
+            long seconds = elapsed / 1000;
+            binding.elapsed.setText(String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60));
+            int step = (int) Math.min(STEPS.length - 1, elapsed / STEP_MS);
+            if (step != shownStep) {
+                shownStep = step;
+                if (step == 0) {
+                    binding.step.setCurrentText(getString(STEPS[0]));
+                } else {
+                    binding.step.setText(getString(STEPS[step]));
+                }
+            }
+            handler.postDelayed(this, 500);
         }
-        showVoiceState();
-    }
+    };
 
-    private void requestRecording() {
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
-                == PackageManager.PERMISSION_GRANTED) {
-            startRecording();
-        } else {
-            microphonePermission.launch(Manifest.permission.RECORD_AUDIO);
-        }
-    }
-
-    private void startRecording() {
-        player.stop();
-        viewModel.deleteRecording();
-        try {
-            recorder.startRecording(requireContext(), this::stopRecording);
-            recordingStart = SystemClock.elapsedRealtime();
-        } catch (IOException e) {
-            showMessage(R.string.recording_failed);
-        }
-        showVoiceState();
-    }
-
-    private void stopRecording() {
-        File file = recorder.stopRecording();
-        if (file != null) {
-            viewModel.setRecording(file, SystemClock.elapsedRealtime() - recordingStart);
-        } else {
-            showMessage(R.string.recording_failed);
-        }
-        showVoiceState();
-    }
-
-    private void stopSound() {
-        if (recorder.isRecording()) {
-            stopRecording();
-        }
-        if (player.isPlaying()) {
-            player.stop();
-            showVoiceState();
-        }
-    }
-
-    private void showVoiceState() {
-        boolean recording = recorder.isRecording();
-        boolean playing = player.isPlaying();
-        boolean ready = !recording && viewModel.getRecording() != null;
-
-        binding.btnRecord.setImageResource(
-                recording || playing ? R.drawable.ic_stop : ready ? R.drawable.ic_play : R.drawable.ic_mic);
-        binding.btnRecord.setContentDescription(getString(recording ? R.string.stop_recording
-                : playing ? R.string.stop_playing : ready ? R.string.play_recording : R.string.start_recording));
-        binding.voiceStatus.setText(
-                recording ? R.string.voice_recording : ready ? R.string.voice_ready : R.string.voice_idle);
-        Ui.show(binding.voiceHint, !recording && !ready);
-        Ui.show(binding.btnRecordAgain, ready);
-        Ui.show(binding.btnGenerateVoice, ready);
-
-        Ui.show(binding.timer, recording || ready);
-        binding.timer.stop();
-        binding.timer.setBase(recording ? recordingStart : SystemClock.elapsedRealtime() - viewModel.getRecordingLength());
-        if (recording) {
-            binding.timer.start();
-        }
-
-        // A dark screen would stop the recording
-        binding.getRoot().setKeepScreenOn(recording);
-        Ui.show(binding.pulse, recording);
-        if (recording) {
-            pulseAnimation.start();
-        } else {
-            pulseAnimation.cancel();
-        }
-    }
-
-    private void showMicrophoneDenied() {
-        Ui.message(binding.getRoot(), R.string.microphone_denied, Snackbar.LENGTH_LONG)
-                .setAction(R.string.open_settings, v -> startActivity(new Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", requireContext().getPackageName(), null))))
-                .show();
-    }
-
-    private void showMessage(@StringRes int message) {
-        Ui.message(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
-    }
-
-    @Override
-    public void onStop() {
-        super.onStop();
-        stopSound();
+    private static void shake(View view) {
+        ObjectAnimator.ofFloat(view, View.TRANSLATION_X, 0, 18, -18, 12, -12, 6, -6, 0)
+                .setDuration(420)
+                .start();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        robotAnimation.cancel();
-        pulseAnimation.cancel();
+        handler.removeCallbacks(ticker);
         binding = null;
     }
 }
