@@ -1,5 +1,7 @@
 package com.project.imagegeneration.presentation.view;
 
+import android.view.View;
+
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
@@ -8,7 +10,7 @@ import com.project.imagegeneration.domain.model.ImageStyle;
 /** Lets fragments move around the app without knowing about the activity. */
 public interface Navigator {
 
-    enum Tab { HOME, EXPLORE, CREATE, GALLERY, PROFILE }
+    enum Tab { HOME, EXPLORE, CREATE, GALLERY, TOOLS }
 
     void selectTab(Tab tab);
 
@@ -26,6 +28,12 @@ public interface Navigator {
 
     /** Shows one image from the gallery. */
     void openCreation(String creationId);
+
+    /** Shows one image, growing it out of the card that was tapped. */
+    void openCreation(String creationId, View from);
+
+    /** Slides in the side menu. */
+    void openDrawer();
 
     void confirmSignOut();
 
