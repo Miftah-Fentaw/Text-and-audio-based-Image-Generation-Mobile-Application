@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The side menu. The first group are the tabs; the open one is marked. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group
+        android:id="@+id/drawer_tabs"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/drawer_home"
+            android:icon="@drawable/nav_home_outline"
+            android:title="@string/nav_home" />
+        <item
+            android:id="@+id/drawer_explore"
+            android:icon="@drawable/nav_explore_outline"
+            android:title="@string/nav_explore" />
+        <item
+            android:id="@+id/drawer_create"
+            android:icon="@drawable/ic_sparkle"
+            android:title="@string/drawer_create" />
+        <item
+            android:id="@+id/drawer_gallery"
+            android:icon="@drawable/nav_gallery_outline"
+            android:title="@string/nav_gallery" />
+        <item
+            android:id="@+id/drawer_tools"
+            android:icon="@drawable/nav_tools_outline"
+            android:title="@string/nav_tools" />
+    </group>
+
+    <item
+        android:id="@+id/drawer_library"
+        android:title="@string/drawer_library">
+        <menu>
+            <item
+                android:id="@+id/drawer_favorites"
+                android:icon="@drawable/ic_heart_outline"
+                android:title="@string/favorites" />
+            <item
+                android:id="@+id/drawer_prompts"
+                android:icon="@drawable/ic_history"
+                android:title="@string/prompts_title" />
+            <item
+                android:id="@+id/drawer_ideas"
+                android:icon="@drawable/ic_bookmark"
+                android:title="@string/saved_ideas" />
+            <item
+                android:id="@+id/drawer_stats"
+                android:icon="@drawable/ic_chart"
+                android:title="@string/stats_title" />
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/drawer_learn"
+        android:title="@string/drawer_learn">
+        <menu>
+            <item
+                android:id="@+id/drawer_daily"
+                android:icon="@drawable/ic_calendar"
+                android:title="@string/daily_title" />
+            <item
+                android:id="@+id/drawer_tips"
+                android:icon="@drawable/ic_lightbulb"
+                android:title="@string/tips_title" />
+            <item
+                android:id="@+id/drawer_styles"
+                android:icon="@drawable/ic_palette"
+                android:title="@string/styles_title" />
+            <item
+                android:id="@+id/drawer_shapes"
+                android:icon="@drawable/ic_aspect"
+                android:title="@string/shapes_title" />
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/drawer_app"
+        android:title="@string/drawer_app">
+        <menu>
+            <item
+                android:id="@+id/drawer_settings"
+                android:icon="@drawable/ic_settings"
+                android:title="@string/settings" />
+            <item
+                android:id="@+id/drawer_how"
+                android:icon="@drawable/ic_play"
+                android:title="@string/how_it_works" />
+            <item
+                android:id="@+id/drawer_about"
+                android:icon="@drawable/ic_help"
+                android:title="@string/about" />
+            <item
+                android:id="@+id/drawer_sign_out"
+                android:icon="@drawable/ic_logout"
+                android:title="@string/sign_out" />
+        </menu>
+    </item>
+</menu>
