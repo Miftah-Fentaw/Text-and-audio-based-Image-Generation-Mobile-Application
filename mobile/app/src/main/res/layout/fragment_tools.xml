@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Tools tab: everything that helps write a prompt or look back at what was made. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <ImageButton
+            android:id="@+id/btn_menu"
+            style="@style/Widget.MediaHub.IconButton.Filled"
+            android:layout_marginEnd="14dp"
+            android:contentDescription="@string/open_menu"
+            android:src="@drawable/ic_menu" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Text.MediaHub.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/nav_tools" />
+
+            <TextView
+                style="@style/Text.MediaHub.BodySmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/tools_subtitle" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="24dp">
+
+            <!-- The tool most people need first, on the brand colour -->
+            <LinearLayout
+                android:id="@+id/featured"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_card_brand"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/fg_card_ripple"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="20dp"
+                android:stateListAnimator="@animator/press">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Text.MediaHub.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/tools_featured_title"
+                        android:textColor="@color/on_brand" />
+
+                    <TextView
+                        style="@style/Text.MediaHub.BodySmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:alpha="0.8"
+                        android:text="@string/tools_featured_message"
+                        android:textColor="@color/on_brand" />
+
+                    <TextView
+                        style="@style/Text.MediaHub.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_pill_on_brand"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="16dp"
+                        android:text="@string/builder_title"
+                        android:textColor="@color/brand"
+                        app:drawableStartCompat="@drawable/ic_magic"
+                        app:drawableTint="@color/brand" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/featured_art"
+                    android:layout_width="64dp"
+                    android:layout_height="84dp"
+                    android:layout_marginStart="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/mediahub_logo" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.MediaHub.CardTitle"
+                android:text="@string/tools_section_write" />
+
+            <GridLayout
+                android:id="@+id/grid_write"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:useDefaultMargins="false" />
+
+            <TextView
+                style="@style/Text.MediaHub.CardTitle"
+                android:text="@string/drawer_library" />
+
+            <GridLayout
+                android:id="@+id/grid_library"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:useDefaultMargins="false" />
+
+            <TextView
+                style="@style/Text.MediaHub.CardTitle"
+                android:text="@string/tools_section_inspire" />
+
+            <GridLayout
+                android:id="@+id/grid_inspire"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:useDefaultMargins="false" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>
