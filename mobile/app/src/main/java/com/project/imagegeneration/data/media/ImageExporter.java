@@ -70,11 +70,16 @@ public final class ImageExporter {
 
     /** Returns a content Uri that can be granted to another app. */
     public static Uri prepareForSharing(Context context, File image) throws IOException {
+        return prepareForSharing(context, image, "media_hub");
+    }
+
+    /** The same, under a name of its own, so several images can be shared at once. */
+    public static Uri prepareForSharing(Context context, File image, String name) throws IOException {
         File folder = new File(context.getCacheDir(), "shared");
         if (!folder.isDirectory() && !folder.mkdirs()) {
             throw new IOException("Cannot create " + folder);
         }
-        File target = new File(folder, "media_hub." + extensionOf(mimeTypeOf(image)));
+        File target = new File(folder, name + "." + extensionOf(mimeTypeOf(image)));
         copy(image, new FileOutputStream(target));
         return FileProvider.getUriForFile(context, context.getPackageName() + ".files", target);
     }
