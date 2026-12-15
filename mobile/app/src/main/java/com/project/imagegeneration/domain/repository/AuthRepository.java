@@ -2,9 +2,10 @@ package com.project.imagegeneration.domain.repository;
 
 import androidx.annotation.Nullable;
 
+import com.project.imagegeneration.domain.model.GoogleAccount;
 import com.project.imagegeneration.domain.model.User;
 
-/** Callbacks are delivered on the main thread. */
+/** The signed in user. The only way in is Sign in with Google. */
 public interface AuthRepository {
 
     interface Callback {
@@ -20,24 +21,17 @@ public interface AuthRepository {
     /** Whether accounts live on the server, so they work on every phone. */
     boolean isOnServer();
 
-    void signUp(String name, String email, String password, Callback callback);
+    /** Signs in with the account the user picked in Google's sheet. */
+    void signInWithGoogle(GoogleAccount account, Callback callback);
 
-    void signIn(String email, String password, Callback callback);
-
-    /**
-     * On the phone this sets the new password at once. On the server it asks for an email with a
-     * link instead, and newPassword is not used.
-     */
-    void resetPassword(String email, @Nullable String newPassword, Callback callback);
-
-    /** Pass empty passwords to keep the current one. */
-    void updateProfile(String name, String currentPassword, String newPassword, Callback callback);
+    /** Changes the name shown in the app. */
+    void updateName(String name, Callback callback);
 
     /** Updates the signed in user from wherever accounts are kept. */
     void refresh(Callback callback);
 
-    /** Deletes the account for good, after checking the password. Signs out. */
-    void deleteAccount(String password, Callback callback);
+    /** Deletes the account for good. Signs out. */
+    void deleteAccount(Callback callback);
 
     void signOut();
 }
