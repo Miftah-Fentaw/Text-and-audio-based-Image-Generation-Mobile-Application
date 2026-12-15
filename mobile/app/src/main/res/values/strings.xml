@@ -27,46 +27,16 @@
     <string name="tagline">Imagine it. Say it. See it.</string>
     <string name="onboarding_voice_sample">“A cozy cabin in a snowy forest at night, with warm golden windows”</string>
     <string name="get_started">Get started</string>
-    <string name="have_account">I already have an account</string>
     <string name="how_it_works">How it works</string>
     <string name="page_position">Page %1$d of %2$d</string>
     <string name="got_it">Got it</string>
 
     <!-- Account -->
-    <string name="sign_in_title">Welcome back</string>
-    <string name="sign_in_message">Log in to keep creating.</string>
-    <string name="sign_up_title">Create your account</string>
-    <string name="sign_up_message">Start turning your ideas into images.</string>
     <string name="name">Name</string>
     <string name="name_hint">Your name</string>
     <string name="email">Email</string>
-    <string name="email_hint">you@example.com</string>
-    <string name="password">Password</string>
-    <string name="password_hint">Create a password</string>
-    <string name="password_hint_login">Your password</string>
-    <string name="log_in">Log in</string>
-    <string name="create_account">Create account</string>
-    <string name="forgot_password">Forgot password?</string>
-    <string name="no_account">New to Media Hub? <b>Create an account</b></string>
-    <string name="have_account_link">Already have an account? <b>Log in</b></string>
-    <string name="terms_note">By creating an account you agree to our</string>
     <string name="and">and</string>
-    <string name="reset_title">Reset your password</string>
-    <string name="reset_message_phone">Enter the email of an account on this phone and choose a new password.</string>
-    <string name="reset_message_server">Enter your email and we’ll send you a link to choose a new password.</string>
-    <string name="new_password">New password</string>
-    <string name="save_password">Save password</string>
-    <string name="send_link">Send link</string>
-    <string name="password_changed">Password changed. Log in with your new password.</string>
-    <string name="reset_link_sent">Check your inbox. If %1$s has an account, a link is on its way.</string>
     <string name="error_name">Enter your name</string>
-    <string name="error_email">Enter a valid email address</string>
-    <string name="error_password_length">Use at least 8 characters</string>
-    <string name="error_password_empty">Enter your password</string>
-    <string name="error_email_taken">An account with this email already exists. Log in instead.</string>
-    <string name="error_wrong_login">Email or password is incorrect</string>
-    <string name="error_no_account">There is no account with this email on this phone</string>
-    <string name="error_wrong_password">The password is incorrect</string>
     <string name="error_generic">Something went wrong. Try again.</string>
     <string name="session_ended">Your session has ended. Log in again.</string>
 
@@ -90,13 +60,13 @@
     <string name="nav_explore">Explore</string>
     <string name="nav_create">Create an image</string>
     <string name="nav_gallery">Gallery</string>
-    <string name="nav_profile">Profile</string>
+    <string name="nav_tools">Tools</string>
 
     <!-- Home -->
     <string name="greeting_morning">Good morning</string>
     <string name="greeting_afternoon">Good afternoon</string>
     <string name="greeting_evening">Good evening</string>
-    <string name="home_hero_title">What will you create today?</string>
+    <string name="home_title">What will you create today?</string>
     <string name="home_prompt_hint">Describe your image…</string>
     <string name="speak">Speak</string>
     <string name="surprise_me">Surprise me</string>
@@ -189,6 +159,7 @@
     <string name="copy_prompt">Copy</string>
     <string name="copy_prompt_description">Copy the prompt</string>
     <string name="prompt_copied">Prompt copied</string>
+    <string name="clear_search">Clear search</string>
     <string name="save_image">Save</string>
     <string name="share_image">Share</string>
     <string name="edit_prompt">Edit</string>
@@ -300,14 +271,10 @@
     <!-- Edit profile -->
     <string name="edit_profile">Edit profile</string>
     <string name="save_changes">Save changes</string>
-    <string name="change_password">Change password</string>
-    <string name="change_password_message">Leave both empty to keep your current password.</string>
-    <string name="current_password">Current password</string>
     <string name="profile_saved">Profile saved</string>
     <string name="danger_zone">Delete account</string>
     <string name="delete_account">Delete account</string>
     <string name="delete_account_message">This deletes your account and the images and ideas kept with it. It can’t be undone.</string>
-    <string name="delete_account_confirm">Enter your password to delete your account for good.</string>
     <string name="delete_forever">Delete forever</string>
     <string name="account_deleted">Your account was deleted.</string>
 
@@ -382,4 +349,224 @@
     <!-- Legal. Draft wording that describes what the app does today; have it reviewed before release. -->
     <string name="privacy_text"><b>What stays on your phone</b>\nYour gallery, favorites, saved ideas and settings are stored on this phone. While accounts are kept on the phone, so are your name, email and a salted hash of your password.\n\n<b>What we send</b>\nWhen you create an image, your prompt, the style, the shape and anything you choose to leave out are sent to the Media Hub server. If you send a voice recording, the recording is sent too. The server stores them with the finished image.\n\n<b>Your voice</b>\nWhen you speak a prompt, your phone’s speech recognition service turns it into text. Depending on your phone, this service may process the audio online, under its own privacy terms. The microphone is used only while you see it listening.\n\n<b>Photos</b>\nMedia Hub adds an image to your photos only when you tap Save, or when you turn on saving new images in Settings.\n\n<b>Removing your data</b>\nYou can delete images one by one, clear your gallery in Settings, or delete your account in Edit profile. Uninstalling the app removes everything stored on the phone.</string>
     <string name="terms_text"><b>Using Media Hub</b>\nUse Media Hub lawfully and respect other people. Don’t create images that harass, deceive or harm anyone, or that copy work you have no right to use.\n\n<b>Your images</b>\nYou are responsible for what you ask for and for how you use the results. Images are made by AI, so they can be inaccurate or similar to images made for other people.\n\n<b>Availability</b>\nMedia Hub is provided as it is. Image generation may be slow or unavailable at times.\n\n<b>Changes</b>\nThese terms may change as the app grows. The current version is always available in the app.</string>
+
+    <!-- Choosing several images in the gallery -->
+    <string name="select_done">Stop choosing</string>
+    <string name="select_all">Choose all</string>
+    <string name="share">Share</string>
+    <string name="favorite">Favorite</string>
+    <plurals name="selected_count">
+        <item quantity="one">%d chosen</item>
+        <item quantity="other">%d chosen</item>
+    </plurals>
+    <plurals name="delete_selected_title">
+        <item quantity="one">Delete %d image?</item>
+        <item quantity="other">Delete %d images?</item>
+    </plurals>
+    <string name="delete_selected_message">They will be removed from your gallery.</string>
+    <plurals name="deleted_count">
+        <item quantity="one">%d image deleted</item>
+        <item quantity="other">%d images deleted</item>
+    </plurals>
+    <string name="images_preparing">Getting your images ready…</string>
+
+    <!-- Wallpaper -->
+    <string name="wallpaper">Wallpaper</string>
+    <string name="wallpaper_title">Set as wallpaper</string>
+    <string name="wallpaper_home">Home screen</string>
+    <string name="wallpaper_lock">Lock screen</string>
+    <string name="wallpaper_both">Home and lock screen</string>
+    <string name="wallpaper_setting">Setting your wallpaper…</string>
+    <string name="wallpaper_set">Wallpaper set</string>
+    <string name="wallpaper_failed">Couldn’t set the wallpaper. Try again.</string>
+
+    <!-- Building a prompt from parts -->
+    <string name="builder_title">Build a prompt</string>
+    <string name="builder_open">Help me write</string>
+    <string name="builder_intro">Say what’s in it, then pick a few words. We put them together for you.</string>
+    <string name="builder_subject">What’s in it?</string>
+    <string name="builder_subject_hint">A red fox reading a book</string>
+    <string name="builder_place">Where</string>
+    <string name="builder_light">Light</string>
+    <string name="builder_mood">Mood</string>
+    <string name="builder_colors">Colors</string>
+    <string name="builder_view">View</string>
+    <string name="builder_detail">Detail</string>
+    <string name="builder_preview">Your prompt</string>
+    <string name="builder_preview_empty">Start with what’s in it, or pick some words below.</string>
+    <string name="builder_use">Use this prompt</string>
+    <string name="builder_clear">Start over</string>
+    <string name="builder_random">Mix it up</string>
+
+    <!-- Prompts used before -->
+    <string name="prompts_title">Your prompts</string>
+    <string name="prompts_search_hint">Search your prompts</string>
+    <string name="prompts_empty_title">No prompts yet</string>
+    <string name="prompts_empty_message">Prompts you use to create images show up here, ready to use again.</string>
+    <string name="prompts_no_match_title">No prompts match</string>
+    <string name="prompts_no_match_message">Try other words.</string>
+    <plurals name="prompt_times">
+        <item quantity="one">Used once</item>
+        <item quantity="other">Used %d times</item>
+    </plurals>
+
+    <!-- All styles -->
+    <string name="styles_title">Styles</string>
+    <string name="styles_intro">A style sets the look of your image. Tap one to try it.</string>
+    <string name="style_current">Chosen</string>
+    <string name="style_desc_any">Let the AI choose the look that suits your words.</string>
+    <string name="style_desc_photo">Lifelike, like a picture taken with a camera.</string>
+    <string name="style_desc_illustration">Clean shapes and flat colors, like a picture book.</string>
+    <string name="style_desc_3d">Soft, rounded 3D, like an animated film.</string>
+    <string name="style_desc_watercolor">Gentle washes of paint that blend into each other.</string>
+    <string name="style_desc_sketch">Pencil lines and shading on paper.</string>
+    <string name="style_desc_comic">Bold outlines and bright colors, like a comic book.</string>
+    <string name="style_desc_pixel">Chunky pixels, like a retro video game.</string>
+
+    <!-- Signing in with Google -->
+    <string name="auth_title">Turn words into images</string>
+    <string name="auth_message">Type it or say it, and AI paints it. Sign in to keep your gallery.</string>
+    <string name="continue_google">Continue with Google</string>
+    <string name="continue_test_user">Continue as test user</string>
+    <string name="auth_terms">By continuing, you agree to the</string>
+    <string name="google_not_set_up">Sign in with Google isn’t set up in this build. Add the Web client ID to local.properties.</string>
+    <string name="google_no_account">There’s no Google account on this phone. Add one in your phone’s settings, then try again.</string>
+    <string name="google_failed">Couldn’t sign in with Google. Try again.</string>
+    <string name="error_test_user_server">The test user only works while accounts are kept on the phone.</string>
+    <string name="signed_in_with_google">Signed in with Google</string>
+    <string name="delete_account_google">This deletes your Media Hub account with its images and saved ideas. Your Google account isn’t touched. This can’t be undone.</string>
+
+    <!-- Side menu -->
+    <string name="open_menu">Open menu</string>
+    <string name="drawer_create">New image</string>
+    <string name="drawer_library">Your library</string>
+    <string name="drawer_learn">Get better results</string>
+    <string name="drawer_app">App</string>
+    <string name="open_profile">Open your profile</string>
+
+    <!-- New screens, named here for the menu -->
+    <string name="stats_title">Your stats</string>
+    <string name="daily_title">Prompt of the day</string>
+    <string name="tips_title">Prompt tips</string>
+    <string name="shapes_title">Shapes guide</string>
+
+    <!-- Home -->
+    <string name="quick_type">Type</string>
+    <string name="quick_build">Build</string>
+    <string name="yesterday">Yesterday</string>
+    <plurals name="spoken_count">
+        <item quantity="one">%d spoken</item>
+        <item quantity="other">%d spoken</item>
+    </plurals>
+    <plurals name="favorite_count">
+        <item quantity="one">%d favorite</item>
+        <item quantity="other">%d favorites</item>
+    </plurals>
+
+    <!-- Tools tab -->
+    <string name="tools_subtitle">Help with prompts, and your library</string>
+    <string name="tools_featured_title">Not sure what to write?</string>
+    <string name="tools_featured_message">Pick a few words and we write the prompt for you.</string>
+    <string name="tools_section_write">Write better prompts</string>
+    <string name="tools_section_inspire">Get inspired</string>
+    <string name="tool_builder">Pick words, get a prompt</string>
+    <string name="tool_tips">Small changes, better images</string>
+    <string name="tool_styles">Every look, side by side</string>
+    <string name="tool_shapes">Square, tall or wide</string>
+    <string name="tool_prompts">Use a prompt again</string>
+    <string name="tool_favorites">Images you love</string>
+    <string name="tool_ideas">Ideas you kept</string>
+    <string name="tool_stats">What you’ve made so far</string>
+    <string name="tool_daily">A new idea every day</string>
+    <string name="tool_surprise">A random idea to start from</string>
+    <string name="tool_explore">Ideas by theme</string>
+    <string name="tool_speak">Say it out loud</string>
+
+    <!-- Prompt of the day -->
+    <string name="daily_today">Today</string>
+    <string name="daily_date">%1$s · %2$s</string>
+    <string name="daily_use">Use this prompt</string>
+    <string name="daily_change">Change it</string>
+    <string name="daily_earlier">Earlier this week</string>
+
+    <!-- Prompt tips -->
+    <string name="tips_intro">A good prompt says what’s in the picture, where it is, and how it looks. Each tip has an example you can try.</string>
+    <string name="tip_instead">Instead of</string>
+    <string name="tip_try">Try</string>
+    <string name="tip_use">Try this prompt</string>
+    <string-array name="tip_titles">
+        <item>Say what’s in it</item>
+        <item>Say where it is</item>
+        <item>Describe the light</item>
+        <item>Pick a mood</item>
+        <item>Choose a style</item>
+        <item>Add the details that matter</item>
+        <item>Say what to leave out</item>
+        <item>Talk like you would to a friend</item>
+    </string-array>
+    <string-array name="tip_bodies">
+        <item>Name the main thing first, and say one or two things about it.</item>
+        <item>A place gives the picture a background and a story.</item>
+        <item>Light changes everything: morning sun, sunset, neon signs or candles.</item>
+        <item>Words like calm, cosy or epic tell the AI how the picture should feel.</item>
+        <item>Pick a style under the prompt, or name one: watercolor, pixel art, a 3D render.</item>
+        <item>Colours, clothes and materials make it yours. Two or three are enough.</item>
+        <item>Describe what you want rather than what you don’t. For the rest, use Leave out under More options.</item>
+        <item>When you speak a prompt, describe the picture in a sentence. You don’t need lists of keywords.</item>
+    </string-array>
+    <string-array name="tip_before">
+        <item>a dog</item>
+        <item>a castle</item>
+        <item>a city street</item>
+        <item>a forest</item>
+        <item>a fox</item>
+        <item>a house</item>
+        <item>a beach with no people</item>
+        <item>dragon, mountain, fire, 4k, best quality</item>
+    </string-array>
+    <string-array name="tip_after">
+        <item>A golden retriever puppy wearing a red scarf</item>
+        <item>A castle on a cliff above a stormy sea</item>
+        <item>A rainy city street at night, lit by neon signs</item>
+        <item>A calm, misty forest at dawn</item>
+        <item>A fox in the snow, watercolor painting</item>
+        <item>A small wooden house with a green door and flowers in the windows</item>
+        <item>An empty beach at sunrise with soft pink clouds</item>
+        <item>A dragon asleep on a snowy mountain, breathing a little fire</item>
+    </string-array>
+
+    <!-- Shapes guide -->
+    <string name="shapes_intro">The shape of an image changes what fits in it. Pick one here, or under the prompt when you make an image.</string>
+    <string name="shape_use">Use this shape</string>
+    <string name="shape_for_square">Profile pictures, icons and posts</string>
+    <string name="shape_for_portrait">People, pets and posters</string>
+    <string name="shape_for_landscape">Rooms, scenes and photos to print</string>
+    <string name="shape_for_story">Phone wallpapers and stories</string>
+    <string name="shape_for_wide">Landscapes, desktop wallpapers and banners</string>
+    <string name="shape_description">%1$s, %2$s. Good for %3$s.</string>
+
+    <!-- Your stats -->
+    <string name="stats_week">Last 7 days</string>
+    <string name="stats_how">Typed or spoken</string>
+    <string name="stats_typed">Typed · %1$d</string>
+    <string name="stats_spoken">Spoken · %1$d</string>
+    <string name="stats_styles">Styles you use</string>
+    <string name="stats_shapes">Shapes you use</string>
+    <string name="stats_words">Words you use most</string>
+    <string name="stats_word">%1$s · %2$d</string>
+    <string name="stats_no_streak">Make an image today to start a streak</string>
+    <string name="stats_empty_title">No stats yet</string>
+    <string name="stats_empty_message">Make a few images, and see here what you like to create.</string>
+    <plurals name="stats_streak">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <plurals name="stats_active_days">
+        <item quantity="one">Images made on %d day</item>
+        <item quantity="other">Images made on %d days</item>
+    </plurals>
+    <plurals name="stats_day">
+        <item quantity="one">%1$s: %2$d image</item>
+        <item quantity="other">%1$s: %2$d images</item>
+    </plurals>
 </resources>
