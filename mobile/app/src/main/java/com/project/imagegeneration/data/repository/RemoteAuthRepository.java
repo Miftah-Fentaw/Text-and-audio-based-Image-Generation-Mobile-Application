@@ -8,6 +8,7 @@ import com.project.imagegeneration.data.api.ApiClient;
 import com.project.imagegeneration.data.api.ApiErrors;
 import com.project.imagegeneration.data.local.TokenStore;
 import com.project.imagegeneration.data.model.AuthDtos;
+import com.project.imagegeneration.domain.model.GoogleAccount;
 import com.project.imagegeneration.domain.model.User;
 import com.project.imagegeneration.domain.repository.AuthRepository;
 
@@ -38,55 +39,20 @@ public class RemoteAuthRepository implements AuthRepository {
     }
 
     @Override
-    public void signUp(String name, String email, String password, Callback callback) {
-        ApiClient.service().register(new AuthDtos.Register(name.trim(), email.trim(), password))
+    public void signInWithGoogle(GoogleAccount account, Callback callback) {
+        if (account.idToken == null) {
+            // The test user of debug builds has nothing the server could check
+            callback.onError(ApiErrors.text(R.string.error_test_user_server));
+            return;
+        }
+        ApiClient.service().signInWithGoogle(new AuthDtos.GoogleSignIn(account.idToken))
                 .enqueue(new Answer<>(callback, this::startSession));
     }
 
     @Override
-    public void signIn(String email, String password, Callback callback) {
-        ApiClient.service().login(new AuthDtos.Login(email.trim(), password))
-                .enqueue(new Answer<AuthDtos.Session>(callback, this::startSession) {
-                    @Override
-                    String describe(Response<AuthDtos.Session> response) {
-                        // Never say which of the two was wrong
-                        return response.code() == 401 || response.code() == 400
-                                ? ApiErrors.text(R.string.error_wrong_login) : super.describe(response);
-                    }
-                });
-    }
-
-    @Override
-    public void resetPassword(String email, @Nullable String newPassword, Callback callback) {
-        ApiClient.service().forgotPassword(new AuthDtos.PasswordReset(email.trim()))
-                .enqueue(new Answer<Void>(callback, ignored -> null, false));
-    }
-
-    @Override
-    public void updateProfile(String name, String currentPassword, String newPassword, Callback callback) {
+    public void updateName(String name, Callback callback) {
         ApiClient.service().updateMe(new AuthDtos.ProfileUpdate(name.trim()))
-                .enqueue(new Answer<>(new Callback() {
-                    @Override
-                    public void onSuccess(@Nullable User user) {
-                        if (newPassword.isEmpty()) {
-                            callback.onSuccess(user);
-                            return;
-                        }
-                        ApiClient.service().changePassword(new AuthDtos.PasswordChange(currentPassword, newPassword))
-                                .enqueue(new Answer<Void>(callback, ignored -> user, false) {
-                                    @Override
-                                    String describe(Response<Void> response) {
-                                        return response.code() == 400 || response.code() == 403
-                                                ? ApiErrors.text(R.string.error_wrong_password) : super.describe(response);
-                                    }
-                                });
-                    }
-
-                    @Override
-                    public void onError(String errorMessage) {
-                        callback.onError(errorMessage);
-                    }
-                }, this::keepUser));
+                .enqueue(new Answer<>(callback, this::keepUser));
     }
 
     @Override
@@ -99,18 +65,11 @@ public class RemoteAuthRepository implements AuthRepository {
     }
 
     @Override
-    public void deleteAccount(String password, Callback callback) {
-        ApiClient.service().deleteMe(new AuthDtos.AccountDeletion(password))
-                .enqueue(new Answer<Void>(callback, ignored -> {
-                    tokens.clear();
-                    return null;
-                }, false) {
-                    @Override
-                    String describe(Response<Void> response) {
-                        return response.code() == 400 || response.code() == 403
-                                ? ApiErrors.text(R.string.error_wrong_password) : super.describe(response);
-                    }
-                });
+    public void deleteAccount(Callback callback) {
+        ApiClient.service().deleteMe().enqueue(new Answer<Void>(callback, ignored -> {
+            tokens.clear();
+            return null;
+        }, false));
     }
 
     @Override
@@ -134,7 +93,7 @@ public class RemoteAuthRepository implements AuthRepository {
         if (dto == null || dto.id == null) {
             throw new IllegalStateException("The answer has no user");
         }
-        return new User(dto.id, dto.name != null ? dto.name : "", dto.email != null ? dto.email : "");
+        return new User(dto.id, dto.name != null ? dto.name : "", dto.email != null ? dto.email : "", dto.picture);
     }
 
     /** Hands a server answer to the callback, turned into a user by the given step. */
