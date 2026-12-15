@@ -8,34 +8,17 @@ public final class AuthDtos {
     private AuthDtos() {
     }
 
-    public static class Register {
-        @SerializedName("name")
-        final String name;
-        @SerializedName("email")
-        final String email;
-        @SerializedName("password")
-        final String password;
+    /** The ID token from Sign in with Google, for the server to check with Google. */
+    public static class GoogleSignIn {
+        @SerializedName("id_token")
+        final String idToken;
 
-        public Register(String name, String email, String password) {
-            this.name = name;
-            this.email = email;
-            this.password = password;
+        public GoogleSignIn(String idToken) {
+            this.idToken = idToken;
         }
     }
 
-    public static class Login {
-        @SerializedName("email")
-        final String email;
-        @SerializedName("password")
-        final String password;
-
-        public Login(String email, String password) {
-            this.email = email;
-            this.password = password;
-        }
-    }
-
-    /** Answer of register and login. */
+    /** Answer of signing in. */
     public static class Session {
         @SerializedName("access_token")
         public String accessToken;
@@ -52,6 +35,8 @@ public final class AuthDtos {
         public String name;
         @SerializedName("email")
         public String email;
+        @SerializedName("picture")
+        public String picture;
     }
 
     public static class ProfileUpdate {
@@ -60,36 +45,6 @@ public final class AuthDtos {
 
         public ProfileUpdate(String name) {
             this.name = name;
-        }
-    }
-
-    public static class PasswordChange {
-        @SerializedName("current_password")
-        final String currentPassword;
-        @SerializedName("new_password")
-        final String newPassword;
-
-        public PasswordChange(String currentPassword, String newPassword) {
-            this.currentPassword = currentPassword;
-            this.newPassword = newPassword;
-        }
-    }
-
-    public static class PasswordReset {
-        @SerializedName("email")
-        final String email;
-
-        public PasswordReset(String email) {
-            this.email = email;
-        }
-    }
-
-    public static class AccountDeletion {
-        @SerializedName("password")
-        final String password;
-
-        public AccountDeletion(String password) {
-            this.password = password;
         }
     }
 }
