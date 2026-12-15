@@ -2,9 +2,11 @@ package com.project.imagegeneration.presentation.view.creations;
 
 import android.Manifest;
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
@@ -12,51 +14,51 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
-import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.target.Target;
-import com.bumptech.glide.request.transition.Transition;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.project.imagegeneration.R;
 import com.project.imagegeneration.data.media.ImageExporter;
+import com.project.imagegeneration.data.media.ImageFiles;
 import com.project.imagegeneration.databinding.FragmentCreationBinding;
+import com.project.imagegeneration.databinding.ViewActionBinding;
+import com.project.imagegeneration.domain.model.GenerationRequest;
 import com.project.imagegeneration.domain.model.HistoryItem;
-import com.project.imagegeneration.domain.model.ImageStyle;
 import com.project.imagegeneration.presentation.view.Navigator;
 import com.project.imagegeneration.presentation.view.Ui;
+import com.project.imagegeneration.presentation.viewmodel.ImageGenerationViewModel;
 import com.project.imagegeneration.util.Constants;
 import com.project.imagegeneration.util.Dates;
 import com.project.imagegeneration.util.ServiceLocator;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.function.Consumer;
+import java.util.List;
+import java.util.Set;
 
-/** One generated image, right after it was made or from the list of creations. */
+/** One generated image, right after it was made or from the gallery. */
 public class CreationFragment extends Fragment {
 
     private static final String ARG_ID = "id";
-    private static final String ARG_PROMPT = "prompt";
-    private static final String ARG_URL = "url";
-    private static final String ARG_DATE = "date";
-    private static final String ARG_VOICE = "voice";
+    private static final String ARG_JUST_MADE = "just_made";
+    private static final String STATE_REVEALED = "revealed";
+    private static final String VIEWER = "viewer";
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final ActivityResultLauncher<String> storagePermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
@@ -66,18 +68,28 @@ public class CreationFragment extends Fragment {
                 }
             });
 
-    private String imageUrl;
     private FragmentCreationBinding binding;
+    private Navigator navigator;
+    private ImageGenerationViewModel generation;
+    private String creationId;
+    @Nullable
+    private HistoryItem creation;
+    private boolean favorite;
+    private boolean revealed;
+    @Nullable
+    private String shownUrl;
 
-    public static CreationFragment newInstance(HistoryItem creation) {
-        Bundle arguments = new Bundle();
-        arguments.putString(ARG_ID, creation.getId());
-        arguments.putString(ARG_PROMPT, creation.getPromptText());
-        arguments.putString(ARG_URL, creation.getImageUrl());
-        arguments.putString(ARG_DATE, creation.getCreatedAt());
-        arguments.putBoolean(ARG_VOICE, creation.isFromVoice());
+    public static CreationFragment newInstance(String creationId) {
+        return newInstance(creationId, false);
+    }
+
+    /** @param justMade whether the image was made a moment ago, which shows it with a little flourish */
+    public static CreationFragment newInstance(String creationId, boolean justMade) {
+        Bundle args = new Bundle();
+        args.putString(ARG_ID, creationId);
+        args.putBoolean(ARG_JUST_MADE, justMade);
         CreationFragment fragment = new CreationFragment();
-        fragment.setArguments(arguments);
+        fragment.setArguments(args);
         return fragment;
     }
 
@@ -90,42 +102,112 @@ public class CreationFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Navigator navigator = Navigator.from(this);
-        Ui.setUpHeader(this, binding.header, R.string.creation);
-        String prompt = requireArguments().getString(ARG_PROMPT);
-        imageUrl = requireArguments().getString(ARG_URL);
+        navigator = Navigator.from(this);
+        generation = new ViewModelProvider(requireActivity()).get(ImageGenerationViewModel.class);
+        creationId = requireArguments().getString(ARG_ID);
+        revealed = savedInstanceState != null && savedInstanceState.getBoolean(STATE_REVEALED);
+        Ui.padTop(binding.top);
 
-        binding.prompt.setText(prompt);
-        boolean fromVoice = requireArguments().getBoolean(ARG_VOICE);
-        binding.date.setText(getString(fromVoice ? R.string.made_by_voice : R.string.made_by_typing,
-                Dates.toDisplay(requireArguments().getString(ARG_DATE))));
-        binding.image.setContentDescription(prompt);
-        showImage();
+        binding.btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        binding.btnFavorite.setOnClickListener(v -> toggleFavorite());
+        binding.btnDelete.setOnClickListener(v -> confirmDelete());
+        binding.image.setOnClickListener(v -> openViewer());
+        binding.btnFull.setOnClickListener(v -> openViewer());
+        action(binding.btnSave, R.drawable.ic_download, R.string.save_image, this::requestSave);
+        action(binding.btnShare, R.drawable.ic_share, R.string.share_image, this::share);
+        action(binding.btnEdit, R.drawable.ic_edit, R.string.edit_prompt, this::edit);
+        action(binding.btnCopy, R.drawable.ic_copy, R.string.copy_prompt, this::copyPrompt);
+        binding.btnCopy.action.setContentDescription(getString(R.string.copy_prompt_description));
+        binding.btnAgain.setOnClickListener(v -> generateAgain());
 
-        Ui.show(binding.header.btnAction, true);
-        binding.header.btnAction.setImageResource(R.drawable.ic_delete);
-        binding.header.btnAction.setContentDescription(getString(R.string.delete));
-        binding.header.btnAction.setOnClickListener(v -> confirmDelete());
-        binding.btnSave.setOnClickListener(v -> requestSave());
-        binding.btnShare.setOnClickListener(v -> share());
-        binding.btnAgain.setOnClickListener(v -> navigator.openTyping(prompt, ImageStyle.ANY));
+        ServiceLocator.library().getCreations().observe(getViewLifecycleOwner(), this::onCreationsChanged);
+        ServiceLocator.library().getFavorites().observe(getViewLifecycleOwner(), this::showFavorite);
     }
 
-    private void showImage() {
-        binding.image.setOnClickListener(null);
-        binding.image.setClickable(false);
-        Glide.with(this).load(imageUrl)
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_REVEALED, true);
+    }
+
+    private void action(ViewActionBinding action, @DrawableRes int icon, @StringRes int label, Runnable onClick) {
+        action.actionIcon.setImageResource(icon);
+        action.actionLabel.setText(label);
+        action.action.setContentDescription(getString(label));
+        action.action.setOnClickListener(v -> onClick.run());
+    }
+
+    private void onCreationsChanged(List<HistoryItem> creations) {
+        HistoryItem found = null;
+        for (HistoryItem item : creations) {
+            if (item.getId().equals(creationId)) {
+                found = item;
+                break;
+            }
+        }
+        if (found == null) {
+            // Deleted here, or the gallery was cleared
+            if (creation == null) {
+                showMessage(R.string.image_missing);
+            }
+            getParentFragmentManager().popBackStack();
+            return;
+        }
+        creation = found;
+        show(found);
+    }
+
+    private void show(HistoryItem item) {
+        GenerationRequest request = GenerationRequest.from(item);
+        binding.prompt.setText(request.getPrompt());
+        binding.image.setContentDescription(item.getPromptText());
+        binding.image.setRatio(item.getRatio().ratio);
+        Ui.show(binding.leftOutGroup, item.getNegativePrompt() != null);
+        binding.leftOut.setText(item.getNegativePrompt());
+
+        binding.details.removeAllViews();
+        detail(item.getStyle().label, R.drawable.ic_palette);
+        detail(item.getRatio().label, item.getRatio().icon);
+        detail(item.isFromVoice() ? R.string.made_by_voice : R.string.made_by_typing,
+                item.isFromVoice() ? R.drawable.ic_mic : R.drawable.ic_keyboard);
+        detail(Dates.toDisplay(item.getCreatedAt()), R.drawable.ic_info);
+
+        if (!item.getImageUrl().equals(shownUrl)) {
+            loadImage(item.getImageUrl());
+        }
+    }
+
+    private void detail(@StringRes int text, @DrawableRes int icon) {
+        detail(getString(text), icon);
+    }
+
+    private void detail(CharSequence text, @DrawableRes int icon) {
+        Chip chip = (Chip) LayoutInflater.from(requireContext()).inflate(R.layout.view_detail_chip, binding.details, false);
+        chip.setText(text);
+        chip.setChipIconResource(icon);
+        binding.details.addView(chip);
+    }
+
+    private void loadImage(String url) {
+        shownUrl = url;
+        boolean reveal = requireArguments().getBoolean(ARG_JUST_MADE) && !revealed;
+        if (reveal) {
+            binding.image.setAlpha(0f);
+        }
+        Glide.with(this).load(url)
                 .timeout(Constants.IMAGE_TIMEOUT_MS)
-                .placeholder(R.color.peach)
+                .placeholder(R.color.image_placeholder)
                 .error(R.drawable.image_error)
                 .listener(new RequestListener<Drawable>() {
                     @Override
                     public boolean onLoadFailed(@Nullable GlideException e, Object model,
                                                 @NonNull Target<Drawable> target, boolean isFirstResource) {
                         if (binding != null) {
-                            binding.image.setOnClickListener(v -> showImage());
+                            binding.image.setAlpha(1f);
+                            binding.image.setOnClickListener(v -> loadImage(url));
                             showMessage(R.string.image_retry);
                         }
+                        shownUrl = null;
                         return false;
                     }
 
@@ -133,21 +215,113 @@ public class CreationFragment extends Fragment {
                     public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model,
                                                    Target<Drawable> target, @NonNull DataSource dataSource,
                                                    boolean isFirstResource) {
+                        if (binding != null) {
+                            binding.image.setOnClickListener(v -> openViewer());
+                            if (reveal) {
+                                reveal();
+                            }
+                        }
                         return false;
                     }
                 })
                 .into(binding.image);
     }
 
+    /** The new image grows in with a glow behind it. */
+    private void reveal() {
+        revealed = true;
+        Ui.haptic(binding.image);
+        binding.image.setScaleX(0.9f);
+        binding.image.setScaleY(0.9f);
+        binding.image.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(550)
+                .setInterpolator(new OvershootInterpolator(1.2f)).start();
+        binding.glow.setVisibility(View.VISIBLE);
+        binding.glow.setAlpha(0f);
+        binding.glow.animate().alpha(1f).setDuration(400).withEndAction(() -> {
+            if (binding != null) {
+                binding.glow.animate().alpha(0f).setStartDelay(900).setDuration(900).start();
+            }
+        }).start();
+    }
+
+    private void showFavorite(Set<String> favorites) {
+        favorite = favorites.contains(creationId);
+        binding.btnFavorite.setImageResource(favorite ? R.drawable.ic_heart : R.drawable.ic_heart_outline);
+        binding.btnFavorite.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(),
+                favorite ? R.color.brand_pink : R.color.text_primary)));
+        binding.btnFavorite.setContentDescription(getString(favorite ? R.string.remove_favorite : R.string.add_favorite));
+    }
+
+    private void toggleFavorite() {
+        Ui.haptic(binding.btnFavorite);
+        binding.btnFavorite.animate().scaleX(1.25f).scaleY(1.25f).setDuration(120).withEndAction(() -> {
+            if (binding != null) {
+                binding.btnFavorite.animate().scaleX(1f).scaleY(1f).setDuration(180).start();
+            }
+        }).start();
+        ServiceLocator.library().toggleFavorite(creationId);
+    }
+
+    private void openViewer() {
+        if (creation != null && getChildFragmentManager().findFragmentByTag(VIEWER) == null) {
+            ViewerDialog.newInstance(creation.getImageUrl(), creation.getPromptText())
+                    .show(getChildFragmentManager(), VIEWER);
+        }
+    }
+
     private void confirmDelete() {
         new MaterialAlertDialogBuilder(requireContext())
-                .setMessage(R.string.delete_creation_question)
+                .setTitle(R.string.delete_creation_title)
+                .setMessage(R.string.delete_creation_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    ServiceLocator.library().removeCreation(requireArguments().getString(ARG_ID));
-                    getParentFragmentManager().popBackStack();
+                    View main = requireActivity().findViewById(R.id.main);
+                    // The server is told too; the image is gone here even if that fails
+                    ServiceLocator.images().deleteGeneration(creationId);
+                    ServiceLocator.library().removeCreation(creationId);
+                    if (main != null) {
+                        Ui.message(main, R.string.image_deleted, Snackbar.LENGTH_SHORT).show();
+                    }
                 })
                 .show();
+    }
+
+    private void edit() {
+        if (creation == null) {
+            return;
+        }
+        GenerationRequest request = GenerationRequest.from(creation);
+        generation.setRatio(request.getRatio());
+        generation.setNegativePrompt(request.getNegativePrompt() != null ? request.getNegativePrompt() : "");
+        navigator.openTyping(request.getPrompt(), request.getStyle());
+    }
+
+    private void generateAgain() {
+        if (creation == null) {
+            return;
+        }
+        if (generation.isGenerating()) {
+            navigator.selectTab(Navigator.Tab.CREATE);
+            return;
+        }
+        Ui.haptic(binding.btnAgain);
+        generation.generateAgain(GenerationRequest.from(creation));
+        navigator.selectTab(Navigator.Tab.CREATE);
+    }
+
+    private void copyPrompt() {
+        if (creation == null) {
+            return;
+        }
+        ClipboardManager clipboard = ContextCompat.getSystemService(requireContext(), ClipboardManager.class);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.prompt),
+                    GenerationRequest.from(creation).getPrompt()));
+            // Android 13 and later show their own confirmation
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                showMessage(R.string.prompt_copied);
+            }
+        }
     }
 
     private void requestSave() {
@@ -163,78 +337,46 @@ public class CreationFragment extends Fragment {
     }
 
     private void save() {
-        Context context = requireContext().getApplicationContext();
-        withImageFile(file -> {
-            try {
-                ImageExporter.saveToGallery(context, file);
-                showMessage(R.string.image_saved);
-            } catch (IOException e) {
-                showMessage(R.string.image_failed);
-            }
-        });
+        if (creation == null) {
+            return;
+        }
+        showMessage(R.string.image_saving);
+        ImageFiles.saveToPhotos(requireContext(), creation.getImageUrl(),
+                success -> showMessage(success ? R.string.image_saved : R.string.image_failed));
     }
 
     private void share() {
-        Context context = requireContext().getApplicationContext();
-        withImageFile(file -> {
-            try {
-                Uri uri = ImageExporter.prepareForSharing(context, file);
-                onScreen(() -> openShareSheet(uri));
-            } catch (IOException e) {
-                showMessage(R.string.image_failed);
-            }
-        });
+        if (creation == null) {
+            return;
+        }
+        Context app = requireContext().getApplicationContext();
+        Uri[] shared = new Uri[1];
+        ImageFiles.withFile(app, creation.getImageUrl(),
+                file -> shared[0] = ImageExporter.prepareForSharing(app, file),
+                success -> {
+                    if (success && shared[0] != null && binding != null) {
+                        openShareSheet(shared[0]);
+                    } else {
+                        showMessage(R.string.image_failed);
+                    }
+                });
     }
 
     private void openShareSheet(Uri uri) {
         Intent intent = new Intent(Intent.ACTION_SEND)
                 .setType(requireContext().getContentResolver().getType(uri))
                 .putExtra(Intent.EXTRA_STREAM, uri)
+                .putExtra(Intent.EXTRA_TEXT, creation != null ? GenerationRequest.from(creation).getPrompt() : null)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         // Gives the share sheet itself access, so it can show a preview
         intent.setClipData(ClipData.newRawUri(null, uri));
         startActivity(Intent.createChooser(intent, getString(R.string.share_image)));
     }
 
-    /** Runs the action in the background with the original file, from the cache when possible. */
-    private void withImageFile(Consumer<File> action) {
-        Glide.with(this).asFile().load(imageUrl).timeout(Constants.IMAGE_TIMEOUT_MS).into(new CustomTarget<File>() {
-            @Override
-            public void onResourceReady(@NonNull File file, @Nullable Transition<? super File> transition) {
-                executor.execute(() -> action.accept(file));
-            }
-
-            @Override
-            public void onLoadFailed(@Nullable Drawable errorDrawable) {
-                showMessage(R.string.image_failed);
-            }
-
-            @Override
-            public void onLoadCleared(@Nullable Drawable placeholder) {
-            }
-        });
-    }
-
     private void showMessage(@StringRes int message) {
-        onScreen(() -> Ui.message(binding.getRoot(), message, Snackbar.LENGTH_LONG).show());
-    }
-
-    /** Runs on the main thread, unless the user has left this screen. */
-    private void onScreen(Runnable action) {
-        View root = getView();
-        if (root != null) {
-            root.post(() -> {
-                if (binding != null) {
-                    action.run();
-                }
-            });
+        if (binding != null) {
+            Ui.message(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
         }
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
     }
 
     @Override
