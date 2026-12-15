@@ -54,7 +54,7 @@ public class AppPreferences {
     // Look
 
     public String getTheme() {
-        return preferences.getString(THEME, THEME_DARK);
+        return preferences.getString(THEME, THEME_SYSTEM);
     }
 
     public void setTheme(String theme) {
