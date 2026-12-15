@@ -11,6 +11,7 @@ retrofit = "2.11.0"
 okhttp = "4.12.0"
 glide = "4.16.0"
 lifecycle = "2.8.7"
+swiperefreshlayout = "1.1.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -32,6 +33,9 @@ glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "gl
 # Lifecycle (ViewModel & LiveData)
 lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "lifecycle" }
 lifecycle-livedata = { group = "androidx.lifecycle", name = "lifecycle-livedata", version.ref = "lifecycle" }
+
+# Pull to refresh
+swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
