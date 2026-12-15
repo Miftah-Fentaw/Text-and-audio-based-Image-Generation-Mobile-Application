@@ -1,7 +1,15 @@
 package com.project.imagegeneration.presentation.view;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.res.Configuration;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
+import android.os.Build;
+import android.text.Layout;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,33 +18,82 @@ import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 import com.project.imagegeneration.R;
 import com.project.imagegeneration.databinding.ViewEmptyBinding;
 import com.project.imagegeneration.databinding.ViewHeaderBinding;
 
+import java.util.Calendar;
+
+/** Helpers that many screens share. */
 public final class Ui {
 
     private Ui() {
     }
 
+    public static int dp(Context context, float value) {
+        return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    public static boolean isDarkTheme(Context context) {
+        return (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Draws behind the system bars, with icons that can be read on the screen background. */
+    public static void goEdgeToEdge(Activity activity) {
+        WindowCompat.enableEdgeToEdge(activity.getWindow());
+        boolean light = !isDarkTheme(activity);
+        WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView())
+                .setAppearanceLightStatusBars(light);
+        WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView())
+                .setAppearanceLightNavigationBars(light);
+    }
+
     /** Adds the status bar height to the view's own top padding. */
     public static void padTop(View view) {
-        int left = view.getPaddingLeft();
         int top = view.getPaddingTop();
-        int right = view.getPaddingRight();
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(left, top + bars.top, right, v.getPaddingBottom());
+            v.setPadding(v.getPaddingLeft(), top + bars.top, v.getPaddingRight(), v.getPaddingBottom());
+            return insets;
+        });
+        requestInsetsWhenAttached(view);
+    }
+
+    /** Adds the status bar to the top and the navigation bar, or the keyboard, to the bottom padding. */
+    public static void padSystemBars(View view) {
+        int top = view.getPaddingTop();
+        int bottom = view.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            int keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            v.setPadding(bars.left, top + bars.top, bars.right, bottom + Math.max(bars.bottom, keyboard));
+            return insets;
+        });
+        requestInsetsWhenAttached(view);
+    }
+
+    /** Adds the navigation bar height to the view's own bottom padding, unless the keyboard covers that bar. */
+    public static void padBottom(View view) {
+        int bottom = view.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            int bar = insets.isVisible(WindowInsetsCompat.Type.ime())
+                    ? 0 : insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottom + bar);
             return insets;
         });
         requestInsetsWhenAttached(view);
@@ -53,33 +110,6 @@ public final class Ui {
             return insets;
         });
         requestInsetsWhenAttached(view);
-    }
-
-    /** Dark status bar icons on the light background, light ones in dark mode. */
-    public static void matchStatusBarToBackground(Activity activity) {
-        int nightMode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView())
-                .setAppearanceLightStatusBars(nightMode != Configuration.UI_MODE_NIGHT_YES);
-    }
-
-    /** Adds the navigation bar height to the view's own bottom padding, unless the keyboard covers that bar. */
-    public static void padBottom(View view) {
-        int bottom = view.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            int bar = insets.isVisible(WindowInsetsCompat.Type.ime())
-                    ? 0 : insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottom + bar);
-            return insets;
-        });
-        requestInsetsWhenAttached(view);
-    }
-
-    /** Shrinks the container to the space above the keyboard, so the field in use can be scrolled into view. */
-    public static void stayAboveKeyboard(View container) {
-        ViewCompat.setOnApplyWindowInsetsListener(container, (v, insets) -> {
-            v.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom);
-            return insets;
-        });
     }
 
     private static void requestInsetsWhenAttached(View view) {
@@ -100,20 +130,12 @@ public final class Ui {
         });
     }
 
-    /** Title bar of a screen that is opened on top of a tab. */
+    /** Title bar of a screen that is opened on top of another one. */
     public static void setUpHeader(Fragment fragment, ViewHeaderBinding header, @StringRes int title) {
         padTop(header.header);
         header.title.setText(title);
         header.btnBack.setOnClickListener(
                 v -> fragment.requireActivity().getOnBackPressedDispatcher().onBackPressed());
-    }
-
-    /** Title bar of a tab, which has nothing to go back to. */
-    public static void setUpTabHeader(ViewHeaderBinding header, @StringRes int title) {
-        padTop(header.header);
-        header.title.setText(title);
-        header.btnBack.setVisibility(View.GONE);
-        header.title.setPadding(header.header.getPaddingLeft() * 2, 0, 0, 0);
     }
 
     public static void setUpEmpty(ViewEmptyBinding empty, @StringRes int title, @StringRes int message,
@@ -128,19 +150,102 @@ public final class Ui {
         view.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
+    /** Shows or hides with a short fade. */
+    public static void fade(View view, boolean visible) {
+        if (visible == (view.getVisibility() == View.VISIBLE)) {
+            return;
+        }
+        view.animate().cancel();
+        if (visible) {
+            view.setAlpha(0f);
+            view.setVisibility(View.VISIBLE);
+            view.animate().alpha(1f).setDuration(200).start();
+        } else {
+            view.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                view.setVisibility(View.GONE);
+                view.setAlpha(1f);
+            }).start();
+        }
+    }
+
     /** A short message at the bottom of the screen, above the tabs when there are any. */
     public static Snackbar message(View view, @StringRes int text, int duration) {
-        Snackbar message = Snackbar.make(view, text, duration);
-        View createButton = view.getRootView().findViewById(R.id.nav_create);
-        if (createButton != null && createButton.isShown()) {
-            message.setAnchorView(createButton);
+        return anchor(Snackbar.make(view, text, duration), view);
+    }
+
+    public static Snackbar message(View view, CharSequence text, int duration) {
+        return anchor(Snackbar.make(view, text, duration), view);
+    }
+
+    private static Snackbar anchor(Snackbar message, View view) {
+        View bar = view.getRootView().findViewById(R.id.bottom_bar);
+        if (bar != null && bar.isShown()) {
+            message.setAnchorView(bar);
         }
         return message;
     }
 
+    /** A light tap that confirms an action. */
+    public static void haptic(View view) {
+        view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
+    }
+
+    /** Paints the text with the brand gradient. */
+    public static void gradientText(TextView text) {
+        text.post(() -> {
+            Layout layout = text.getLayout();
+            float width = layout != null ? layout.getLineWidth(0) : text.getWidth();
+            text.getPaint().setShader(new LinearGradient(0, 0, Math.max(1, width), 0,
+                    new int[]{ContextCompat.getColor(text.getContext(), R.color.gradient_start),
+                            ContextCompat.getColor(text.getContext(), R.color.gradient_middle),
+                            ContextCompat.getColor(text.getContext(), R.color.gradient_end)},
+                    null, Shader.TileMode.CLAMP));
+            text.invalidate();
+        });
+    }
+
+    /** Puts a spinner in place of the button's text while something is sent. */
+    public static void busy(MaterialButton button, View progress, boolean busy) {
+        if (busy == (progress.getVisibility() == View.VISIBLE)) {
+            return;
+        }
+        if (busy) {
+            button.setTag(R.id.tag_text_colors, button.getTextColors());
+            button.setTextColor(Color.TRANSPARENT);
+            button.setIconTint(ColorStateList.valueOf(Color.TRANSPARENT));
+        } else {
+            Object colors = button.getTag(R.id.tag_text_colors);
+            if (colors instanceof ColorStateList) {
+                button.setTextColor((ColorStateList) colors);
+                button.setIconTint((ColorStateList) colors);
+            }
+        }
+        button.setClickable(!busy);
+        show(progress, busy);
+    }
+
+    /** A line above a form: a problem in red, or news in the accent colour. Null hides it. */
+    public static void showMessage(TextView view, @Nullable CharSequence text, boolean problem) {
+        if (text == null) {
+            fade(view, false);
+            return;
+        }
+        view.setBackgroundResource(problem ? R.drawable.bg_message_error : R.drawable.bg_message_info);
+        view.setText(text);
+        fade(view, true);
+    }
+
+    @StringRes
+    public static int greeting() {
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        return hour >= 5 && hour < 12 ? R.string.greeting_morning
+                : hour >= 12 && hour < 18 ? R.string.greeting_afternoon : R.string.greeting_evening;
+    }
+
     /** Scrolls a row of chips sideways to one that may be past its end. */
     public static void scrollIntoView(HorizontalScrollView row, View chip) {
-        chip.post(() -> row.scrollTo(chip.getLeft() - (row.getWidth() - chip.getWidth()) / 2, 0));
+        chip.post(() -> row.smoothScrollTo(chip.getLeft() - (row.getWidth() - chip.getWidth()) / 2, 0));
     }
 
     /** Puts the cursor in the field and opens the keyboard, once the screen is in place. */
@@ -154,12 +259,17 @@ public final class Ui {
         });
     }
 
+    public static void hideKeyboard(Activity activity, View view) {
+        WindowCompat.getInsetsController(activity.getWindow(), view).hide(WindowInsetsCompat.Type.ime());
+    }
+
     /** Runs the action when the user confirms the last field, on the screen or on a hardware keyboard. */
     public static void onDone(TextView field, Runnable action) {
         field.setOnEditorActionListener((v, actionId, event) -> {
             boolean enterKey = event != null && event.getAction() == KeyEvent.ACTION_DOWN
                     && event.getKeyCode() == KeyEvent.KEYCODE_ENTER;
-            if (actionId == EditorInfo.IME_ACTION_DONE || enterKey) {
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_SEARCH
+                    || actionId == EditorInfo.IME_ACTION_GO || enterKey) {
                 action.run();
                 return enterKey;
             }
