@@ -1,27 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Signing in. Google is the only way in; debug builds also offer a test user. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/background"
+    android:orientation="vertical">
 
-    <View
-        android:layout_width="420dp"
-        android:layout_height="420dp"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="-180dp"
-        android:layout_marginEnd="-200dp"
-        android:background="@drawable/bg_glow_violet" />
-
-    <View
-        android:layout_width="360dp"
-        android:layout_height="360dp"
-        android:layout_gravity="top|start"
-        android:layout_marginStart="-220dp"
-        android:layout_marginTop="-120dp"
-        android:background="@drawable/bg_glow" />
-
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/auth_container"
+    <!-- Pictures drifting by, fading into the page above the text -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-</FrameLayout>
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.project.imagegeneration.presentation.widget.ArtWallView
+            android:id="@+id/wall"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="6dp"
+            android:importantForAccessibility="no" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:layout_gravity="top"
+            android:background="@drawable/bg_fade_top" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_fade_bottom" />
+    </FrameLayout>
+
+    <!-- Ui.padBottom adds the navigation bar to the bottom padding -->
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="28dp"
+        android:paddingBottom="20dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="52dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/mediahub_logo" />
+
+            <ImageView
+                android:layout_width="120dp"
+                android:layout_height="27dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitStart"
+                android:src="@drawable/wordmark" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Text.MediaHub.Display"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:accessibilityHeading="true"
+            android:text="@string/auth_title" />
+
+        <TextView
+            style="@style/Text.MediaHub.Body.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/auth_message" />
+
+        <TextView
+            android:id="@+id/message"
+            style="@style/Text.MediaHub.Message"
+            android:layout_marginTop="20dp"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_google"
+                style="@style/Widget.MediaHub.Button.Google"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/continue_google" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progress"
+                style="@style/Widget.MediaHub.Progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone"
+                app:indicatorColor="@color/google_button_text"
+                app:indicatorSize="22dp" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_test_user"
+            style="@style/Widget.MediaHub.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/continue_test_user"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/terms"
+            style="@style/Text.MediaHub.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textColorLink="@color/text_primary" />
+    </LinearLayout>
+</LinearLayout>
