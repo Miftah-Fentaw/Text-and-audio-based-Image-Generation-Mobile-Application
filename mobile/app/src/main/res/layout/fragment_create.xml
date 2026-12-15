@@ -44,9 +44,17 @@
             </LinearLayout>
 
             <ImageButton
-                android:id="@+id/btn_surprise"
+                android:id="@+id/btn_history"
                 style="@style/Widget.MediaHub.IconButton.Filled"
                 android:layout_marginStart="12dp"
+                android:contentDescription="@string/prompts_title"
+                android:src="@drawable/ic_history"
+                android:tooltipText="@string/prompts_title" />
+
+            <ImageButton
+                android:id="@+id/btn_surprise"
+                style="@style/Widget.MediaHub.IconButton.Filled"
+                android:layout_marginStart="8dp"
                 android:contentDescription="@string/surprise_me"
                 android:src="@drawable/ic_shuffle"
                 android:tooltipText="@string/surprise_me" />
@@ -200,6 +208,20 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_builder"
+                            style="@style/Widget.MediaHub.Button.Tonal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:minHeight="42dp"
+                            android:paddingHorizontal="14dp"
+                            android:text="@string/builder_open"
+                            android:textSize="14sp"
+                            app:icon="@drawable/ic_magic"
+                            app:iconSize="18dp"
+                            app:iconTint="@color/accent" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_speak"
@@ -362,8 +384,6 @@
                 style="@style/Widget.MediaHub.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:elevation="4dp"
-                android:outlineSpotShadowColor="@color/gradient_middle"
                 android:text="@string/generate"
                 app:icon="@drawable/ic_sparkle" />
 
@@ -441,15 +461,15 @@
                 <TextView
                     android:id="@+id/creating_prompt"
                     style="@style/Text.MediaHub.Body"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="bottom"
+                    android:layout_gravity="bottom|start"
+                    android:layout_margin="14dp"
+                    android:background="@drawable/bg_badge_round"
                     android:ellipsize="end"
-                    android:maxLines="3"
-                    android:padding="18dp"
-                    android:shadowColor="#66000000"
-                    android:shadowDy="1"
-                    android:shadowRadius="4"
+                    android:maxLines="2"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="9dp"
                     android:textColor="@color/white"
                     android:textSize="14sp" />
             </com.project.imagegeneration.presentation.widget.RatioFrameLayout>
