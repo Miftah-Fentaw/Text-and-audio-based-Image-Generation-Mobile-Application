@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A card in the brand colour, for the one thing on a screen that matters most. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/brand" />
+    <corners android:radius="22dp" />
+</shape>
