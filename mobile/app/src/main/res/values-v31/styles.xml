@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keeps the touch ripple of the first and last row inside the rounded corners -->
+    <style name="Widget.MediaHub.RowCard" parent="Base.Widget.MediaHub.RowCard">
+        <item name="android:clipToOutline">true</item>
+    </style>
+</resources>
