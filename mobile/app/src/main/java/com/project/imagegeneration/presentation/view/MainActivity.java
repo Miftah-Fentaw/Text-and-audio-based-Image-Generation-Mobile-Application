@@ -15,11 +15,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
-import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -28,23 +25,21 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.project.imagegeneration.BuildConfig;
 import com.project.imagegeneration.R;
+import com.project.imagegeneration.data.api.SessionEvents;
+import com.project.imagegeneration.data.local.AppPreferences;
 import com.project.imagegeneration.databinding.ActivityMainBinding;
-import com.project.imagegeneration.databinding.NavHeaderBinding;
 import com.project.imagegeneration.domain.model.HistoryItem;
 import com.project.imagegeneration.domain.model.ImageStyle;
 import com.project.imagegeneration.domain.model.User;
+import com.project.imagegeneration.domain.repository.AuthRepository;
 import com.project.imagegeneration.presentation.state.UiState;
-import com.project.imagegeneration.presentation.view.about.AboutFragment;
 import com.project.imagegeneration.presentation.view.auth.AuthActivity;
 import com.project.imagegeneration.presentation.view.create.CreateFragment;
 import com.project.imagegeneration.presentation.view.creations.CreationFragment;
 import com.project.imagegeneration.presentation.view.creations.GalleryFragment;
 import com.project.imagegeneration.presentation.view.home.HomeFragment;
 import com.project.imagegeneration.presentation.view.ideas.ExploreFragment;
-import com.project.imagegeneration.presentation.view.ideas.SavedIdeasFragment;
-import com.project.imagegeneration.presentation.view.intro.IntroActivity;
 import com.project.imagegeneration.presentation.view.profile.ProfileFragment;
-import com.project.imagegeneration.presentation.view.settings.SettingsFragment;
 import com.project.imagegeneration.presentation.viewmodel.ImageGenerationViewModel;
 import com.project.imagegeneration.util.ServiceLocator;
 
@@ -53,26 +48,34 @@ import java.util.Map;
 
 public class MainActivity extends AppCompatActivity implements Navigator {
 
+    /** Set by the notification of a finished image. */
+    public static final String EXTRA_CREATION_ID = "creation_id";
+
     private static final String STATE_TAB = "tab";
 
     private ActivityMainBinding binding;
     private ImageGenerationViewModel generation;
+    private AppPreferences preferences;
     private final Map<Tab, View> tabViews = new EnumMap<>(Tab.class);
     private Tab currentTab = Tab.HOME;
+    private boolean leaving;
+
     private final ActivityResultLauncher<String> localNetworkPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
                 // Without it, requests fail with a message of their own
             });
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (!granted) {
+                    preferences.setNotifyEnabled(false);
+                }
+            });
 
-    /** Closes the menu, or returns from another tab to home. Screens on top of a tab are popped by the fragment manager. */
+    /** Returns from another tab to home. Screens on top of a tab are popped by the fragment manager. */
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
-            if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                binding.drawerLayout.closeDrawers();
-            } else {
-                selectTab(Tab.HOME);
-            }
+            selectTab(Tab.HOME);
         }
     };
 
@@ -81,38 +84,79 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         super.onCreate(savedInstanceState);
         User user = ServiceLocator.auth().getCurrentUser();
         if (user == null) {
-            openAuth();
+            leave(false);
             return;
         }
+        preferences = ServiceLocator.preferences();
         ServiceLocator.library().open(user.getId());
         generation = new ViewModelProvider(this).get(ImageGenerationViewModel.class);
 
-        WindowCompat.enableEdgeToEdge(getWindow());
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(false);
+        Ui.goEdgeToEdge(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         setUpInsets();
         setUpTabs();
-        setUpMenu();
         getOnBackPressedDispatcher().addCallback(this, backCallback);
         getSupportFragmentManager().addOnBackStackChangedListener(this::updateBackCallback);
 
         if (savedInstanceState == null) {
             selectTab(Tab.HOME);
             requestLocalNetwork();
+            handleIntent(getIntent());
+            refreshAccount();
         } else {
             currentTab = Tab.valueOf(savedInstanceState.getString(STATE_TAB, Tab.HOME.name()));
             updateTabs();
         }
-        generation.getGenerationState().observe(this, this::announceResult);
+        generation.getState().observe(this, this::onGenerationChanged);
+        SessionEvents.expired().observe(this, expired -> {
+            if (Boolean.TRUE.equals(expired)) {
+                SessionEvents.handled();
+                leave(true);
+            }
+        });
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (binding != null) {
+            handleIntent(intent);
+        }
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_TAB, currentTab.name());
+    }
+
+    /** A notification was tapped. */
+    private void handleIntent(Intent intent) {
+        String creationId = intent.getStringExtra(EXTRA_CREATION_ID);
+        if (creationId != null) {
+            intent.removeExtra(EXTRA_CREATION_ID);
+            generation.reset();
+            selectTab(Tab.GALLERY);
+            openCreation(creationId);
+        } else if (stateIs(UiState.Status.ERROR)) {
+            selectTab(Tab.CREATE);
+        }
+    }
+
+    /** Picks up changes made to the account on another phone. Nothing is shown when it fails. */
+    private void refreshAccount() {
+        ServiceLocator.auth().refresh(new AuthRepository.Callback() {
+            @Override
+            public void onSuccess(@Nullable User user) {
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+            }
+        });
     }
 
     /** A development server is on the local network, which Android 17 keeps apps away from until the user agrees. */
@@ -124,6 +168,19 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         }
     }
 
+    /** Asked once, the first time an image is made, when it is clear what the notifications are for. */
+    private void askForNotifications() {
+        if (preferences.hasAskedForNotifications()) {
+            return;
+        }
+        preferences.setAskedForNotifications();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
+    }
+
     private void setUpInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets bars = insets.getInsets(
@@ -131,8 +188,8 @@ public class MainActivity extends AppCompatActivity implements Navigator {
             boolean keyboardOpen = insets.isVisible(WindowInsetsCompat.Type.ime());
             int keyboardHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
             Ui.show(binding.bottomBar, !keyboardOpen);
-            Ui.show(binding.navCreate, !keyboardOpen);
-            binding.bottomBar.setPadding(0, 0, 0, bars.bottom);
+            binding.bottomBar.setPadding(binding.bottomBar.getPaddingLeft(), 0,
+                    binding.bottomBar.getPaddingRight(), bars.bottom);
             v.setPadding(bars.left, 0, bars.right, keyboardOpen ? keyboardHeight : 0);
             return insets;
         });
@@ -145,58 +202,24 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         tabViews.put(Tab.GALLERY, binding.navGallery);
         tabViews.put(Tab.PROFILE, binding.navProfile);
         for (Map.Entry<Tab, View> entry : tabViews.entrySet()) {
-            entry.getValue().setOnClickListener(v -> selectTab(entry.getKey()));
-        }
-    }
-
-    private void setUpMenu() {
-        Ui.padTop(NavHeaderBinding.bind(binding.navView.getHeaderView(0)).navHeader);
-        binding.navView.setNavigationItemSelectedListener(item -> {
-            int id = item.getItemId();
-            binding.drawerLayout.closeDrawers();
-            if (id == R.id.nav_drawer_gallery) {
-                selectTab(Tab.GALLERY);
-            } else if (id == R.id.nav_drawer_ideas) {
-                open(new SavedIdeasFragment());
-            } else if (id == R.id.nav_drawer_how) {
-                IntroActivity.open(this);
-            } else if (id == R.id.nav_drawer_settings) {
-                open(new SettingsFragment());
-            } else if (id == R.id.nav_drawer_about) {
-                open(new AboutFragment());
-            } else if (id == R.id.nav_drawer_signout) {
-                confirmSignOut();
-            }
-            return false;
-        });
-        binding.drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
-            @Override
-            public void onDrawerStateChanged(int newState) {
-                // Also when the menu is pulled in from the edge, without openMenu
-                if (newState != DrawerLayout.STATE_IDLE) {
-                    showUserInMenu();
+            entry.getValue().setOnClickListener(v -> {
+                if (entry.getKey() == currentTab && getSupportFragmentManager().getBackStackEntryCount() == 0) {
+                    return;
                 }
-            }
-
-            @Override
-            public void onDrawerOpened(@NonNull View drawerView) {
-                updateBackCallback();
-            }
-
-            @Override
-            public void onDrawerClosed(@NonNull View drawerView) {
-                updateBackCallback();
-            }
-        });
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+                selectTab(entry.getKey());
+            });
+        }
     }
 
-    private void showUserInMenu() {
-        User user = ServiceLocator.auth().getCurrentUser();
-        if (user != null) {
-            NavHeaderBinding header = NavHeaderBinding.bind(binding.navView.getHeaderView(0));
-            header.navHeaderName.setText(user.getName());
-            header.navHeaderEmail.setText(user.getEmail());
+    private void onGenerationChanged(UiState<HistoryItem> state) {
+        boolean working = state.getStatus() == UiState.Status.LOADING;
+        Ui.fade(binding.createProgress, working);
+        if (working) {
+            askForNotifications();
+            return;
         }
+        announceResult(state);
     }
 
     /** The create screen shows its own results. This is for people who looked around while they waited. */
@@ -208,13 +231,18 @@ public class MainActivity extends AppCompatActivity implements Navigator {
             HistoryItem creation = state.getData();
             generation.reset();
             Ui.message(binding.main, R.string.image_ready, Snackbar.LENGTH_INDEFINITE)
-                    .setAction(R.string.view, v -> open(CreationFragment.newInstance(creation)))
+                    .setAction(R.string.view, v -> openCreation(creation.getId()))
                     .show();
         } else if (state.getStatus() == UiState.Status.ERROR) {
             Ui.message(binding.main, R.string.image_not_ready, Snackbar.LENGTH_LONG)
                     .setAction(R.string.view, v -> selectTab(Tab.CREATE))
                     .show();
         }
+    }
+
+    private boolean stateIs(UiState.Status status) {
+        UiState<HistoryItem> state = generation.getState().getValue();
+        return state != null && state.getStatus() == status;
     }
 
     @Override
@@ -225,52 +253,62 @@ public class MainActivity extends AppCompatActivity implements Navigator {
     @Override
     public void openTyping(@Nullable String prompt, @Nullable ImageStyle style) {
         if (prompt != null) {
-            generation.setDraft(prompt);
+            generation.setDraft(prompt, false);
         }
         if (style != null) {
             generation.setStyle(style);
         }
-        generation.setSpeaking(false);
         // With a prompt already there, reading it comes before typing
-        showTab(Tab.CREATE, CreateFragment.newInstance(generation.getDraft().isEmpty()));
+        showTab(Tab.CREATE, CreateFragment.newInstance(generation.getDraft().trim().isEmpty()
+                ? CreateFragment.START_TYPING : CreateFragment.START_NONE));
     }
 
     @Override
     public void openSpeaking() {
-        generation.setSpeaking(true);
-        selectTab(Tab.CREATE);
+        showTab(Tab.CREATE, CreateFragment.newInstance(CreateFragment.START_SPEAKING));
     }
 
     @Override
     public void open(Fragment screen) {
         getSupportFragmentManager().beginTransaction()
                 .setReorderingAllowed(true)
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out,
-                        android.R.anim.fade_in, android.R.anim.fade_out)
+                .setCustomAnimations(R.anim.screen_enter, R.anim.screen_exit,
+                        R.anim.screen_pop_enter, R.anim.screen_pop_exit)
                 .replace(R.id.nav_host_fragment, screen)
                 .addToBackStack(null)
                 .commit();
     }
 
     @Override
-    public void openMenu() {
-        binding.drawerLayout.openDrawer(GravityCompat.START);
+    public void openCreation(String creationId) {
+        open(CreationFragment.newInstance(creationId));
     }
 
     @Override
     public void confirmSignOut() {
         new MaterialAlertDialogBuilder(this)
-                .setMessage(R.string.sign_out_question)
+                .setTitle(R.string.sign_out_question)
+                .setMessage(R.string.sign_out_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.sign_out, (dialog, which) -> {
+                    generation.cancel();
                     ServiceLocator.auth().signOut();
-                    openAuth();
+                    leave(false);
                 })
                 .show();
     }
 
-    private void openAuth() {
-        startActivity(new Intent(this, AuthActivity.class));
+    @Override
+    public void leave(boolean sessionEnded) {
+        if (leaving) {
+            return;
+        }
+        leaving = true;
+        if (sessionEnded) {
+            ServiceLocator.auth().signOut();
+        }
+        Notifications.cancel(this);
+        AuthActivity.open(this, sessionEnded);
         finish();
     }
 
@@ -279,7 +317,7 @@ public class MainActivity extends AppCompatActivity implements Navigator {
             case EXPLORE:
                 return new ExploreFragment();
             case CREATE:
-                return CreateFragment.newInstance(false);
+                return CreateFragment.newInstance(CreateFragment.START_NONE);
             case GALLERY:
                 return new GalleryFragment();
             case PROFILE:
@@ -295,6 +333,7 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         fragments.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
         fragments.beginTransaction()
                 .setReorderingAllowed(true)
+                .setCustomAnimations(R.anim.tab_enter, R.anim.tab_exit)
                 .replace(R.id.nav_host_fragment, fragment)
                 .commit();
         updateTabs();
@@ -308,8 +347,7 @@ public class MainActivity extends AppCompatActivity implements Navigator {
     }
 
     private void updateBackCallback() {
-        boolean menuOpen = binding.drawerLayout.isDrawerOpen(GravityCompat.START);
         boolean onTabRoot = getSupportFragmentManager().getBackStackEntryCount() == 0;
-        backCallback.setEnabled(menuOpen || (onTabRoot && currentTab != Tab.HOME));
+        backCallback.setEnabled(onTabRoot && currentTab != Tab.HOME);
     }
 }
