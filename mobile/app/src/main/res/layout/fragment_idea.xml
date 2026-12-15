@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One idea: its picture, its prompt, and a way to use it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_background"
+    android:background="@color/background"
     android:orientation="vertical">
 
     <include
@@ -11,30 +12,25 @@
         layout="@layout/view_header" />
 
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false">
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="32dp">
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="28dp">
 
-            <com.google.android.material.imageview.ShapeableImageView
+            <com.project.imagegeneration.presentation.widget.RatioImageView
                 android:id="@+id/image"
-                android:layout_width="280dp"
-                android:layout_height="280dp"
-                android:layout_gravity="center_horizontal"
-                android:padding="1.5dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
-                app:shapeAppearanceOverlay="@style/Shape.MediaHub.Photo"
-                app:strokeColor="@color/tile"
-                app:strokeWidth="3dp" />
+                app:ratio="1"
+                app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageLarge" />
 
             <TextView
                 style="@style/Text.MediaHub.Caption"
@@ -46,48 +42,60 @@
 
             <TextView
                 android:id="@+id/idea_title"
-                style="@style/Text.MediaHub.Title"
+                style="@style/Text.MediaHub.Headline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp" />
+                android:layout_marginTop="18dp"
+                android:accessibilityHeading="true" />
 
-            <TextView
+            <com.google.android.material.chip.ChipGroup
                 android:id="@+id/details"
-                style="@style/Text.MediaHub.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp" />
+                android:layout_marginTop="10dp"
+                app:chipSpacingHorizontal="6dp" />
 
-            <TextView
-                android:id="@+id/prompt"
-                style="@style/Text.MediaHub.Body"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_surface_card"
-                android:padding="18dp"
-                android:textIsSelectable="true"
-                android:textSize="17sp" />
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/Text.MediaHub.Overline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prompt" />
+
+                <TextView
+                    android:id="@+id/prompt"
+                    style="@style/Text.MediaHub.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textIsSelectable="true"
+                    android:textSize="16sp" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_use"
-                style="@style/Widget.MediaHub.Button.Primary"
+                style="@style/Widget.MediaHub.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="22dp"
                 android:text="@string/use_prompt"
-                app:icon="@drawable/ic_sparkle"
-                app:iconGravity="textStart" />
+                app:icon="@drawable/ic_sparkle" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_copy"
-                style="@style/Widget.MediaHub.Button.Secondary"
+                style="@style/Widget.MediaHub.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/copy_prompt"
-                app:icon="@drawable/ic_copy"
-                app:iconGravity="textStart" />
+                android:layout_marginTop="10dp"
+                android:text="@string/copy_prompt_description"
+                app:icon="@drawable/ic_copy" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
