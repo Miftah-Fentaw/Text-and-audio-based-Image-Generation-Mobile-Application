@@ -36,7 +36,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@drawable/bg_glow" />
+                        android:background="@drawable/bg_halo" />
 
                     <ImageView
                         android:layout_width="72dp"
