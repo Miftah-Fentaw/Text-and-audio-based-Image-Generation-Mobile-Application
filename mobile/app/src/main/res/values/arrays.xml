@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words for building a prompt. Each list is one group of choices; they are joined in this order. -->
+<resources>
+    <string-array name="builder_places">
+        <item>in a misty forest</item>
+        <item>in a busy city at night</item>
+        <item>by the sea</item>
+        <item>in outer space</item>
+        <item>in a cozy room</item>
+        <item>on a mountain top</item>
+        <item>under the water</item>
+        <item>in a flower field</item>
+    </string-array>
+    <string-array name="builder_lights">
+        <item>golden hour light</item>
+        <item>soft morning light</item>
+        <item>neon lights</item>
+        <item>moonlight</item>
+        <item>studio lighting</item>
+        <item>candlelight</item>
+    </string-array>
+    <string-array name="builder_moods">
+        <item>calm mood</item>
+        <item>dreamy mood</item>
+        <item>playful mood</item>
+        <item>mysterious mood</item>
+        <item>epic mood</item>
+        <item>cozy mood</item>
+    </string-array>
+    <string-array name="builder_colors">
+        <item>warm colors</item>
+        <item>cool blue tones</item>
+        <item>pastel colors</item>
+        <item>black and white</item>
+        <item>vivid colors</item>
+        <item>earthy tones</item>
+    </string-array>
+    <string-array name="builder_views">
+        <item>close-up</item>
+        <item>wide view</item>
+        <item>seen from above</item>
+        <item>at eye level</item>
+        <item>centered composition</item>
+    </string-array>
+    <string-array name="builder_details">
+        <item>highly detailed</item>
+        <item>simple and minimal</item>
+        <item>soft focus background</item>
+        <item>sharp focus</item>
+    </string-array>
+    <string-array name="builder_subjects">
+        <item>a red fox reading a book</item>
+        <item>a tiny robot watering plants</item>
+        <item>an old lighthouse</item>
+        <item>a whale made of stars</item>
+        <item>a cat wearing a raincoat</item>
+        <item>a treehouse with lanterns</item>
+        <item>a hot air balloon festival</item>
+        <item>a bowl of steaming ramen</item>
+    </string-array>
+</resources>
