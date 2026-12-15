@@ -1,26 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Prompts to start from, by theme. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_background"
+    android:background="@color/background"
     android:orientation="vertical">
 
-    <include
-        android:id="@+id/search_bar"
-        layout="@layout/view_search_header" />
-
-    <HorizontalScrollView
-        android:id="@+id/chips_row"
+    <LinearLayout
+        android:id="@+id/top"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="14dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Text.MediaHub.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/explore" />
+
+            <TextView
+                style="@style/Text.MediaHub.BodySmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/explore_subtitle" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btn_saved"
+            style="@style/Widget.MediaHub.IconButton.Filled"
+            android:contentDescription="@string/saved_ideas"
+            android:src="@drawable/ic_heart_outline"
+            android:tooltipText="@string/saved_ideas" />
+    </LinearLayout>
+
+    <include
+        android:id="@+id/search_box"
+        layout="@layout/view_search" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:clipToPadding="false"
         android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chips"
+            android:id="@+id/themes"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:chipSpacingHorizontal="8dp"
@@ -35,16 +75,25 @@
         android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler"
+            android:id="@+id/grid"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="32dp" />
+            android:layoutAnimation="@anim/grid_rise"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="16dp" />
 
-        <include
-            android:id="@+id/empty"
-            layout="@layout/view_empty" />
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/empty_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/empty"
+                layout="@layout/view_empty" />
+        </androidx.core.widget.NestedScrollView>
     </FrameLayout>
 </LinearLayout>
