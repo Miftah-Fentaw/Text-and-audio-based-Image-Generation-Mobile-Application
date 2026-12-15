@@ -1,171 +1,216 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The tabs: one screen at a time above a bar with five places to go. -->
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The tabs above a floating bar with five places to go, and a side menu that slides in from the left. -->
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
     tools:context=".presentation.view.MainActivity">
 
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/nav_host_fragment"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/main"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background">
 
-    <LinearLayout
-        android:id="@+id/bottom_bar"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav_bar"
-        android:baselineAligned="false"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:orientation="horizontal"
-        android:paddingHorizontal="6dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <LinearLayout
-            android:id="@+id/nav_home"
-            style="@style/Widget.MediaHub.NavItem"
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/nav_host_fragment"
             android:layout_width="0dp"
-            android:layout_height="68dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/nav_home">
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toTopOf="@id/bottom_bar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <ImageView
-                android:layout_width="58dp"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_nav_indicator"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:padding="4dp"
-                android:src="@drawable/ic_home"
-                app:tint="@color/nav_icon" />
-
-            <TextView
-                style="@style/Text.MediaHub.NavLabel"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:text="@string/nav_home" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/nav_explore"
-            style="@style/Widget.MediaHub.NavItem"
-            android:layout_width="0dp"
-            android:layout_height="68dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/nav_explore">
-
-            <ImageView
-                android:layout_width="58dp"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_nav_indicator"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:padding="4dp"
-                android:src="@drawable/ic_explore"
-                app:tint="@color/nav_icon" />
-
-            <TextView
-                style="@style/Text.MediaHub.NavLabel"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:text="@string/nav_explore" />
-        </LinearLayout>
-
-        <!-- The middle button makes an image. A ring turns around it while one is being made. -->
+        <!-- Holds the bar above the system navigation, in the page colour -->
         <FrameLayout
+            android:id="@+id/bottom_bar"
             android:layout_width="0dp"
-            android:layout_height="68dp"
-            android:layout_weight="1"
-            android:clipChildren="false">
+            android:layout_height="wrap_content"
+            android:background="@color/background"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="6dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
 
-            <com.google.android.material.progressindicator.CircularProgressIndicator
-                android:id="@+id/create_progress"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:indeterminate="true"
-                android:visibility="gone"
-                app:indicatorColor="@color/accent"
-                app:indicatorSize="66dp"
-                app:trackThickness="3dp" />
-
-            <ImageButton
-                android:id="@+id/nav_create"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_circle_gradient"
-                android:contentDescription="@string/nav_create"
+            <FrameLayout
+                android:id="@+id/nav_bar"
+                android:layout_width="match_parent"
+                android:layout_height="68dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_nav_floating"
+                android:clipChildren="false"
                 android:elevation="8dp"
-                android:outlineAmbientShadowColor="@color/gradient_middle"
-                android:outlineSpotShadowColor="@color/gradient_middle"
-                android:padding="16dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_sparkle"
-                android:stateListAnimator="@animator/press"
-                app:tint="@color/white"
-                tools:targetApi="p" />
+                android:outlineAmbientShadowColor="@color/nav_shadow"
+                android:outlineSpotShadowColor="@color/nav_shadow"
+                android:paddingHorizontal="6dp"
+                tools:targetApi="p">
+
+                <!-- Slides to the open tab -->
+                <View
+                    android:id="@+id/nav_indicator"
+                    android:layout_width="64dp"
+                    android:layout_height="52dp"
+                    android:layout_gravity="center_vertical|start"
+                    android:background="@drawable/bg_nav_indicator"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:id="@+id/nav_items"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:baselineAligned="false"
+                    android:clipChildren="false"
+                    android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/nav_home"
+                    style="@style/Widget.MediaHub.NavItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/nav_home">
+
+                    <ImageView
+                        android:id="@+id/nav_home_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/nav_home"
+                        app:tint="@color/nav_icon" />
+
+                    <TextView
+                        style="@style/Text.MediaHub.NavLabel"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:text="@string/nav_home" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/nav_explore"
+                    style="@style/Widget.MediaHub.NavItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/nav_explore">
+
+                    <ImageView
+                        android:id="@+id/nav_explore_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/nav_explore"
+                        app:tint="@color/nav_icon" />
+
+                    <TextView
+                        style="@style/Text.MediaHub.NavLabel"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:text="@string/nav_explore" />
+                </LinearLayout>
+
+                    <!-- The middle button makes an image. A ring turns around it while one is being made. -->
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:clipChildren="false">
+
+                        <View
+                            android:id="@+id/create_ring"
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:layout_gravity="center"
+                            android:alpha="0"
+                            android:background="@drawable/bg_create_ring"
+                            android:importantForAccessibility="no" />
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/create_progress"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:indeterminate="true"
+                            android:visibility="gone"
+                            app:indicatorColor="@color/brand"
+                            app:indicatorSize="60dp"
+                            app:trackThickness="3dp" />
+
+                        <ImageButton
+                            android:id="@+id/nav_create"
+                            android:layout_width="50dp"
+                            android:layout_height="50dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_circle_brand"
+                            android:contentDescription="@string/nav_create"
+                            android:padding="13dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_sparkle"
+                            android:stateListAnimator="@animator/press"
+                            app:tint="@color/on_brand" />
+                    </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/nav_gallery"
+                    style="@style/Widget.MediaHub.NavItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/nav_gallery">
+
+                    <ImageView
+                        android:id="@+id/nav_gallery_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/nav_gallery"
+                        app:tint="@color/nav_icon" />
+
+                    <TextView
+                        style="@style/Text.MediaHub.NavLabel"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:text="@string/nav_gallery" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/nav_tools"
+                    style="@style/Widget.MediaHub.NavItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/nav_tools">
+
+                    <ImageView
+                        android:id="@+id/nav_tools_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/nav_tools"
+                        app:tint="@color/nav_icon" />
+
+                    <TextView
+                        style="@style/Text.MediaHub.NavLabel"
+                        android:duplicateParentState="true"
+                        android:importantForAccessibility="no"
+                        android:text="@string/nav_tools" />
+                </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
         </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <LinearLayout
-            android:id="@+id/nav_gallery"
-            style="@style/Widget.MediaHub.NavItem"
-            android:layout_width="0dp"
-            android:layout_height="68dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/nav_gallery">
-
-            <ImageView
-                android:layout_width="58dp"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_nav_indicator"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:padding="4dp"
-                android:src="@drawable/ic_image"
-                app:tint="@color/nav_icon" />
-
-            <TextView
-                style="@style/Text.MediaHub.NavLabel"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:text="@string/nav_gallery" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/nav_profile"
-            style="@style/Widget.MediaHub.NavItem"
-            android:layout_width="0dp"
-            android:layout_height="68dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/nav_profile">
-
-            <ImageView
-                android:layout_width="58dp"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_nav_indicator"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:padding="4dp"
-                android:src="@drawable/ic_profile"
-                app:tint="@color/nav_icon" />
-
-            <TextView
-                style="@style/Text.MediaHub.NavLabel"
-                android:duplicateParentState="true"
-                android:importantForAccessibility="no"
-                android:text="@string/nav_profile" />
-        </LinearLayout>
-    </LinearLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- The side menu -->
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/drawer"
+        style="@style/Widget.MediaHub.Drawer"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        app:headerLayout="@layout/view_drawer_header"
+        app:menu="@menu/drawer" />
+</androidx.drawerlayout.widget.DrawerLayout>
