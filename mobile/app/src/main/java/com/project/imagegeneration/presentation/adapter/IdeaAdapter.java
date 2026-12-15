@@ -4,14 +4,16 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.util.Consumer;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.project.imagegeneration.databinding.ItemIdeaBinding;
 import com.project.imagegeneration.domain.model.Idea;
+import com.project.imagegeneration.domain.model.ImageStyle;
+import com.project.imagegeneration.presentation.view.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 public class IdeaAdapter extends RecyclerView.Adapter<IdeaAdapter.Holder> {
 
@@ -22,6 +24,7 @@ public class IdeaAdapter extends RecyclerView.Adapter<IdeaAdapter.Holder> {
         this.onClick = onClick;
     }
 
+    @android.annotation.SuppressLint("NotifyDataSetChanged")
     public void setIdeas(List<Idea> newIdeas) {
         ideas.clear();
         ideas.addAll(newIdeas);
@@ -39,6 +42,9 @@ public class IdeaAdapter extends RecyclerView.Adapter<IdeaAdapter.Holder> {
         Idea idea = ideas.get(position);
         holder.binding.image.setImageResource(idea.getPicture());
         holder.binding.title.setText(idea.getTitle());
+        Ui.show(holder.binding.style, idea.getStyle() != ImageStyle.ANY);
+        holder.binding.style.setText(idea.getStyle().label);
+        holder.itemView.setContentDescription(idea.getTitle());
         holder.itemView.setOnClickListener(v -> onClick.accept(idea));
     }
 
