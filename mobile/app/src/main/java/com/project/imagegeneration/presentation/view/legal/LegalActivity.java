@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;
 
 import com.project.imagegeneration.R;
 import com.project.imagegeneration.databinding.ActivityLegalBinding;
@@ -27,8 +26,7 @@ public class LegalActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
+        Ui.goEdgeToEdge(this);
         ActivityLegalBinding binding = ActivityLegalBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
