@@ -1,5 +1,6 @@
 package com.project.imagegeneration.presentation.viewmodel;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -16,7 +17,7 @@ public class AuthViewModel extends ViewModel {
 
     private final AuthRepository.Callback callback = new AuthRepository.Callback() {
         @Override
-        public void onSuccess(User user) {
+        public void onSuccess(@Nullable User user) {
             state.setValue(UiState.success(user));
         }
 
@@ -40,7 +41,7 @@ public class AuthViewModel extends ViewModel {
         auth.signIn(email, password, callback);
     }
 
-    public void resetPassword(String email, String newPassword) {
+    public void resetPassword(String email, @Nullable String newPassword) {
         state.setValue(UiState.loading());
         auth.resetPassword(email, newPassword, callback);
     }
@@ -48,5 +49,16 @@ public class AuthViewModel extends ViewModel {
     public void updateProfile(String name, String currentPassword, String newPassword) {
         state.setValue(UiState.loading());
         auth.updateProfile(name, currentPassword, newPassword, callback);
+    }
+
+    /** Succeeds with no user once the account is gone. */
+    public void deleteAccount(String password) {
+        state.setValue(UiState.loading());
+        auth.deleteAccount(password, callback);
+    }
+
+    /** Call after an error has been shown, so it is not shown again. */
+    public void reset() {
+        state.setValue(UiState.idle());
     }
 }
