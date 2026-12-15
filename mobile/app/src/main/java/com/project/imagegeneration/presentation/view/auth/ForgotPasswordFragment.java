@@ -8,7 +8,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.WindowCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -17,12 +16,18 @@ import com.project.imagegeneration.databinding.FragmentForgotPasswordBinding;
 import com.project.imagegeneration.presentation.state.UiState;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.viewmodel.AuthViewModel;
+import com.project.imagegeneration.util.ServiceLocator;
 import com.project.imagegeneration.util.Validators;
 
+/**
+ * Accounts on the phone get a new password at once. Accounts on the server get an email with a link,
+ * since only the owner of the address may choose a new one.
+ */
 public class ForgotPasswordFragment extends Fragment {
 
     private FragmentForgotPasswordBinding binding;
     private AuthViewModel viewModel;
+    private boolean onServer;
 
     @Nullable
     @Override
@@ -33,33 +38,48 @@ public class ForgotPasswordFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Ui.setUpHeader(this, binding.header, R.string.reset_password);
-        Ui.padBottom(binding.scroll);
-        WindowCompat.getInsetsController(requireActivity().getWindow(), view).setAppearanceLightStatusBars(false);
+        binding.header.title.setText(null);
+        binding.header.btnBack.setOnClickListener(v -> getParentFragmentManager().popBackStack());
+
+        onServer = ServiceLocator.auth().isOnServer();
+        binding.intro.setText(onServer ? R.string.reset_message_server : R.string.reset_message_phone);
+        binding.btnSave.setText(onServer ? R.string.send_link : R.string.save_password);
+        Ui.show(binding.passwordGroup, !onServer);
+        binding.etEmail.setImeOptions(onServer
+                ? android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                : android.view.inputmethod.EditorInfo.IME_ACTION_NEXT);
 
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         viewModel.getState().observe(getViewLifecycleOwner(), state -> {
-            binding.btnSave.setEnabled(state.getStatus() != UiState.Status.LOADING);
+            Ui.busy(binding.btnSave, binding.progress, state.getStatus() == UiState.Status.LOADING);
             if (state.getStatus() == UiState.Status.SUCCESS) {
-                Toast.makeText(requireContext(), R.string.password_changed, Toast.LENGTH_LONG).show();
-                getParentFragmentManager().popBackStack();
+                if (onServer) {
+                    String email = String.valueOf(binding.etEmail.getText()).trim();
+                    Ui.showMessage(binding.message, getString(R.string.reset_link_sent, email), false);
+                } else {
+                    Toast.makeText(requireContext(), R.string.password_changed, Toast.LENGTH_LONG).show();
+                    getParentFragmentManager().popBackStack();
+                }
             } else if (state.getStatus() == UiState.Status.ERROR) {
-                binding.tilEmail.setError(state.getErrorMessage());
+                Ui.showMessage(binding.message, state.getErrorMessage(), true);
             }
         });
 
         binding.btnSave.setOnClickListener(v -> submit());
-        Ui.onDone(binding.etPassword, this::submit);
+        Ui.onDone(onServer ? binding.etEmail : binding.etPassword, this::submit);
     }
 
     private void submit() {
-        String email = binding.etEmail.getText().toString().trim();
-        String password = binding.etPassword.getText().toString();
+        String email = String.valueOf(binding.etEmail.getText()).trim();
+        String password = String.valueOf(binding.etPassword.getText());
 
         boolean valid = Ui.check(binding.tilEmail, Validators.isEmail(email), R.string.error_email)
-                & Ui.check(binding.tilPassword, Validators.isLongEnough(password), R.string.error_password_length);
+                & (onServer || Ui.check(binding.tilPassword, Validators.isLongEnough(password),
+                R.string.error_password_length));
         if (valid) {
-            viewModel.resetPassword(email, password);
+            Ui.showMessage(binding.message, null, true);
+            Ui.hideKeyboard(requireActivity(), binding.etEmail);
+            viewModel.resetPassword(email, onServer ? null : password);
         }
     }
 
