@@ -19,18 +19,18 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/bg_glow" />
+            android:background="@drawable/bg_halo" />
 
         <ImageView
             android:id="@+id/empty_icon"
             android:layout_width="72dp"
             android:layout_height="72dp"
             android:layout_gravity="center"
-            android:background="@drawable/bg_circle_gradient"
+            android:background="@drawable/bg_circle_brand"
             android:importantForAccessibility="no"
             android:padding="20dp"
             android:src="@drawable/ic_sparkle"
-            app:tint="@color/white" />
+            app:tint="@color/on_brand" />
     </FrameLayout>
 
     <TextView
