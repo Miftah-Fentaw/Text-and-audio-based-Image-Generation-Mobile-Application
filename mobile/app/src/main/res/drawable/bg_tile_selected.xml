@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gradient ring around the chosen style. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="315"
+                android:centerColor="@color/gradient_middle"
+                android:endColor="@color/gradient_end"
+                android:startColor="@color/gradient_start" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="2dp"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="2dp">
+        <shape>
+            <solid android:color="@color/background" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+</layer-list>
