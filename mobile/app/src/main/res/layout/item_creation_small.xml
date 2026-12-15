@@ -42,5 +42,5 @@
         android:padding="6dp"
         android:src="@drawable/ic_heart"
         android:visibility="gone"
-        app:tint="@color/brand_pink" />
+        app:tint="@color/brand" />
 </FrameLayout>
