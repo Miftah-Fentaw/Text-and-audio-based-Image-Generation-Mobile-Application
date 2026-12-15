@@ -32,6 +32,7 @@ import com.project.imagegeneration.presentation.state.UiState;
 import com.project.imagegeneration.presentation.view.Navigator;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.view.creations.CreationFragment;
+import com.project.imagegeneration.presentation.view.prompts.PromptsFragment;
 import com.project.imagegeneration.presentation.viewmodel.ImageGenerationViewModel;
 import com.project.imagegeneration.util.Constants;
 import com.project.imagegeneration.util.ServiceLocator;
@@ -132,13 +133,17 @@ public class CreateFragment extends Fragment {
             }
         });
         binding.etPrompt.setOnFocusChangeListener((v, focused) -> binding.promptCard.setBackgroundResource(
-                focused ? R.drawable.bg_card_gradient_border : R.drawable.bg_card_input));
+                focused ? R.drawable.bg_card_focused : R.drawable.bg_card_input));
         binding.btnClear.setOnClickListener(v -> {
             generation.setDraft("", false);
             binding.etPrompt.setText("");
             Ui.startTyping(requireActivity(), binding.etPrompt);
         });
         binding.btnSpeak.setOnClickListener(v -> openVoice());
+        binding.btnBuilder.setOnClickListener(v -> {
+            Ui.hideKeyboard(requireActivity(), binding.etPrompt);
+            navigator.open(PromptBuilderFragment.newInstance(generation.getDraft()));
+        });
         updatePrompt();
     }
 
@@ -279,6 +284,10 @@ public class CreateFragment extends Fragment {
 
     private void setUpButtons() {
         binding.btnGenerate.setOnClickListener(v -> generate());
+        binding.btnHistory.setOnClickListener(v -> {
+            Ui.hideKeyboard(requireActivity(), binding.etPrompt);
+            navigator.open(new PromptsFragment());
+        });
         binding.btnSurprise.setOnClickListener(v -> {
             List<Idea> ideas = ServiceLocator.ideas().getIdeas();
             Idea idea = ideas.get(new Random().nextInt(ideas.size()));
