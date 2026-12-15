@@ -1,270 +1,249 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_background"
-    android:orientation="vertical">
+    android:background="@color/background">
 
-    <include
-        android:id="@+id/prompt_bar"
-        layout="@layout/view_search_header" />
-
-    <androidx.core.widget.NestedScrollView
+    <LinearLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="wrap_content"
+        android:animateLayoutChanges="true"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
 
+        <!-- Greeting -->
         <LinearLayout
+            android:id="@+id/top"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/greeting"
+                    style="@style/Text.MediaHub.BodySmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/name"
+                    style="@style/Text.MediaHub.Headline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/avatar"
+                style="@style/Text.MediaHub.Avatar"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:contentDescription="@string/nav_profile"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- Write or say a prompt -->
+        <LinearLayout
+            android:id="@+id/hero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_hero"
+            android:elevation="6dp"
             android:orientation="vertical"
-            android:paddingBottom="32dp">
+            android:outlineSpotShadowColor="@color/gradient_middle"
+            android:padding="20dp">
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/banner"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="155dp"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_banner"
-                android:clickable="true"
-                android:clipToOutline="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:outlineProvider="background">
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/banner_title"
-                    style="@style/Text.MediaHub.SheetTitle"
+                    android:id="@+id/hero_title"
+                    style="@style/Text.MediaHub.Headline"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="24dp"
-                    android:text="@string/banner_title"
-                    android:textSize="25sp"
-                    app:layout_constraintBottom_toTopOf="@id/banner_action"
-                    app:layout_constraintEnd_toStartOf="@id/banner_robot"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_chainStyle="packed" />
-
-                <TextView
-                    android:id="@+id/banner_action"
-                    style="@style/Text.MediaHub.Link"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="24dp"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/banner_action"
-                    android:textColor="@color/white"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/banner_robot"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/banner_title" />
+                    android:layout_weight="1"
+                    android:text="@string/home_hero_title"
+                    android:textColor="@color/white" />
 
                 <ImageView
-                    android:id="@+id/banner_robot"
-                    android:layout_width="136dp"
-                    android:layout_height="178dp"
-                    android:layout_marginTop="14dp"
-                    android:layout_marginEnd="14dp"
+                    android:id="@+id/hero_sparkle"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:alpha="0.9"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/mediahub_logo"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="14dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/card_type"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_surface_card"
-                    android:clickable="true"
-                    android:clipToOutline="true"
-                    android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical"
-                    android:outlineProvider="background"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:layout_width="47dp"
-                        android:layout_height="47dp"
-                        android:background="@drawable/bg_circle_orange"
-                        android:importantForAccessibility="no"
-                        android:padding="11dp"
-                        android:src="@drawable/ic_edit"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        style="@style/Text.MediaHub.Title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/type_it"
-                        android:textSize="18sp" />
-
-                    <TextView
-                        style="@style/Text.MediaHub.Caption"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/type_it_message" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/card_say"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_surface_card"
-                    android:clickable="true"
-                    android:clipToOutline="true"
-                    android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical"
-                    android:outlineProvider="background"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:layout_width="47dp"
-                        android:layout_height="47dp"
-                        android:background="@drawable/bg_circle_orange"
-                        android:importantForAccessibility="no"
-                        android:padding="11dp"
-                        android:src="@drawable/ic_mic"
-                        app:tint="@color/white" />
-
-                    <TextView
-                        style="@style/Text.MediaHub.Title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/say_it"
-                        android:textSize="18sp" />
-
-                    <TextView
-                        style="@style/Text.MediaHub.Caption"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/say_it_message" />
-                </LinearLayout>
+                    android:src="@drawable/ic_sparkle"
+                    app:tint="@color/white" />
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/prompt_box"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="32dp"
-                android:layout_marginTop="14dp"
-                android:layout_marginEnd="20dp"
+                android:layout_height="60dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_hero_input"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="48dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="8dp">
 
                 <TextView
-                    style="@style/Text.MediaHub.Section"
+                    style="@style/Text.MediaHub.Body"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:accessibilityHeading="true"
-                    android:text="@string/pick_style" />
-            </LinearLayout>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_styles"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="18dp"
-                android:nestedScrollingEnabled="false"
-                android:overScrollMode="never" />
-
-            <LinearLayout
-                android:id="@+id/latest"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="32dp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginEnd="20dp"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        style="@style/Text.MediaHub.Section"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:accessibilityHeading="true"
-                        android:text="@string/latest_images" />
-
-                    <ImageButton
-                        android:id="@+id/btn_gallery"
-                        style="@style/Widget.MediaHub.IconButton"
-                        android:contentDescription="@string/see_all"
-                        android:src="@drawable/ic_lines"
-                        app:tint="@color/gold" />
-                </LinearLayout>
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recycler_latest"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:nestedScrollingEnabled="false"
-                    android:overScrollMode="never" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="32dp"
-                android:layout_marginTop="4dp"
-                android:layout_marginEnd="20dp"
-                android:gravity="center_vertical"
-                android:minHeight="48dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    style="@style/Text.MediaHub.Section"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:accessibilityHeading="true"
-                    android:text="@string/ideas_to_try" />
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/home_prompt_hint"
+                    android:textColor="@color/text_tertiary" />
 
                 <ImageButton
-                    android:id="@+id/btn_ideas"
-                    style="@style/Widget.MediaHub.IconButton"
-                    android:contentDescription="@string/see_all"
-                    android:src="@drawable/ic_lines"
-                    app:tint="@color/gold" />
+                    android:id="@+id/btn_mic"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_circle_gradient"
+                    android:contentDescription="@string/speak_prompt"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_mic"
+                    app:tint="@color/white" />
             </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_ideas"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:nestedScrollingEnabled="false"
-                android:overScrollMode="never" />
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_speak"
+                    style="@style/Text.MediaHub.HeroChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/speak"
+                    app:drawableStartCompat="@drawable/ic_mic" />
+
+                <TextView
+                    android:id="@+id/btn_surprise"
+                    style="@style/Text.MediaHub.HeroChip"
+                    android:text="@string/surprise_me"
+                    app:drawableStartCompat="@drawable/ic_shuffle" />
+            </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-</LinearLayout>
+
+        <!-- Styles -->
+        <include
+            android:id="@+id/styles_section"
+            layout="@layout/view_section" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/styles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:orientation="horizontal"
+            android:overScrollMode="never"
+            android:paddingHorizontal="14dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <!-- Recent creations -->
+        <include
+            android:id="@+id/recent_section"
+            layout="@layout/view_section" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:orientation="horizontal"
+            android:overScrollMode="never"
+            android:paddingHorizontal="20dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <LinearLayout
+            android:id="@+id/recent_empty"
+            style="@style/Widget.MediaHub.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_circle_accent"
+                android:importantForAccessibility="no"
+                android:padding="14dp"
+                android:src="@drawable/ic_image"
+                app:tint="@color/accent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.MediaHub.Subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_empty_recent_title" />
+
+                <TextView
+                    style="@style/Text.MediaHub.BodySmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/home_empty_recent_message" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_arrow_forward"
+                app:tint="@color/text_secondary" />
+        </LinearLayout>
+
+        <!-- Inspiration -->
+        <include
+            android:id="@+id/ideas_section"
+            layout="@layout/view_section" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/ideas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layoutAnimation="@anim/grid_rise"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never"
+            android:paddingHorizontal="14dp" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
