@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.project.imagegeneration.domain.model.GoogleAccount;
 import com.project.imagegeneration.domain.model.User;
 import com.project.imagegeneration.domain.repository.AuthRepository;
 import com.project.imagegeneration.presentation.state.UiState;
@@ -31,30 +32,29 @@ public class AuthViewModel extends ViewModel {
         return state;
     }
 
-    public void signUp(String name, String email, String password) {
+    /** While Google's sheet is open. */
+    public void startSigningIn() {
         state.setValue(UiState.loading());
-        auth.signUp(name, email, password, callback);
     }
 
-    public void signIn(String email, String password) {
+    public void signInWithGoogle(GoogleAccount account) {
         state.setValue(UiState.loading());
-        auth.signIn(email, password, callback);
+        auth.signInWithGoogle(account, callback);
     }
 
-    public void resetPassword(String email, @Nullable String newPassword) {
+    public void updateName(String name) {
         state.setValue(UiState.loading());
-        auth.resetPassword(email, newPassword, callback);
-    }
-
-    public void updateProfile(String name, String currentPassword, String newPassword) {
-        state.setValue(UiState.loading());
-        auth.updateProfile(name, currentPassword, newPassword, callback);
+        auth.updateName(name, callback);
     }
 
     /** Succeeds with no user once the account is gone. */
-    public void deleteAccount(String password) {
+    public void deleteAccount() {
         state.setValue(UiState.loading());
-        auth.deleteAccount(password, callback);
+        auth.deleteAccount(callback);
+    }
+
+    public void showError(String message) {
+        state.setValue(UiState.error(message));
     }
 
     /** Call after an error has been shown, so it is not shown again. */
