@@ -19,6 +19,10 @@ public class HistoryViewModel extends ViewModel {
     private final LibraryRepository library = ServiceLocator.library();
     private final GetHistoryUseCase getHistoryUseCase = new GetHistoryUseCase(ServiceLocator.images());
     private final MutableLiveData<UiState<Void>> refreshState = new MutableLiveData<>(UiState.idle());
+    /** What the gallery shows, kept while the screen turns. */
+    private int filter = -1;
+    private String query = "";
+    private boolean searching;
 
     public LiveData<List<HistoryItem>> getCreations() {
         return library.getCreations();
@@ -26,6 +30,31 @@ public class HistoryViewModel extends ViewModel {
 
     public LiveData<UiState<Void>> getRefreshState() {
         return refreshState;
+    }
+
+    /** -1 until the screen picks one. */
+    public int getFilter() {
+        return filter;
+    }
+
+    public void setFilter(int filter) {
+        this.filter = filter;
+    }
+
+    public String getQuery() {
+        return query;
+    }
+
+    public void setQuery(String query) {
+        this.query = query;
+    }
+
+    public boolean isSearching() {
+        return searching;
+    }
+
+    public void setSearching(boolean searching) {
+        this.searching = searching;
     }
 
     public void refresh() {
