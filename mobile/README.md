@@ -27,8 +27,11 @@ Or from a terminal in this folder:
 - **Eight styles**, from photo to pixel art.
 - **Twelve ideas** to start from, with search, themes and saved ideas.
 - **Keep looking around** while an image is made. The app says when it's ready.
-- **Gallery** with saving, sharing and removing.
-- Accounts, profile, dark mode, help, and a How it works tour.
+- **Help with prompts.** Build a prompt from a few words, prompt tips, a shapes guide, a prompt of the day, and your earlier prompts.
+- **Gallery** with saving, sharing, wallpapers, favourites, and choosing several images at once.
+- **Your stats**: images per day, days in a row, the styles and words you use most.
+- **Sign in with Google** only. Debug builds can also use a test user until a Google client ID is set up (see [development.md](docs/development.md#sign-in-with-google)).
+- A side menu, light and dark themes, help, and a How it works tour.
 
 ## Documentation
 
