@@ -38,7 +38,7 @@ public class PageDotsView extends View {
         size = 8 * density;
         wide = 26 * density;
         gap = 8 * density;
-        selectedColor = ContextCompat.getColor(context, R.color.accent);
+        selectedColor = ContextCompat.getColor(context, R.color.brand);
         otherColor = ContextCompat.getColor(context, R.color.outline_strong);
     }
 
