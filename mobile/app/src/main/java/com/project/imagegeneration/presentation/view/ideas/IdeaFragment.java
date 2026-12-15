@@ -76,7 +76,7 @@ public class IdeaFragment extends Fragment {
             }
             binding.header.btnAction.setImageResource(saved ? R.drawable.ic_heart : R.drawable.ic_heart_outline);
             binding.header.btnAction.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(),
-                    saved ? R.color.brand_pink : R.color.text_primary)));
+                    saved ? R.color.accent : R.color.text_primary)));
             binding.header.btnAction.setContentDescription(getString(saved ? R.string.unsave_idea : R.string.save_idea));
         });
         binding.btnUse.setOnClickListener(v -> navigator.openTyping(idea.getPrompt(), idea.getStyle()));
