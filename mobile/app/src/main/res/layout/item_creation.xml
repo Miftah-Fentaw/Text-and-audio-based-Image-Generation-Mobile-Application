@@ -1,62 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- An image in the gallery, as tall as its shape. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="5dp"
-    android:layout_marginBottom="16dp"
-    android:background="?attr/selectableItemBackground">
+    android:layout_margin="5dp"
+    android:foreground="@drawable/fg_image_ripple"
+    android:stateListAnimator="@animator/press">
 
-    <com.google.android.material.imageview.ShapeableImageView
+    <com.project.imagegeneration.presentation.widget.RatioImageView
         android:id="@+id/image"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/image_placeholder"
         android:importantForAccessibility="no"
-        android:padding="1dp"
         android:scaleType="centerCrop"
-        app:layout_constraintDimensionRatio="1:1"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:shapeAppearanceOverlay="@style/Shape.MediaHub.Photo"
-        app:strokeColor="@color/tile"
-        app:strokeWidth="2.5dp" />
+        app:shapeAppearanceOverlay="@style/Shape.MediaHub.Image" />
 
-    <ImageView
-        android:id="@+id/voice_badge"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
-        android:layout_margin="7dp"
-        android:background="@drawable/bg_circle_orange"
-        android:contentDescription="@string/spoken"
-        android:padding="5dp"
-        android:src="@drawable/ic_mic"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/prompt"
-        style="@style/Text.MediaHub.Section"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="4dp"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:textSize="14sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/image" />
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/date"
-        style="@style/Text.MediaHub.Caption"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="4dp"
-        android:layout_marginTop="2dp"
-        android:textSize="12sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/prompt" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <ImageView
+            android:id="@+id/voice_badge"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:background="@drawable/bg_badge"
+            android:contentDescription="@string/spoken_badge"
+            android:padding="6dp"
+            android:src="@drawable/ic_mic"
+            android:visibility="gone"
+            app:tint="@color/white" />
+
+        <ImageView
+            android:id="@+id/favorite_badge"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_badge"
+            android:contentDescription="@string/favorite_badge"
+            android:padding="6dp"
+            android:src="@drawable/ic_heart"
+            android:visibility="gone"
+            app:tint="@color/brand_pink" />
+    </LinearLayout>
+</FrameLayout>
