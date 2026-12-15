@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The image that is being made, first in the gallery. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/item"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    android:contentDescription="@string/creating_card"
+    android:foreground="@drawable/fg_image_ripple">
+
+    <com.project.imagegeneration.presentation.widget.RatioFrameLayout
+        android:id="@+id/frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.project.imagegeneration.presentation.widget.MagicLoaderView
+            android:id="@+id/loader"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <TextView
+            style="@style/Text.MediaHub.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="10dp"
+            android:background="@drawable/bg_badge_pill"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:text="@string/creating_card"
+            android:textColor="@color/white"
+            android:textSize="12sp" />
+    </com.project.imagegeneration.presentation.widget.RatioFrameLayout>
+</FrameLayout>
