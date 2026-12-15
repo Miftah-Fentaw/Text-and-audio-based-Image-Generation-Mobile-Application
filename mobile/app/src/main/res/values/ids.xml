@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The text colours of a button while a spinner takes its place -->
+    <item name="tag_text_colors" type="id" />
+</resources>
