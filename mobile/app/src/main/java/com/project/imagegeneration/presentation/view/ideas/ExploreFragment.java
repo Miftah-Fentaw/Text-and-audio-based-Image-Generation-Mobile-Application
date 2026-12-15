@@ -6,12 +6,9 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -25,10 +22,9 @@ import com.project.imagegeneration.presentation.view.Navigator;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.viewmodel.IdeasViewModel;
 
-/** Prompt ideas by theme, with a search that matches while typing. */
+/** Ideas to start from, which can be searched and narrowed down by theme. */
 public class ExploreFragment extends Fragment {
 
-    private IdeasViewModel viewModel;
     private FragmentExploreBinding binding;
 
     @Nullable
@@ -41,28 +37,32 @@ public class ExploreFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         Navigator navigator = Navigator.from(this);
-        viewModel = new ViewModelProvider(this).get(IdeasViewModel.class);
-
-        Ui.padTop(binding.searchBar.header);
-        binding.searchBar.btnMenu.setOnClickListener(v -> navigator.openMenu());
-        setUpSearch();
-        setUpChips();
+        IdeasViewModel viewModel = new ViewModelProvider(this).get(IdeasViewModel.class);
+        Ui.padTop(binding.top);
+        binding.btnSaved.setOnClickListener(v -> navigator.open(new SavedIdeasFragment()));
 
         IdeaAdapter adapter = new IdeaAdapter(idea -> navigator.open(IdeaFragment.newInstance(idea.getId())));
-        binding.recycler.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        binding.recycler.setAdapter(adapter);
-        Ui.setUpEmpty(binding.empty, R.string.explore_empty_title, R.string.explore_empty_message,
-                R.string.create_it, () -> navigator.openTyping(viewModel.getQuery().trim(), null));
+        binding.grid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        binding.grid.setAdapter(adapter);
 
-        viewModel.getResults().observe(getViewLifecycleOwner(), ideas -> {
-            adapter.setIdeas(ideas);
-            Ui.show(binding.empty.getRoot(), ideas.isEmpty());
-        });
-    }
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (Theme theme : Theme.values()) {
+            Chip chip = (Chip) inflater.inflate(R.layout.view_chip, binding.themes, false);
+            chip.setId(View.generateViewId());
+            chip.setText(theme.label);
+            chip.setChecked(theme == viewModel.getTheme());
+            chip.setOnCheckedChangeListener((button, checked) -> {
+                if (checked) {
+                    viewModel.setTheme(theme);
+                    binding.grid.scheduleLayoutAnimation();
+                }
+            });
+            binding.themes.addView(chip);
+        }
 
-    private void setUpSearch() {
-        binding.searchBar.etSearch.setText(viewModel.getQuery());
-        binding.searchBar.etSearch.addTextChangedListener(new TextWatcher() {
+        binding.searchBox.search.setHint(R.string.search_hint);
+        binding.searchBox.search.setText(viewModel.getQuery());
+        binding.searchBox.search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
@@ -73,44 +73,23 @@ public class ExploreFragment extends Fragment {
 
             @Override
             public void afterTextChanged(Editable text) {
-                // Also called while the fragment restores its views
-                if (!text.toString().equals(viewModel.getQuery())) {
-                    viewModel.setQuery(text.toString());
-                }
+                viewModel.setQuery(text.toString());
             }
         });
-        // Results update while typing, so searching only needs to reveal them
-        binding.searchBar.btnSearch.setOnClickListener(v -> hideKeyboard());
-        binding.searchBar.etSearch.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                hideKeyboard();
-            }
-            return true;
+        Ui.onDone(binding.searchBox.search, () -> Ui.hideKeyboard(requireActivity(), binding.searchBox.search));
+
+        Ui.setUpEmpty(binding.empty, R.string.explore_empty_title, R.string.explore_empty_message,
+                R.string.create_it, () -> navigator.openTyping(viewModel.getQuery().trim(), null));
+        binding.empty.emptyIcon.setImageResource(R.drawable.ic_search);
+        viewModel.getResults().observe(getViewLifecycleOwner(), ideas -> {
+            adapter.setIdeas(ideas);
+            boolean empty = ideas.isEmpty();
+            Ui.show(binding.grid, !empty);
+            Ui.show(binding.emptyScroll, empty);
+            Ui.show(binding.empty.getRoot(), empty);
+            // Nothing to make from an empty search
+            Ui.show(binding.empty.emptyAction, !viewModel.getQuery().trim().isEmpty());
         });
-    }
-
-    private void hideKeyboard() {
-        binding.searchBar.etSearch.clearFocus();
-        WindowCompat.getInsetsController(requireActivity().getWindow(), binding.searchBar.etSearch)
-                .hide(WindowInsetsCompat.Type.ime());
-    }
-
-    private void setUpChips() {
-        for (Theme theme : Theme.values()) {
-            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.view_chip, binding.chips, false);
-            chip.setId(View.generateViewId());
-            chip.setText(theme.label);
-            chip.setChecked(theme == viewModel.getTheme());
-            chip.setOnCheckedChangeListener((button, checked) -> {
-                if (checked) {
-                    viewModel.setTheme(theme);
-                }
-            });
-            binding.chips.addView(chip);
-            if (chip.isChecked()) {
-                Ui.scrollIntoView(binding.chipsRow, chip);
-            }
-        }
     }
 
     @Override
