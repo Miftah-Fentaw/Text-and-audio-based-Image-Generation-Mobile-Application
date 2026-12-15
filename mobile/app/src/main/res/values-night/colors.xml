@@ -1,23 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark theme, the default look. -->
-    <color name="background">#0E0C12</color>
-    <color name="surface">#16141B</color>
-    <color name="surface_raised">#1E1B24</color>
-    <color name="surface_sunken">#27232E</color>
-    <color name="outline">#2E2936</color>
-    <color name="outline_strong">#433D4D</color>
-    <color name="text_primary">#F4F1F8</color>
-    <color name="text_secondary">#ABA4B7</color>
-    <color name="text_tertiary">#777082</color>
-    <color name="text_inverse">#17141C</color>
-    <color name="accent">#FF8A4C</color>
-    <color name="accent_soft">#3A2219</color>
-    <color name="violet_soft">#2A2140</color>
+    <!-- Brand: Ink, near white on the dark theme -->
+    <color name="brand">#F2F2F2</color>
+    <color name="on_brand">#111111</color>
+    <color name="on_brand_ripple">#29000000</color>
+
+    <!-- Dark theme, plain greys -->
+    <color name="background">#0B0B0B</color>
+    <color name="surface">#151515</color>
+    <color name="surface_raised">#1C1C1C</color>
+    <color name="surface_sunken">#242424</color>
+    <color name="outline">#2A2A2A</color>
+    <color name="outline_strong">#3D3D3D</color>
+    <color name="text_primary">#F2F2F2</color>
+    <color name="text_secondary">#A6A6A6</color>
+    <color name="text_tertiary">#737373</color>
+    <color name="text_inverse">#111111</color>
+    <color name="accent">#F2F2F2</color>
+    <color name="accent_soft">#2A2A2A</color>
+    <color name="text_highlight">#40F2F2F2</color>
     <color name="error">#FF8A85</color>
     <color name="error_soft">#3A1C1E</color>
-    <color name="image_placeholder">#221F28</color>
-    <color name="snackbar">#F4F1F8</color>
-    <color name="snackbar_text">#17141C</color>
-    <color name="snackbar_action">#C2410C</color>
+    <color name="image_placeholder">#1C1C1C</color>
+    <color name="snackbar">#F2F2F2</color>
+    <color name="snackbar_text">#111111</color>
+    <color name="snackbar_action">#111111</color>
+    <color name="nav_bar">#1C1C1C</color>
+    <color name="nav_shadow">#99000000</color>
+    <color name="drawer_scrim">#99000000</color>
+
+    <!-- Sign in with Google button, as Google's guidelines set it -->
+    <color name="google_button_fill">#131314</color>
+    <color name="google_button_stroke">#8E918F</color>
+    <color name="google_button_text">#E3E3E3</color>
+    <color name="google_button_ripple">#1FFFFFFF</color>
 </resources>
