@@ -48,6 +48,19 @@ public class AudioRecorder {
         return mediaRecorder != null;
     }
 
+    /** How loud it was since the last call, from 0 to 1. */
+    public float getLevel() {
+        if (mediaRecorder == null) {
+            return 0;
+        }
+        try {
+            // Speech rarely reaches the maximum of 32767, so a third of it counts as loud
+            return Math.min(1f, mediaRecorder.getMaxAmplitude() / 11000f);
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     /** Returns the finished recording, or null when nothing usable was recorded. */
     @Nullable
     public File stopRecording() {
