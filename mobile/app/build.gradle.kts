@@ -1,3 +1,5 @@
+import java.net.Inet4Address
+import java.net.NetworkInterface
 import java.util.Properties
 
 plugins {
@@ -10,6 +12,22 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 val googleWebClientId: String = localProperties.getProperty("google.webClientId", "")
+val supabaseUrl: String = localProperties.getProperty("supabase.url", "").trimEnd('/')
+val supabaseAnonKey: String = localProperties.getProperty("supabase.anonKey", "")
+// 10.0.2.2 is the computer the emulator runs on. A phone needs the computer's address on the Wi-Fi.
+val apiBaseUrl: String = localProperties.getProperty("api.baseUrl", "http://10.0.2.2:8000/").trimEnd('/') + "/"
+
+// The addresses this computer has on its networks, read again at every build. Debug builds try
+// them to find the server when the address in use doesn't answer (see DevServer.java).
+abstract class ComputerAddresses : ValueSource<String, ValueSourceParameters.None> {
+    override fun obtain(): String = NetworkInterface.getNetworkInterfaces().toList()
+        .filter { it.isUp && !it.isLoopback && !it.isPointToPoint }
+        .flatMap { it.inetAddresses.toList() }
+        .filter { it is Inet4Address && it.isSiteLocalAddress }
+        .joinToString(",") { "http://${it.hostAddress}:8000/" }
+}
+val devServers: String = listOf(apiBaseUrl, providers.of(ComputerAddresses::class) {}.get(), "http://10.0.2.2:8000/")
+    .joinToString(",")
 
 android {
     namespace = "com.project.imagegeneration"
@@ -26,18 +44,23 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // The backend. 10.0.2.2 is the computer the emulator runs on. Keep the "/" at the end.
-        // Debug builds can change it in Settings > Server.
-        buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8000/\"")
-        // true once the backend has the /api/auth endpoints of docs/api.md; false keeps accounts on the phone
-        buildConfigField("boolean", "SERVER_ACCOUNTS", "false")
+        // The FastAPI backend, from api.baseUrl in local.properties. It can be changed in Settings > Server.
+        buildConfigField("String", "BASE_URL", "\"" + apiBaseUrl + "\"")
+        // Supabase Auth: the project URL and its anon (public) key, from supabase.url and
+        // supabase.anonKey in local.properties. See docs/development.md.
+        buildConfigField("String", "SUPABASE_URL", "\"" + supabaseUrl + "\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"" + supabaseAnonKey + "\"")
         // The Web client ID of the Google Cloud project, for Sign in with Google. Put it in
         // local.properties as google.webClientId=... so it stays out of Git. See docs/development.md.
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"" + googleWebClientId + "\"")
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "DEV_SERVERS", "\"" + devServers + "\"")
+        }
         release {
+            buildConfigField("String", "DEV_SERVERS", "\"\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
