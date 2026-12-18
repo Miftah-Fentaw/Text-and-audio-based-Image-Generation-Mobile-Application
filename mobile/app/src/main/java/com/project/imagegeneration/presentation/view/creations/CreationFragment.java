@@ -44,8 +44,10 @@ import com.project.imagegeneration.databinding.FragmentCreationBinding;
 import com.project.imagegeneration.databinding.ViewActionBinding;
 import com.project.imagegeneration.domain.model.GenerationRequest;
 import com.project.imagegeneration.domain.model.HistoryItem;
+import com.project.imagegeneration.domain.repository.LibraryRepository;
 import com.project.imagegeneration.presentation.view.Motion;
 import com.project.imagegeneration.presentation.view.Navigator;
+import com.project.imagegeneration.presentation.view.Rows;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.viewmodel.ImageGenerationViewModel;
 import com.project.imagegeneration.util.Constants;
@@ -179,15 +181,64 @@ public class CreationFragment extends Fragment {
         binding.leftOut.setText(item.getNegativePrompt());
 
         binding.details.removeAllViews();
+        if (item.getModelName() != null) {
+            detail(item.getModelName(), R.drawable.ic_model);
+        }
         detail(item.getStyle().label, R.drawable.ic_palette);
         detail(item.getRatio().label, item.getRatio().icon);
         detail(item.isFromVoice() ? R.string.made_by_voice : R.string.made_by_typing,
                 item.isFromVoice() ? R.drawable.ic_mic : R.drawable.ic_keyboard);
         detail(Dates.toDisplay(item.getCreatedAt()), R.drawable.ic_info);
 
+        Rows.toggle(binding.rowShare, R.drawable.ic_public, R.string.show_in_explore, shareSummary(item),
+                item.isPublic(), this::setShared);
+
         if (!item.getImageUrl().equals(shownUrl)) {
             loadImage(item.getImageUrl());
         }
+    }
+
+    private CharSequence shareSummary(HistoryItem item) {
+        if (!item.isPublic()) {
+            return getString(R.string.share_off_summary);
+        }
+        int hearts = item.getFavoriteCount();
+        return hearts == 0 ? getString(R.string.share_on_summary)
+                : getResources().getQuantityString(R.plurals.share_on_hearts, hearts, hearts);
+    }
+
+    /** Anyone can see a shared image in Explore, with its prompt, so sharing asks first. */
+    private void setShared(boolean shared) {
+        Rows.setChecked(binding.rowShare, !shared);
+        if (!shared) {
+            applyShared(false);
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.share_question)
+                .setMessage(R.string.share_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.share_confirm, (dialog, which) -> applyShared(true))
+                .show();
+    }
+
+    private void applyShared(boolean shared) {
+        if (binding != null) {
+            Rows.setChecked(binding.rowShare, shared);
+        }
+        ServiceLocator.library().setShared(creationId, shared, new LibraryRepository.Result() {
+            @Override
+            public void onSuccess() {
+                showMessage(shared ? R.string.shared_now : R.string.private_now);
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                if (binding != null) {
+                    Ui.message(binding.getRoot(), errorMessage, Snackbar.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     private void detail(@StringRes int text, @DrawableRes int icon) {
@@ -294,8 +345,7 @@ public class CreationFragment extends Fragment {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
                     View main = requireActivity().findViewById(R.id.main);
-                    // The server is told too; the image is gone here even if that fails
-                    ServiceLocator.images().deleteGeneration(creationId);
+                    // Deleted on the server too, or at the next sync when the server can't be reached now
                     ServiceLocator.library().removeCreation(creationId);
                     if (main != null) {
                         Ui.message(main, R.string.image_deleted, Snackbar.LENGTH_SHORT).show();
@@ -309,8 +359,7 @@ public class CreationFragment extends Fragment {
             return;
         }
         GenerationRequest request = GenerationRequest.from(creation);
-        generation.setRatio(request.getRatio());
-        generation.setNegativePrompt(request.getNegativePrompt() != null ? request.getNegativePrompt() : "");
+        generation.prepare(request);
         navigator.openTyping(request.getPrompt(), request.getStyle());
     }
 
