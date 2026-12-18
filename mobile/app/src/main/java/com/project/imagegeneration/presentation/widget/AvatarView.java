@@ -47,11 +47,7 @@ public class AvatarView extends FrameLayout {
         photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
         photo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         photo.setVisibility(GONE);
-        LayoutParams photoParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
-        int ring = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4.5f,
-                getResources().getDisplayMetrics()));
-        photoParams.setMargins(ring, ring, ring, ring);
-        addView(photo, photoParams);
+        addView(photo, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
     }
 
     @Override
@@ -60,6 +56,13 @@ public class AvatarView extends FrameLayout {
         // The letters fill the middle of the circle at any size
         int inset = Math.round(Math.min(w, h) * 0.24f);
         initials.setPadding(inset, inset, inset, inset);
+        // The ring around a photo: 4.5dp on a 48dp avatar, thinner on small ones
+        int ring = Math.round(Math.min(w, h) * 0.094f);
+        LayoutParams params = (LayoutParams) photo.getLayoutParams();
+        if (params.leftMargin != ring) {
+            params.setMargins(ring, ring, ring, ring);
+            post(() -> photo.setLayoutParams(params));
+        }
     }
 
     public void setUser(@Nullable User user) {
