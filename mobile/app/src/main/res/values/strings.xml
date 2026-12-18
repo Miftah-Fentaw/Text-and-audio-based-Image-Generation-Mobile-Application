@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Media Hub</string>
 
     <!-- Shared -->
@@ -37,7 +37,6 @@
     <string name="email">Email</string>
     <string name="and">and</string>
     <string name="error_name">Enter your name</string>
-    <string name="error_generic">Something went wrong. Try again.</string>
     <string name="session_ended">Your session has ended. Log in again.</string>
 
     <!-- Server errors -->
@@ -204,7 +203,7 @@
 
     <!-- Explore -->
     <string name="explore">Explore</string>
-    <string name="explore_subtitle">Ideas to start from</string>
+    <string name="explore_subtitle">What people make, with their prompts</string>
     <string name="search_hint">Search ideas</string>
     <string name="theme_all">All</string>
     <string name="theme_nature">Nature</string>
@@ -260,13 +259,12 @@
     <string name="stat_voice">Spoken</string>
     <string name="stat_favorites">Favorites</string>
     <string name="favorites">Favorites</string>
-    <string name="account_on_phone">Account kept on this phone</string>
-    <string name="account_on_server">Signed in</string>
     <string name="section_library">Library</string>
     <string name="section_app">App</string>
     <string name="sign_out">Sign out</string>
     <string name="sign_out_question">Sign out of Media Hub?</string>
-    <string name="sign_out_message">Your images and saved ideas stay on this phone for when you come back.</string>
+    <string name="sign_out_message">Your images, hearts and saved ideas stay in your account, ready when you sign in again.</string>
+    <string name="sign_out_test_message">You’re signed in as this phone’s test user. Continue as test user brings its images back, as long as the app stays installed.</string>
 
     <!-- Edit profile -->
     <string name="edit_profile">Edit profile</string>
@@ -300,7 +298,7 @@
     <string name="section_storage">Storage</string>
     <string name="clear_creations">Clear gallery</string>
     <string name="clear_creations_question">Clear your gallery?</string>
-    <string name="clear_creations_message">Every image is removed from your gallery on this phone.</string>
+    <string name="clear_creations_message">Every image is deleted from your account, and from Explore. This can’t be undone.</string>
     <string name="clear">Clear</string>
     <string name="creations_cleared">Gallery cleared</string>
     <string name="clear_cache">Clear image cache</string>
@@ -322,9 +320,6 @@
     <string name="terms_of_service">Terms of service</string>
     <string name="about">Help &amp; about</string>
     <string name="version">Version %1$s</string>
-    <string name="accounts_where">Accounts: %1$s</string>
-    <string name="accounts_phone">on this phone</string>
-    <string name="accounts_server">on the server</string>
 
     <!-- About -->
     <string name="about_message">Media Hub makes images from your words. Type a description or say it out loud, pick a look, and AI creates the picture. Your images stay in your gallery, ready to save, share or try again.</string>
@@ -338,7 +333,7 @@
     <string name="help_prompt_title">How do I get better results?</string>
     <string name="help_prompt_message">Name the subject, the place, the light and the mood. For example: a yellow robot watering a rooftop garden at sunset. Use Leave out under More options for things you don’t want. Explore has ideas to start from.</string>
     <string name="help_find_title">Where are my images?</string>
-    <string name="help_find_message">In Gallery. Tap an image to save it to your photos, share it, mark it as a favorite or make it again.</string>
+    <string name="help_find_message">In Gallery. Tap an image to save it to your photos, share it, give it a heart, make it again or show it in Explore.</string>
     <string name="help_time_title">How long does it take?</string>
     <string name="help_time_message">Usually up to a minute. You can look around the app while you wait, and we’ll tell you when it’s ready.</string>
 
@@ -347,8 +342,8 @@
     <string name="notification_channel_description">Tells you when an image you asked for is ready.</string>
 
     <!-- Legal. Draft wording that describes what the app does today; have it reviewed before release. -->
-    <string name="privacy_text"><b>What stays on your phone</b>\nYour gallery, favorites, saved ideas and settings are stored on this phone. While accounts are kept on the phone, so are your name, email and a salted hash of your password.\n\n<b>What we send</b>\nWhen you create an image, your prompt, the style, the shape and anything you choose to leave out are sent to the Media Hub server. If you send a voice recording, the recording is sent too. The server stores them with the finished image.\n\n<b>Your voice</b>\nWhen you speak a prompt, your phone’s speech recognition service turns it into text. Depending on your phone, this service may process the audio online, under its own privacy terms. The microphone is used only while you see it listening.\n\n<b>Photos</b>\nMedia Hub adds an image to your photos only when you tap Save, or when you turn on saving new images in Settings.\n\n<b>Removing your data</b>\nYou can delete images one by one, clear your gallery in Settings, or delete your account in Edit profile. Uninstalling the app removes everything stored on the phone.</string>
-    <string name="terms_text"><b>Using Media Hub</b>\nUse Media Hub lawfully and respect other people. Don’t create images that harass, deceive or harm anyone, or that copy work you have no right to use.\n\n<b>Your images</b>\nYou are responsible for what you ask for and for how you use the results. Images are made by AI, so they can be inaccurate or similar to images made for other people.\n\n<b>Availability</b>\nMedia Hub is provided as it is. Image generation may be slow or unavailable at times.\n\n<b>Changes</b>\nThese terms may change as the app grows. The current version is always available in the app.</string>
+    <string name="privacy_text"><b>Your account</b>\nYou sign in with Google. Your account is kept by Supabase, the sign-in service Media Hub uses, with your name, email and profile picture. The Media Hub server keeps your name and picture with your profile.\n\n<b>What the server keeps</b>\nWhen you create an image, your prompt, the style, the shape, the model and anything you choose to leave out are sent to the Media Hub server and kept with the finished image. Your hearts and saved ideas are kept there too. Images are stored with Cloudinary. To make an image, the prompt is sent to the AI service that runs the model you pick.\n\n<b>Explore</b>\nImages are private unless you share them. A shared image is shown in Explore to everyone who uses Media Hub, with its prompt, your name and your picture. You can make it private again at any time.\n\n<b>Your voice</b>\nWhen you speak a prompt, your phone’s speech recognition service turns it into text. Depending on your phone, this service may process the audio online, under its own privacy terms. If you send a recording instead, the server passes it to a speech-to-text service and doesn’t keep it. The microphone is used only while you see it listening.\n\n<b>Photos</b>\nMedia Hub adds an image to your photos only when you tap Save, or when you turn on saving new images in Settings.\n\n<b>Removing your data</b>\nYou can delete images one by one, clear your gallery in Settings, or delete your account in Edit profile, which deletes your images, hearts and saved ideas from the server too. Signing out removes the copy kept on this phone.</string>
+    <string name="terms_text"><b>Using Media Hub</b>\nUse Media Hub lawfully and respect other people. Don’t create images that harass, deceive or harm anyone, or that copy work you have no right to use.\n\n<b>Your images</b>\nYou are responsible for what you ask for and for how you use the results. Images are made by AI, so they can be inaccurate or similar to images made for other people.\n\n<b>Sharing in Explore</b>\nImages are private until you share them. A shared image is shown in Explore to everyone who uses Media Hub, with its prompt, your name and your picture, and others can make images from its prompt. Share only what you have the right to share. Images that break these terms can be reported, and are hidden once several people report them.\n\n<b>Availability</b>\nMedia Hub is provided as it is. Image generation may be slow or unavailable at times.\n\n<b>Changes</b>\nThese terms may change as the app grows. The current version is always available in the app.</string>
 
     <!-- Choosing several images in the gallery -->
     <string name="select_done">Stop choosing</string>
@@ -428,18 +423,20 @@
     <string name="auth_message">Type it or say it, and AI paints it. Sign in to keep your gallery.</string>
     <string name="continue_google">Continue with Google</string>
     <string name="continue_test_user">Continue as test user</string>
+    <string name="test_sign_in_off">This server has test sign-in turned off. Set TEST_SIGN_IN_ENABLED=true in backend/.env and restart it.</string>
+    <string name="test_sign_in_no_server" tools:ignore="TypographyDashes">Can’t reach the server at %1$s. Start it on your computer with uvicorn main:app --host 0.0.0.0 --port 8000, on the same network as this phone.</string>
     <string name="auth_terms">By continuing, you agree to the</string>
     <string name="google_not_set_up">Sign in with Google isn’t set up in this build. Add the Web client ID to local.properties.</string>
     <string name="google_no_account">There’s no Google account on this phone. Add one in your phone’s settings, then try again.</string>
     <string name="google_failed">Couldn’t sign in with Google. Try again.</string>
-    <string name="error_test_user_server">The test user only works while accounts are kept on the phone.</string>
     <string name="signed_in_with_google">Signed in with Google</string>
     <string name="delete_account_google">This deletes your Media Hub account with its images and saved ideas. Your Google account isn’t touched. This can’t be undone.</string>
 
     <!-- Side menu -->
     <string name="open_menu">Open menu</string>
-    <string name="drawer_create">New image</string>
     <string name="drawer_library">Your library</string>
+    <string name="drawer_you">You</string>
+    <string name="drawer_my_page">Your Explore page</string>
     <string name="drawer_learn">Get better results</string>
     <string name="drawer_app">App</string>
     <string name="open_profile">Open your profile</string>
@@ -569,4 +566,136 @@
         <item quantity="one">%1$s: %2$d image</item>
         <item quantity="other">%1$s: %2$d images</item>
     </plurals>
+
+    <!-- Accounts on Supabase -->
+    <string name="supabase_not_set_up">Sign in isn’t set up in this build. Add the Supabase address and key to local.properties.</string>
+    <string name="supabase_refused">Sign in didn’t work: %1$s</string>
+    <string name="supabase_where">Accounts: Supabase at %1$s</string>
+    <string name="error_server_sign_in">You signed in, but the server didn’t accept it: %1$s Check that the server uses the same Supabase project.</string>
+    <string name="guest">Guest</string>
+    <string name="test_user">Test user</string>
+    <string name="account_google">Signed in with Google</string>
+    <string name="account_test">Test user, without an account</string>
+    <string name="wait_for_image">Wait for the image you’re making to finish.</string>
+    <string name="loading">Loading</string>
+    <string name="loading_more">Loading more images</string>
+    <string name="chosen">Chosen</string>
+
+    <!-- Models -->
+    <string name="model">Model</string>
+    <string name="model_default">The server’s choice</string>
+    <string name="model_meta">%1$s · %2$s</string>
+    <string name="models_title">Choose a model</string>
+    <string name="models_subtitle">Each one draws in its own way. The next image is made with the one you pick.</string>
+    <string name="models_offline">Showing the last list. %1$s</string>
+    <string name="models_none">The server has no models turned on. Add a model’s key on the server, or turn on the demo model.</string>
+    <string name="models_unreachable">The server couldn’t be reached, so there’s no list of models yet.</string>
+    <string name="speed_fast">Fast</string>
+    <string name="speed_standard">Standard speed</string>
+    <string name="speed_slow">Slower, more detail</string>
+    <string name="negative_not_supported">%1$s doesn’t use this, so it’s ignored.</string>
+
+    <!-- Sharing in Explore -->
+    <string name="share_in_explore">Share in Explore</string>
+    <string name="share_in_explore_summary">Anyone can see the image with its prompt</string>
+    <string name="summary_public">Public</string>
+    <string name="share_default">Share new images in Explore</string>
+    <string name="share_default_summary">Starts the switch on in Create. You can change it for each image.</string>
+    <string name="show_in_explore">Show in Explore</string>
+    <string name="share_off_summary">Only you can see it</string>
+    <string name="share_on_summary">Anyone can see it with its prompt</string>
+    <plurals name="share_on_hearts">
+        <item quantity="one">In Explore, with %d heart</item>
+        <item quantity="other">In Explore, with %d hearts</item>
+    </plurals>
+    <string name="share_question">Show this image in Explore?</string>
+    <string name="share_message">Everyone who uses Media Hub can see it, with its prompt, your name and your picture. You can make it private again at any time.</string>
+    <string name="share_confirm">Show it</string>
+    <string name="shared_now">Shown in Explore</string>
+    <string name="private_now">Only you can see it now</string>
+    <string name="public_badge">Shown in Explore</string>
+
+    <!-- Explore -->
+    <string name="explore_ideas_subtitle">Ideas to start from</string>
+    <string name="search_prompts_hint">Search prompts</string>
+    <string name="feed_latest">Latest</string>
+    <string name="feed_top">Top</string>
+    <string name="feed_liked">Liked</string>
+    <string name="feed_ideas">Ideas</string>
+    <string name="feed_empty_title">Nothing shared yet</string>
+    <string name="feed_empty_message">Images people share show up here with their prompts. Share one of yours from its page in your gallery.</string>
+    <string name="feed_liked_empty_title">No hearts yet</string>
+    <string name="feed_liked_empty_message">Tap the heart on an image you like, and it waits for you here.</string>
+    <string name="feed_see_latest">See the latest</string>
+    <string name="feed_no_match_title">No prompt like that yet</string>
+    <string name="feed_no_match_message">Try other words, or make it yourself.</string>
+    <string name="feed_error_title">Explore couldn’t load</string>
+    <plurals name="feed_item_description">
+        <item quantity="one">%1$s, by %2$s, %3$d heart</item>
+        <item quantity="other">%1$s, by %2$s, %3$d hearts</item>
+    </plurals>
+    <plurals name="hearts">
+        <item quantity="one">%d heart</item>
+        <item quantity="other">%d hearts</item>
+    </plurals>
+
+    <!-- A shared image -->
+    <string name="public_image">Shared image</string>
+    <string name="public_image_missing">This image can’t be shown</string>
+    <string name="by_you">%1$s (you)</string>
+    <string name="shared_on">Shared %1$s</string>
+    <string name="author_description">More from %1$s</string>
+    <string name="open_in_gallery">Gallery</string>
+    <string name="report">Report</string>
+    <string name="report_title">What’s wrong with it?</string>
+    <string name="report_sexual">Sexual content</string>
+    <string name="report_violent">Violence or gore</string>
+    <string name="report_hateful">Hateful</string>
+    <string name="report_harassment">Harassment of a real person</string>
+    <string name="report_spam">Spam</string>
+    <string name="report_other">Something else</string>
+    <string name="reported">Thanks. The image is hidden for you. Reported images in the side menu can show it again.</string>
+
+    <!-- Reported images -->
+    <string name="reported_title">Reported images</string>
+    <string name="reported_intro">Explore hides these from you. If you reported one by mistake, show it again.</string>
+    <string name="reported_meta">%1$s · by %2$s</string>
+    <string name="show_again">Show again</string>
+    <string name="shown_again">It shows in Explore again.</string>
+    <string name="reported_empty_title">Nothing reported</string>
+    <string name="reported_empty_message">When you report an image in Explore, it’s hidden for you and listed here.</string>
+    <string name="open_explore">Open Explore</string>
+
+    <!-- Activity -->
+    <string name="activity_title">Activity</string>
+    <string name="activity_hearted">Gave a heart to “%1$s”</string>
+    <string name="activity_private_now">Private now</string>
+    <string name="activity_new">New</string>
+    <string name="activity_empty_title">No hearts yet</string>
+    <string name="activity_empty_message">When people heart the images you share in Explore, you’ll see who here.</string>
+    <string name="open_gallery">Open your gallery</string>
+    <string name="open_person">Open %1$s’s page</string>
+
+    <!-- AI models -->
+    <string name="models_screen_title">AI models</string>
+    <plurals name="models_on_server">
+        <item quantity="one">%d model on your server. The one you pick makes your next images.</item>
+        <item quantity="other">%d models on your server. The one you pick makes your next images.</item>
+    </plurals>
+    <plurals name="model_shapes">
+        <item quantity="one">%d shape</item>
+        <item quantity="other">%d shapes</item>
+    </plurals>
+    <string name="model_now_used">Your next images use %1$s.</string>
+    <string name="models_empty_title">No models yet</string>
+    <string name="create_now">Create</string>
+    <string name="list_error_title">This couldn’t load</string>
+
+    <!-- A creator -->
+    <string name="creator">Creator</string>
+    <string name="joined_on">Joined %1$s</string>
+    <string name="stat_shared">Shared</string>
+    <string name="stat_hearts">Hearts</string>
+    <string name="creator_nothing">Nothing shared right now.</string>
+    <string name="creator_nothing_mine">You haven’t shared anything yet. Open an image in your gallery and turn on Show in Explore.</string>
 </resources>
