@@ -4,12 +4,16 @@ import android.app.UiModeManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.util.Base64;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.project.imagegeneration.BuildConfig;
 import com.project.imagegeneration.domain.model.AspectRatio;
 import com.project.imagegeneration.domain.model.ImageStyle;
+
+import java.security.SecureRandom;
 
 /** Settings of the app, the same for every account on the phone. */
 public class AppPreferences {
@@ -33,6 +37,10 @@ public class AppPreferences {
     private static final String AUTO_SAVE = "auto_save";
     private static final String NOTIFY = "notify";
     private static final String ASKED_NOTIFICATIONS = "asked_notifications";
+    private static final String MODEL = "model";
+    private static final String MODELS_CACHE = "models_cache";
+    private static final String TEST_USER_KEY = "test_user_key";
+    private static final String ACTIVITY_SEEN = "activity_seen_";
 
     private final SharedPreferences preferences;
 
@@ -95,6 +103,32 @@ public class AppPreferences {
         }
     }
 
+    // Activity
+
+    /** When this account last looked at its activity, in milliseconds since 1970, or 0 if never. */
+    public long getActivitySeenAt(String userId) {
+        return preferences.getLong(ACTIVITY_SEEN + userId, 0);
+    }
+
+    public void setActivitySeenAt(String userId, long time) {
+        preferences.edit().putLong(ACTIVITY_SEEN + userId, time).apply();
+    }
+
+    /**
+     * Debug builds: the random key that signs in as this phone's test user. Made the first time;
+     * signing out keeps it, so signing in again finds the same images.
+     */
+    public synchronized String getTestUserKey() {
+        String key = preferences.getString(TEST_USER_KEY, null);
+        if (key == null) {
+            byte[] bytes = new byte[32];
+            new SecureRandom().nextBytes(bytes);
+            key = Base64.encodeToString(bytes, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
+            preferences.edit().putString(TEST_USER_KEY, key).apply();
+        }
+        return key;
+    }
+
     // Creating
 
     public ImageStyle getDefaultStyle() {
@@ -111,6 +145,26 @@ public class AppPreferences {
 
     public void setDefaultRatio(AspectRatio ratio) {
         preferences.edit().putString(DEFAULT_RATIO, ratio.value).apply();
+    }
+
+    /** The id of the image model the user picked, or null for the server's default. */
+    @Nullable
+    public String getModelId() {
+        return preferences.getString(MODEL, null);
+    }
+
+    public void setModelId(@Nullable String id) {
+        preferences.edit().putString(MODEL, id).apply();
+    }
+
+    /** The server's last list of models, as it sent it, so Create can show it at once. */
+    @Nullable
+    public String getModelsCache() {
+        return preferences.getString(MODELS_CACHE, null);
+    }
+
+    public void setModelsCache(String json) {
+        preferences.edit().putString(MODELS_CACHE, json).apply();
     }
 
     /** A language tag such as "en-US", or empty for the language of the phone. */
