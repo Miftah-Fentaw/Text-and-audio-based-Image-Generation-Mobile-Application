@@ -7,6 +7,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.project.imagegeneration.data.api.DevServer;
 import com.project.imagegeneration.presentation.view.Notifications;
 import com.project.imagegeneration.util.ServiceLocator;
 
@@ -21,6 +22,10 @@ public class MediaHubApp extends Application {
         ServiceLocator.preferences().applyTheme();
         Notifications.createChannel(this);
         registerActivityLifecycleCallbacks(new VisibilityTracker());
+        if (BuildConfig.DEBUG) {
+            // The computer running the server may have another address on this network
+            DevServer.find(ServiceLocator.preferences(), null);
+        }
     }
 
     /** Whether one of the app's screens is on screen, so a finished image can be shown instead of notified. */
