@@ -5,3 +5,7 @@ __pycache__/
 venv/
 env/
 .env
+
+# Images kept on this computer when Cloudinary is not set up
+media/
+.pytest_cache/
