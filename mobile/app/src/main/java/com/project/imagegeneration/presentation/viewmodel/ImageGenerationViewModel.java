@@ -16,23 +16,24 @@ import com.project.imagegeneration.MediaHubApp;
 import com.project.imagegeneration.R;
 import com.project.imagegeneration.data.local.AppPreferences;
 import com.project.imagegeneration.data.media.ImageFiles;
+import com.project.imagegeneration.domain.model.AiModel;
 import com.project.imagegeneration.domain.model.AspectRatio;
 import com.project.imagegeneration.domain.model.GenerationRequest;
 import com.project.imagegeneration.domain.model.GenerationResult;
 import com.project.imagegeneration.domain.model.HistoryItem;
 import com.project.imagegeneration.domain.model.ImageStyle;
+import com.project.imagegeneration.domain.model.ModelCatalog;
+import com.project.imagegeneration.domain.model.User;
 import com.project.imagegeneration.domain.repository.ImageRepository;
 import com.project.imagegeneration.domain.repository.LibraryRepository;
 import com.project.imagegeneration.domain.usecase.GenerateFromAudioUseCase;
 import com.project.imagegeneration.domain.usecase.GenerateFromTextUseCase;
 import com.project.imagegeneration.presentation.state.UiState;
 import com.project.imagegeneration.presentation.view.Notifications;
-import com.project.imagegeneration.util.Dates;
 import com.project.imagegeneration.util.ServiceLocator;
 
 import java.io.File;
 import java.util.Collections;
-import java.util.UUID;
 
 /**
  * Shared by the whole activity, so an image keeps generating, and the prompt stays, while the user
@@ -46,7 +47,12 @@ public class ImageGenerationViewModel extends ViewModel {
     private final GenerateFromTextUseCase generateFromText;
     private final GenerateFromAudioUseCase generateFromAudio;
 
+    private final ImageRepository images = ServiceLocator.images();
     private final MutableLiveData<UiState<HistoryItem>> state = new MutableLiveData<>(UiState.idle());
+    private final MutableLiveData<ModelCatalog> models = new MutableLiveData<>();
+    /** Null until the server has offered a model */
+    private final MutableLiveData<AiModel> chosenModel = new MutableLiveData<>();
+    private final MutableLiveData<UiState<Void>> modelsState = new MutableLiveData<>(UiState.idle());
 
     private ImageRepository.Job job;
     @Nullable
@@ -58,16 +64,24 @@ public class ImageGenerationViewModel extends ViewModel {
     private ImageStyle style;
     private AspectRatio ratio;
     private String negativePrompt = "";
+    /** The model the user picked, or null for the server's default */
+    @Nullable
+    private String modelId;
+    /** Null follows the user's setting for new images */
+    @Nullable
+    private Boolean shared;
     @Nullable
     private File recording;
     private long recordingLength;
 
     public ImageGenerationViewModel() {
-        ImageRepository repository = ServiceLocator.images();
-        generateFromText = new GenerateFromTextUseCase(repository, context.getString(R.string.error_prompt_empty));
-        generateFromAudio = new GenerateFromAudioUseCase(repository, context.getString(R.string.error_recording_gone));
+        generateFromText = new GenerateFromTextUseCase(images, context.getString(R.string.error_prompt_empty));
+        generateFromAudio = new GenerateFromAudioUseCase(images, context.getString(R.string.error_recording_gone));
         style = preferences.getDefaultStyle();
         ratio = preferences.getDefaultRatio();
+        modelId = preferences.getModelId();
+        models.setValue(images.getCachedModels());
+        publishModel();
     }
 
     public LiveData<UiState<HistoryItem>> getState() {
@@ -137,6 +151,93 @@ public class ImageGenerationViewModel extends ViewModel {
         this.negativePrompt = negativePrompt;
     }
 
+    /** Puts the choices of an earlier image in the create tab, to change them before making it. */
+    public void prepare(GenerationRequest request) {
+        setDraft(request.getPrompt(), false);
+        style = request.getStyle();
+        ratio = request.getRatio();
+        negativePrompt = request.getNegativePrompt() != null ? request.getNegativePrompt() : "";
+        ModelCatalog catalog = models.getValue();
+        if (request.getModelId() != null && catalog != null && catalog.find(request.getModelId()) != null) {
+            modelId = request.getModelId();
+            publishModel();
+        }
+    }
+
+    // Models
+
+    /** The models the server offers. The last list it gave comes first. */
+    public LiveData<ModelCatalog> getModels() {
+        return models;
+    }
+
+    public LiveData<UiState<Void>> getModelsState() {
+        return modelsState;
+    }
+
+    public void loadModels() {
+        if (modelsState.getValue() != null && modelsState.getValue().getStatus() == UiState.Status.LOADING) {
+            return;
+        }
+        modelsState.setValue(UiState.loading());
+        images.getModels(new ImageRepository.Callback<ModelCatalog>() {
+            @Override
+            public void onSuccess(ModelCatalog result) {
+                models.setValue(result);
+                publishModel();
+                modelsState.setValue(UiState.success(null));
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                modelsState.setValue(UiState.error(errorMessage));
+            }
+        });
+    }
+
+    /** The model images will be made with. Null while the server has offered none. */
+    public LiveData<AiModel> getChosenModel() {
+        return chosenModel;
+    }
+
+    private void publishModel() {
+        chosenModel.setValue(getModel());
+    }
+
+    /** The model images will be made with, or null when the server has offered none yet. */
+    @Nullable
+    public AiModel getModel() {
+        ModelCatalog catalog = models.getValue();
+        return catalog != null ? catalog.pick(modelId) : null;
+    }
+
+    public void setModel(AiModel model) {
+        modelId = model.getId();
+        preferences.setModelId(modelId);
+        publishModel();
+    }
+
+    @Nullable
+    private String modelIdToSend() {
+        AiModel model = getModel();
+        return model != null ? model.getId() : null;
+    }
+
+    // Sharing
+
+    /** Whether the next image is shown in Explore, with its prompt. */
+    public boolean isShared() {
+        if (shared != null) {
+            return shared;
+        }
+        User user = ServiceLocator.auth().getCurrentUser();
+        return user != null && user.isDefaultPublic();
+    }
+
+    public void setShared(boolean shared) {
+        this.shared = shared;
+    }
+
     // A recording for the server, when speech cannot become text on the phone
 
     @Nullable
@@ -165,7 +266,8 @@ public class ImageGenerationViewModel extends ViewModel {
     // Making images
 
     public void generate() {
-        start(new GenerationRequest(draft, style, ratio, negativePrompt, draftFromVoice), null);
+        start(new GenerationRequest(draft, style, ratio, negativePrompt, draftFromVoice, modelIdToSend(), isShared()),
+                null);
     }
 
     /** Makes another image with the settings of an earlier one. */
@@ -175,12 +277,16 @@ public class ImageGenerationViewModel extends ViewModel {
         style = request.getStyle();
         ratio = request.getRatio();
         negativePrompt = request.getNegativePrompt() != null ? request.getNegativePrompt() : "";
-        start(request, null);
+        // The same model when the server still offers it; shared only if the user shares now
+        ModelCatalog catalog = models.getValue();
+        String model = request.getModelId() != null && catalog != null && catalog.find(request.getModelId()) != null
+                ? request.getModelId() : modelIdToSend();
+        start(request.with(model, isShared()), null);
     }
 
     public void generateFromRecording() {
         GenerationRequest options = new GenerationRequest(
-                context.getString(R.string.voice_image), style, ratio, negativePrompt, true);
+                context.getString(R.string.voice_image), style, ratio, negativePrompt, true, modelIdToSend(), isShared());
         start(options, recording);
     }
 
@@ -192,7 +298,7 @@ public class ImageGenerationViewModel extends ViewModel {
         startedAt = SystemClock.elapsedRealtime();
         Notifications.cancel(context);
         state.setValue(UiState.loading());
-        ResultCallback callback = new ResultCallback(request, audio != null);
+        ResultCallback callback = new ResultCallback(audio != null);
         job = audio != null
                 ? generateFromAudio.execute(audio, request, callback)
                 : generateFromText.execute(request, callback);
@@ -238,11 +344,9 @@ public class ImageGenerationViewModel extends ViewModel {
 
     private class ResultCallback implements ImageRepository.Callback<GenerationResult> {
 
-        private final GenerationRequest request;
         private final boolean fromRecording;
 
-        ResultCallback(GenerationRequest request, boolean fromRecording) {
-            this.request = request;
+        ResultCallback(boolean fromRecording) {
             this.fromRecording = fromRecording;
         }
 
@@ -250,15 +354,7 @@ public class ImageGenerationViewModel extends ViewModel {
         public void onSuccess(GenerationResult result) {
             job = null;
             // For recordings the server answers with the words it heard
-            HistoryItem creation = new HistoryItem(
-                    result.getId() != null ? result.getId() : UUID.randomUUID().toString(),
-                    result.getPrompt() != null ? result.getPrompt() : request.getFullPrompt(),
-                    result.getImageUrl(),
-                    result.getCreatedAt() != null ? result.getCreatedAt() : Dates.now(),
-                    request.isFromVoice(),
-                    request.getStyle().id,
-                    request.getRatio().value,
-                    request.getNegativePrompt());
+            HistoryItem creation = result.getItem();
             if (fromRecording) {
                 deleteRecording();
             }
