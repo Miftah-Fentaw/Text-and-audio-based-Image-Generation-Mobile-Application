@@ -86,7 +86,7 @@ public class PromptAdapter extends ListAdapter<PromptAdapter.Entry, PromptAdapte
         binding.row.setOnClickListener(v -> onUse.accept(entry));
         binding.btnCopy.setOnClickListener(v -> onCopy.accept(entry));
         Glide.with(binding.thumb)
-                .load(entry.latest.getImageUrl())
+                .load(entry.latest.getThumbnailUrl())
                 .timeout(Constants.IMAGE_TIMEOUT_MS)
                 .placeholder(R.color.image_placeholder)
                 .error(R.drawable.image_error)
