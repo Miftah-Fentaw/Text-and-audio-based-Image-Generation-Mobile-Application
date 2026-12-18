@@ -2,13 +2,13 @@
 
 ## Overview
 
-**Media Hub** is an Android app that turns words into images. You type what you want to see or say it out loud, and an AI model on the server creates the picture.
+**Media Hub** is an Android app that turns words into images. You type what you want to see or say it out loud, pick one of many AI models, and the server creates the picture. Images are private unless you share them in Explore, where everyone sees them with the prompt that made them.
 
-> **Status:** the Android app is finished on the phone's side. The backend only has a health check so far, so it can't create images yet. See [status and release list](mobile/docs/status.md).
+> **Status:** the app and the server are both built and tested with the server's demo model. The real AI providers, Supabase and Cloudinary need your keys before they can be tried. See [status and release list](mobile/docs/status.md).
 
 The project is organized as a monorepo containing:
 - **`mobile/`**: Native Android application (Java & XML).
-- **`backend/`**: Python FastAPI backend service, planned to use Supabase and Cloudflare R2.
+- **`backend/`**: Python FastAPI server with a local PostgreSQL database, Supabase sign-in and Cloudinary image storage.
 
 ---
 
@@ -25,7 +25,7 @@ The project is organized as a monorepo containing:
 | [Development](mobile/docs/development.md) | Build, run, test, common changes, problems |
 | [Status and release list](mobile/docs/status.md) | What was tested, known limits, what's left |
 | [Every file](mobile/docs/files.md) | One line about each file in the repository |
-| [Backend](backend/README.md) | Setup, database table and planned routes |
+| [Backend](backend/README.md) | Setup, settings, database tables, routes and tests |
 
 ---
 
@@ -34,9 +34,11 @@ The project is organized as a monorepo containing:
 | Component | Technology | Description |
 | --- | --- | --- |
 | **Mobile App** | Android (Java / XML) | Native user interface, voice recording, prompt entry, & image display |
-| **Backend API** | Python (FastAPI, Uvicorn) | Health check today. Planned: API endpoints, audio processing, and AI model orchestration |
-| **Database** | Supabase (PostgreSQL) | Planned: user records, prompt history, and generation metadata |
-| **Object Storage** | Cloudflare R2 | Planned: S3-compatible storage for generated images & audio files |
+| **Backend API** | Python (FastAPI, Uvicorn) | Image making with many models, voice prompts, Explore, hearts, reports, accounts |
+| **Database** | PostgreSQL, on your own computer | Users, images, models, hearts, saved ideas and reports, through SQLAlchemy and Alembic |
+| **Sign-in** | Supabase Auth | Google sign-in. The server checks Supabase's tokens. Debug builds also have a test user that needs no Supabase. |
+| **Image storage** | Cloudinary | Generated images, served through signed links |
+| **AI models** | OpenAI, Google, Replicate, Stability AI, Together AI, Hugging Face, Pollinations | Each provider's key turns on its models |
 
 ---
 
@@ -50,12 +52,18 @@ ImageGeneration/
 │   ├── build.gradle.kts
 │   ├── settings.gradle.kts
 │   └── README.md            # Start here for the app
-├── backend/                 # Python FastAPI Backend
+├── backend/                 # Python FastAPI server
 │   ├── main.py              # Application entry point
-│   ├── config.py            # Settings & Environment variables loader
-│   ├── requirements.txt     # Dependencies (FastAPI, Supabase, boto3, etc.)
-│   ├── .env.example         # Environment template for Supabase & Cloudflare R2 credentials
-│   └── README.md            # Detailed backend & database setup documentation
+│   ├── config.py            # Reads .env
+│   ├── models.py            # Database tables
+│   ├── routers/             # The routes
+│   ├── ai/                  # Models, providers, speech to text
+│   ├── storage/             # Cloudinary, or local files
+│   ├── alembic/             # Database changes
+│   ├── tests/               # pytest
+│   ├── requirements.txt     # Dependencies
+│   ├── .env.example         # Every setting, with a line about each
+│   └── README.md            # Setup, settings, tables and routes
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -68,15 +76,17 @@ ImageGeneration/
 ### 1. Mobile App Setup (`mobile/`)
 1. Open the `mobile/` directory in **Android Studio**.
 2. Sync Gradle dependencies and build the project.
-3. Run the app. On the Android Emulator it already points to a server on your computer (`http://10.0.2.2:8000/`). For a phone, see [connect to a server](mobile/docs/development.md#connect-to-a-server).
+3. Run a debug build and tap **Continue as test user**. It needs no Supabase or Google, and finds the server on your computer by itself, on the emulator or on a phone on the same network.
+4. For Sign in with Google, put your Supabase project's URL and anon key, and Google's Web client ID, in `mobile/local.properties`. See [sign-in](mobile/docs/development.md#sign-in).
 
 ### 2. Backend Setup (`backend/`)
 1. Navigate to `backend/` and follow the instructions in [`backend/README.md`](backend/README.md).
-2. Copy `.env.example` to `.env` and configure your **Supabase** and **Cloudflare R2** credentials.
-3. Install dependencies and start the server:
+2. Copy `.env.example` to `.env`, and fill in the database, **Supabase**, **Cloudinary** and the AI providers you want.
+3. Install dependencies, create the tables and start the server:
    ```bash
    pip install -r requirements.txt
-   uvicorn main:app --reload
+   alembic upgrade head
+   uvicorn main:app --host 0.0.0.0 --port 8000 --reload
    ```
 
 ---
