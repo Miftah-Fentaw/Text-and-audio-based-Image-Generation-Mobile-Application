@@ -2,12 +2,11 @@ package com.project.imagegeneration.domain.repository;
 
 import com.project.imagegeneration.domain.model.GenerationRequest;
 import com.project.imagegeneration.domain.model.GenerationResult;
-import com.project.imagegeneration.domain.model.HistoryItem;
+import com.project.imagegeneration.domain.model.ModelCatalog;
 
 import java.io.File;
-import java.util.List;
 
-/** Callbacks are delivered on the main thread. */
+/** Making images on the server. Callbacks are delivered on the main thread. */
 public interface ImageRepository {
 
     interface Callback<T> {
@@ -26,10 +25,11 @@ public interface ImageRepository {
     /** Sends a recording for the server to turn into words, with the options of the request. */
     Job generateFromAudio(File audioFile, GenerationRequest options, Callback<GenerationResult> callback);
 
-    void getHistory(Callback<List<HistoryItem>> callback);
+    /** The models the server offers. Falls back to the last list it gave when it can't be reached. */
+    void getModels(Callback<ModelCatalog> callback);
 
-    /** Asks the server to delete an image. Failures are ignored: the phone forgets it anyway. */
-    void deleteGeneration(String id);
+    /** The last list of models, without asking the server. Never null. */
+    ModelCatalog getCachedModels();
 
     /** Checks that the server answers. Returns a short description of what it said. */
     void checkServer(Callback<String> callback);
