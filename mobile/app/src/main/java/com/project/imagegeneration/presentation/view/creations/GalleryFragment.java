@@ -394,7 +394,6 @@ public class GalleryFragment extends Fragment {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
                     for (HistoryItem item : items) {
-                        ServiceLocator.images().deleteGeneration(item.getId());
                         ServiceLocator.library().removeCreation(item.getId());
                     }
                     clearChosen();
