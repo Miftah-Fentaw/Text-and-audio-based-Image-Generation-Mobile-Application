@@ -1,6 +1,6 @@
 # Every file
 
-One line about each file in the repository, except build output and personal settings, which stay out of Git. For how the parts work together, see [architecture.md](architecture.md).
+One line about each file in the repository, except build output and personal settings, which stay out of Git. Resources are grouped by kind. For how the parts work together, see [architecture.md](architecture.md); for the server, [backend/README.md](../../backend/README.md).
 
 ## Repository
 
@@ -34,13 +34,47 @@ In `backend/`:
 
 | File | What it is |
 | --- | --- |
-| [`README.md`](../../backend/README.md) | Setup, database table, storage and planned routes |
-| [`main.py`](../../backend/main.py) | The FastAPI app. Only `GET /` so far. |
-| [`config.py`](../../backend/config.py) | Reads settings from the environment or `.env` |
+| [`.env.example`](../../backend/.env.example) | Every setting, with a line about each. Placeholders only. |
+| [`.gitignore`](../../backend/.gitignore) | What Git leaves out in this folder: `.env`, `venv/`, `media/`, caches |
+| [`README.md`](../../backend/README.md) | Setup, settings, database tables, routes and tests |
+| [`ai/__init__.py`](../../backend/ai/__init__.py) | Marks the folder as a package |
+| [`ai/catalog.py`](../../backend/ai/catalog.py) | Every model the server knows, with name, provider, speed and shapes |
+| [`ai/images.py`](../../backend/ai/images.py) | Reads what providers return, finds the size and format, draws the demo pictures |
+| [`ai/providers.py`](../../backend/ai/providers.py) | One function per provider: OpenAI, Google, Replicate, Stability, Together, Hugging Face, Pollinations, and the demo |
+| [`ai/transcription.py`](../../backend/ai/transcription.py) | Speech to text with OpenAI or Groq |
+| [`alembic.ini`](../../backend/alembic.ini) | Alembic's settings. The database address comes from `.env`. |
+| [`alembic/README`](../../backend/alembic/README) | Alembic's own note |
+| [`alembic/env.py`](../../backend/alembic/env.py) | Connects Alembic to the settings and the tables |
+| [`alembic/script.py.mako`](../../backend/alembic/script.py.mako) | Template for new database changes |
+| [`alembic/versions/7b1e2f9a4c10_media_hub_schema.py`](../../backend/alembic/versions/7b1e2f9a4c10_media_hub_schema.py) | Database change: Media Hub schema: Supabase users, AI models, public and private images, favorites, reports |
+| [`alembic/versions/c4d7605713a8_initial_schema.py`](../../backend/alembic/versions/c4d7605713a8_initial_schema.py) | Database change: initial schema |
+| [`auth.py`](../../backend/auth.py) | Checks Supabase tokens and test tokens, and finds or makes the user |
+| [`config.py`](../../backend/config.py) | Reads `.env` into `settings` |
+| [`database.py`](../../backend/database.py) | The database engine and sessions |
+| [`main.py`](../../backend/main.py) | Creates the FastAPI app, copies the model list into the database, mounts `/media` |
+| [`models.py`](../../backend/models.py) | The tables: users, AI models, generations, hearts, saved ideas, reports |
+| [`pytest.ini`](../../backend/pytest.ini) | Settings for the tests |
 | [`requirements.txt`](../../backend/requirements.txt) | Python packages |
-| [`.env.example`](../../backend/.env.example) | Template for `.env`, with placeholders only |
-| [`.gitignore`](../../backend/.gitignore) | What Git leaves out in this folder |
-| [`.gitkeep`](../../backend/.gitkeep) | Empty file that kept the folder in Git before it had content |
+| [`routers/__init__.py`](../../backend/routers/__init__.py) | Marks the folder as a package |
+| [`routers/feed.py`](../../backend/routers/feed.py) | Explore, one public image, reports (made, listed, taken back) and profiles |
+| [`routers/generations.py`](../../backend/routers/generations.py) | Making images, one image, the history |
+| [`routers/library.py`](../../backend/routers/library.py) | Hearts and saved ideas |
+| [`routers/me.py`](../../backend/routers/me.py) | `/api/me`: read, change and delete the signed-in user, and their Activity |
+| [`routers/system.py`](../../backend/routers/system.py) | `GET /` and `GET /api/models` |
+| [`routers/tester.py`](../../backend/routers/tester.py) | `/api/test-sign-in`: the test user of debug builds, without Supabase |
+| [`schemas.py`](../../backend/schemas.py) | What the routes accept and answer, and how a row becomes an answer |
+| [`services/__init__.py`](../../backend/services/__init__.py) | Marks the folder as a package |
+| [`services/generations.py`](../../backend/services/generations.py) | Makes an image in the background: words from a recording, the provider, storage |
+| [`services/models.py`](../../backend/services/models.py) | Which models can be used now, and choosing one for a request |
+| [`storage/__init__.py`](../../backend/storage/__init__.py) | Keeps images in Cloudinary, or in `media/` without it, and makes their links |
+| [`styles.py`](../../backend/styles.py) | The styles with their words, and the shapes |
+| [`tests/conftest.py`](../../backend/tests/conftest.py) | A temporary database, test tokens, and helpers for every test |
+| [`tests/test_accounts.py`](../../backend/tests/test_accounts.py) | Signing in, tokens, the user, deleting the account |
+| [`tests/test_activity.py`](../../backend/tests/test_activity.py) | Activity, the reported list and taking a report back |
+| [`tests/test_explore.py`](../../backend/tests/test_explore.py) | Explore, sorting, search, hearts, reports, profiles |
+| [`tests/test_generations.py`](../../backend/tests/test_generations.py) | Making images, models, limits, sharing, the history |
+| [`tests/test_helpers.py`](../../backend/tests/test_helpers.py) | Styles, cursors, storage and the model list |
+| [`tests/test_tester.py`](../../backend/tests/test_tester.py) | Test sign-in: keys, sessions, turning it off, forged tokens |
 
 ## Android project
 
@@ -87,309 +121,296 @@ In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`MediaHubApp.java`](../app/src/main/java/com/project/imagegeneration/MediaHubApp.java) | First code that runs. Sets up `ServiceLocator` and dark mode. |
-| [`util/Constants.java`](../app/src/main/java/com/project/imagegeneration/util/Constants.java) | Server address, time limits and polling |
-| [`util/Dates.java`](../app/src/main/java/com/project/imagegeneration/util/Dates.java) | Reads and writes timestamps, and formats them for the screen |
-| [`util/ServiceLocator.java`](../app/src/main/java/com/project/imagegeneration/util/ServiceLocator.java) | Decides which class is behind each repository |
-| [`util/Validators.java`](../app/src/main/java/com/project/imagegeneration/util/Validators.java) | Checks emails and the password length |
-| [`util/NetworkResult.java`](../app/src/main/java/com/project/imagegeneration/util/NetworkResult.java) | Not used. Left over from an earlier version. |
+| [`MediaHubApp.java`](../app/src/main/java/com/project/imagegeneration/MediaHubApp.java) | First code that runs. Sets up `ServiceLocator`, the theme and notifications. |
+| [`util/Constants.java`](../app/src/main/java/com/project/imagegeneration/util/Constants.java) | Time limits, polling and the longest prompt. The server and Supabase addresses are build settings. |
+| [`util/Dates.java`](../app/src/main/java/com/project/imagegeneration/util/Dates.java) | Reads the server's timestamps and formats them for the screen |
+| [`util/ServiceLocator.java`](../app/src/main/java/com/project/imagegeneration/util/ServiceLocator.java) | The one place that decides which implementation is behind each repository |
 
 ## Domain: models
 
-In `mobile/app/src/main/java/com/project/imagegeneration/domain/model/`:
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`GenerationResult.java`](../app/src/main/java/com/project/imagegeneration/domain/model/GenerationResult.java) | What the server answered to a generation request |
-| [`HistoryItem.java`](../app/src/main/java/com/project/imagegeneration/domain/model/HistoryItem.java) | An image in the gallery |
-| [`Idea.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Idea.java) | A prompt to start from, and how search matches it |
-| [`ImageStyle.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ImageStyle.java) | The eight styles and the words they add to a prompt |
-| [`Theme.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Theme.java) | What an idea is about |
-| [`User.java`](../app/src/main/java/com/project/imagegeneration/domain/model/User.java) | The signed in person, and the initials for the avatar |
+| [`domain/model/Activity.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Activity.java) | Someone gave one of the user's images a heart |
+| [`domain/model/ActivityPage.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ActivityPage.java) | Some hearts on the user's images, and where the next ones start |
+| [`domain/model/AiModel.java`](../app/src/main/java/com/project/imagegeneration/domain/model/AiModel.java) | An image model the server offers, such as FLUX or Imagen |
+| [`domain/model/AspectRatio.java`](../app/src/main/java/com/project/imagegeneration/domain/model/AspectRatio.java) | The shape of a generated image |
+| [`domain/model/Creator.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Creator.java) | What anyone can see about a person who shares images |
+| [`domain/model/FeedPage.java`](../app/src/main/java/com/project/imagegeneration/domain/model/FeedPage.java) | Some images of Explore, and where the next ones start |
+| [`domain/model/GenerationRequest.java`](../app/src/main/java/com/project/imagegeneration/domain/model/GenerationRequest.java) | Everything the user chose for one image |
+| [`domain/model/GenerationResult.java`](../app/src/main/java/com/project/imagegeneration/domain/model/GenerationResult.java) | A finished image as the server returned it |
+| [`domain/model/GoogleAccount.java`](../app/src/main/java/com/project/imagegeneration/domain/model/GoogleAccount.java) | What Google hands the app after the user picks an account |
+| [`domain/model/HistoryItem.java`](../app/src/main/java/com/project/imagegeneration/domain/model/HistoryItem.java) | One of the user's generated images, as the server keeps it |
+| [`domain/model/Idea.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Idea.java) | A prompt to start from |
+| [`domain/model/ImageStyle.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ImageStyle.java) | The look of a generated image |
+| [`domain/model/ModelCatalog.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ModelCatalog.java) | The models the server offers right now, and what it can do with recordings |
+| [`domain/model/PublicImage.java`](../app/src/main/java/com/project/imagegeneration/domain/model/PublicImage.java) | An image someone shared in Explore, with the prompt that made it |
+| [`domain/model/ReportedImage.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ReportedImage.java) | A shared image the user reported |
+| [`domain/model/Theme.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Theme.java) | What an idea is about |
+| [`domain/model/User.java`](../app/src/main/java/com/project/imagegeneration/domain/model/User.java) | The signed-in user |
 
 ## Domain: repository interfaces
 
-In `mobile/app/src/main/java/com/project/imagegeneration/domain/repository/`:
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`AuthRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/AuthRepository.java) | Sign up, log in, reset password, edit profile, sign out |
-| [`IdeaRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/IdeaRepository.java) | The prompt ideas |
-| [`ImageRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/ImageRepository.java) | Generating images and loading the history |
-| [`LibraryRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/LibraryRepository.java) | Images and saved ideas of the signed in user |
+| [`domain/repository/AuthRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/AuthRepository.java) | The signed in user |
+| [`domain/repository/FeedRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/FeedRepository.java) | Explore: images people shared, with their prompts |
+| [`domain/repository/IdeaRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/IdeaRepository.java) | Where the ideas come from |
+| [`domain/repository/ImageRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/ImageRepository.java) | Making images on the server |
+| [`domain/repository/LibraryRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/LibraryRepository.java) | The signed in user's library: their images, hearts and saved ideas |
 
 ## Domain: use cases
 
-In `mobile/app/src/main/java/com/project/imagegeneration/domain/usecase/`:
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`GenerateFromAudioUseCase.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/GenerateFromAudioUseCase.java) | Checks that the recording exists, then sends it |
-| [`GenerateFromTextUseCase.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/GenerateFromTextUseCase.java) | Checks that the prompt isn't empty, then sends it |
-| [`GetHistoryUseCase.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/GetHistoryUseCase.java) | Loads the history from the server |
+| [`domain/usecase/CreationStats.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/CreationStats.java) | Numbers about what the user made, for the stats screen |
+| [`domain/usecase/DailyIdeas.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/DailyIdeas.java) | Picks the prompt of the day: the same all day on every phone, and never the same two days running |
+| [`domain/usecase/GenerateFromAudioUseCase.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/GenerateFromAudioUseCase.java) | Makes an image from a recording |
+| [`domain/usecase/GenerateFromTextUseCase.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/GenerateFromTextUseCase.java) | Makes an image from a prompt, after checking it isn't empty |
 
-## Data: server
+## Data: server and sign-in
 
-In `mobile/app/src/main/java/com/project/imagegeneration/data/`:
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`api/ApiClient.java`](../app/src/main/java/com/project/imagegeneration/data/api/ApiClient.java) | Sets up Retrofit, time limits and the request log |
-| [`api/ApiService.java`](../app/src/main/java/com/project/imagegeneration/data/api/ApiService.java) | The four endpoints |
-| [`model/GenerationResponseDto.java`](../app/src/main/java/com/project/imagegeneration/data/model/GenerationResponseDto.java) | A generation as the server sends it |
-| [`model/HistoryResponseDto.java`](../app/src/main/java/com/project/imagegeneration/data/model/HistoryResponseDto.java) | The history as the server sends it |
-| [`model/TextPromptDto.java`](../app/src/main/java/com/project/imagegeneration/data/model/TextPromptDto.java) | The body of a typed prompt |
-| [`repository/ImageRepositoryImpl.java`](../app/src/main/java/com/project/imagegeneration/data/repository/ImageRepositoryImpl.java) | Sends prompts, polls for the result and turns errors into messages |
+| [`data/api/ApiClient.java`](../app/src/main/java/com/project/imagegeneration/data/api/ApiClient.java) | Builds the connection to the server, again whenever its address changes in Settings |
+| [`data/api/ApiErrors.java`](../app/src/main/java/com/project/imagegeneration/data/api/ApiErrors.java) | Turns failed requests into sentences for the user |
+| [`data/api/ApiService.java`](../app/src/main/java/com/project/imagegeneration/data/api/ApiService.java) | Every request to the Media Hub server |
+| [`data/api/DevServer.java`](../app/src/main/java/com/project/imagegeneration/data/api/DevServer.java) | Debug builds: finds the computer that runs the server, so a phone needs no address set up |
+| [`data/api/Mappers.java`](../app/src/main/java/com/project/imagegeneration/data/api/Mappers.java) | Turns the server's answers into the app's own models |
+| [`data/api/SessionEvents.java`](../app/src/main/java/com/project/imagegeneration/data/api/SessionEvents.java) | Tells the screens when the server ended the session, so the user can log in again |
+| [`data/auth/GoogleSignIn.java`](../app/src/main/java/com/project/imagegeneration/data/auth/GoogleSignIn.java) | Sign in with Google, through Android's Credential Manager |
+| [`data/auth/SupabaseClient.java`](../app/src/main/java/com/project/imagegeneration/data/auth/SupabaseClient.java) | Supabase Auth, for signing in and for new access tokens |
+| [`data/auth/SupabaseService.java`](../app/src/main/java/com/project/imagegeneration/data/auth/SupabaseService.java) | The few Supabase Auth requests the app makes |
+| [`data/auth/TestSignIn.java`](../app/src/main/java/com/project/imagegeneration/data/auth/TestSignIn.java) | "Continue as test user" in debug builds: the server signs in a test user of its own, with no Supabase or Google |
+| [`data/model/ApiDtos.java`](../app/src/main/java/com/project/imagegeneration/data/model/ApiDtos.java) | Bodies and answers of the Media Hub server, as docs/api.md describes them |
+| [`data/model/SupabaseDtos.java`](../app/src/main/java/com/project/imagegeneration/data/model/SupabaseDtos.java) | Bodies and answers of Supabase Auth (GoTrue) |
+| [`data/repository/ImageRepositoryImpl.java`](../app/src/main/java/com/project/imagegeneration/data/repository/ImageRepositoryImpl.java) | Images from the Media Hub server |
+| [`data/repository/RemoteFeedRepository.java`](../app/src/main/java/com/project/imagegeneration/data/repository/RemoteFeedRepository.java) | Explore, from the server's /api/feed |
+| [`data/repository/RemoteLibraryRepository.java`](../app/src/main/java/com/project/imagegeneration/data/repository/RemoteLibraryRepository.java) | The library as the server keeps it |
+| [`data/repository/SupabaseAuthRepository.java`](../app/src/main/java/com/project/imagegeneration/data/repository/SupabaseAuthRepository.java) | Accounts are Supabase Auth users |
 
 ## Data: on the phone
 
-In `mobile/app/src/main/java/com/project/imagegeneration/data/`:
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`local/AppPreferences.java`](../app/src/main/java/com/project/imagegeneration/data/local/AppPreferences.java) | Whether the first start is done, and dark mode |
-| [`local/LocalAuthRepository.java`](../app/src/main/java/com/project/imagegeneration/data/local/LocalAuthRepository.java) | Accounts that exist only on this phone, until the server has them |
-| [`local/LocalIdeaRepository.java`](../app/src/main/java/com/project/imagegeneration/data/local/LocalIdeaRepository.java) | The twelve ideas that come with the app |
-| [`local/LocalLibraryRepository.java`](../app/src/main/java/com/project/imagegeneration/data/local/LocalLibraryRepository.java) | Images and saved ideas, separate for each account |
-| [`local/PasswordHasher.java`](../app/src/main/java/com/project/imagegeneration/data/local/PasswordHasher.java) | Salted PBKDF2 password hashes |
-| [`audio/AudioPlayer.java`](../app/src/main/java/com/project/imagegeneration/data/audio/AudioPlayer.java) | Plays a recording back |
-| [`audio/AudioRecorder.java`](../app/src/main/java/com/project/imagegeneration/data/audio/AudioRecorder.java) | Records a voice prompt of up to 60 seconds |
-| [`media/ImageExporter.java`](../app/src/main/java/com/project/imagegeneration/data/media/ImageExporter.java) | Copies an image to the photos, or to a file for sharing |
+| [`data/audio/AudioPlayer.java`](../app/src/main/java/com/project/imagegeneration/data/audio/AudioPlayer.java) | Plays a voice prompt back before it is sent |
+| [`data/audio/AudioRecorder.java`](../app/src/main/java/com/project/imagegeneration/data/audio/AudioRecorder.java) | Records a voice prompt to an `.m4a` file, up to a minute |
+| [`data/local/AppPreferences.java`](../app/src/main/java/com/project/imagegeneration/data/local/AppPreferences.java) | Settings of the app, the same for every account on the phone |
+| [`data/local/LocalIdeaRepository.java`](../app/src/main/java/com/project/imagegeneration/data/local/LocalIdeaRepository.java) | The prompt ideas that come with the app |
+| [`data/local/TokenStore.java`](../app/src/main/java/com/project/imagegeneration/data/local/TokenStore.java) | The session: the access token sent to the server, the refresh token that gets a new one, when the access token runs out, and the user |
+| [`data/media/ImageExporter.java`](../app/src/main/java/com/project/imagegeneration/data/media/ImageExporter.java) | Copies a downloaded image to the photo gallery or to a file other apps can open |
+| [`data/media/ImageFiles.java`](../app/src/main/java/com/project/imagegeneration/data/media/ImageFiles.java) | Gets the original file of a generated image, from Glide's cache when it was shown already |
+| [`data/speech/SpeechToText.java`](../app/src/main/java/com/project/imagegeneration/data/speech/SpeechToText.java) | Turns speech into text on the phone with Android's speech recognizer, showing the words while they are spoken |
 
 ## Presentation: state and view models
 
-In `mobile/app/src/main/java/com/project/imagegeneration/presentation/`:
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`state/UiState.java`](../app/src/main/java/com/project/imagegeneration/presentation/state/UiState.java) | Idle, loading, success or error |
-| [`viewmodel/AuthViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/AuthViewModel.java) | Runs account actions |
-| [`viewmodel/HistoryViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/HistoryViewModel.java) | The gallery and its refresh from the server |
-| [`viewmodel/IdeasViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/IdeasViewModel.java) | Search text, theme and results in Explore |
-| [`viewmodel/ImageGenerationViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/ImageGenerationViewModel.java) | Prompt, style, recording and the image being made |
+| [`presentation/state/UiState.java`](../app/src/main/java/com/project/imagegeneration/presentation/state/UiState.java) | Loading, success or error, with a value or a message |
+| [`presentation/viewmodel/ActivityViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/ActivityViewModel.java) | Hearts other people gave the user's images, a page at a time |
+| [`presentation/viewmodel/AuthViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/AuthViewModel.java) | Signing in with Google or as the test user |
+| [`presentation/viewmodel/FeedViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/FeedViewModel.java) | Images people shared, a page at a time |
+| [`presentation/viewmodel/HistoryViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/HistoryViewModel.java) | Shows the copy of the library on the phone at once, then brings it up to date from the server |
+| [`presentation/viewmodel/IdeasViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/IdeasViewModel.java) | The ideas in Explore: search and theme |
+| [`presentation/viewmodel/ImageGenerationViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/ImageGenerationViewModel.java) | Shared by the whole activity, so an image keeps generating, and the prompt stays, while the user looks around |
+| [`presentation/viewmodel/ReportedViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/ReportedViewModel.java) | The shared images the user reported, and taking reports back |
 
 ## Presentation: lists
 
-In `mobile/app/src/main/java/com/project/imagegeneration/presentation/adapter/`:
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`CreationAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/CreationAdapter.java) | Images in Gallery and on Home |
-| [`IdeaAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/IdeaAdapter.java) | Ideas in Explore, Saved ideas and on Home |
-| [`StyleAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/StyleAdapter.java) | Style tiles on Home |
+| [`presentation/adapter/ActivityAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/ActivityAdapter.java) | Hearts other people gave the user's images |
+| [`presentation/adapter/CreationAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/CreationAdapter.java) | Generated images |
+| [`presentation/adapter/FeedAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/FeedAdapter.java) | Images people shared, in two columns, each as tall as its shape |
+| [`presentation/adapter/IdeaAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/IdeaAdapter.java) | Idea tiles |
+| [`presentation/adapter/ModelAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/ModelAdapter.java) | The models the server offers, with the chosen one marked |
+| [`presentation/adapter/PromptAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/PromptAdapter.java) | Prompts used before, each with how often it was used and its last image |
+| [`presentation/adapter/ReportedAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/ReportedAdapter.java) | The shared images the user reported, each with a button to show it in Explore again |
+| [`presentation/adapter/StyleAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/StyleAdapter.java) | The styles side by side |
+| [`presentation/adapter/StyleCardAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/StyleCardAdapter.java) | Every style as a card with a picture of the look and a line about it |
+
+## Presentation: custom views
+
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
+
+| File | What it is |
+| --- | --- |
+| [`presentation/widget/ArtWallView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/ArtWallView.java) | Columns of pictures that slowly drift up and down, behind the first welcome page |
+| [`presentation/widget/AvatarView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/AvatarView.java) | A round avatar in a brand ring: the Google profile picture, or the initials until there is one |
+| [`presentation/widget/MagicLoaderView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/MagicLoaderView.java) | The canvas an image is "painted" on while the server makes it: a mosaic of brand coloured tiles that light up in slow waves, as if the picture were being put together piece by piece |
+| [`presentation/widget/PageDotsView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/PageDotsView.java) | Page dots where the current one stretches into a pill, following the finger while pages are swiped |
+| [`presentation/widget/RatioFrameLayout.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/RatioFrameLayout.java) | A frame with a fixed shape |
+| [`presentation/widget/RatioImageView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/RatioImageView.java) | An image that takes its height from its width, so the grid keeps its shape before the picture arrives |
+| [`presentation/widget/VoiceOrbView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/VoiceOrbView.java) | A brand coloured orb that breathes while it waits |
+| [`presentation/widget/ZoomImageView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/ZoomImageView.java) | An image that can be pinched, dragged and double tapped to zoom |
 
 ## Presentation: screens
 
-In `mobile/app/src/main/java/com/project/imagegeneration/presentation/view/`:
+In `mobile/app/src/main/java/com/project/imagegeneration/`:
 
 | File | What it is |
 | --- | --- |
-| [`MainActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/MainActivity.java) | Hosts everything after logging in: tabs, menu, back button, result messages |
-| [`Navigator.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Navigator.java) | How fragments move around the app |
-| [`Ui.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Ui.java) | Space for system bars, title bars, empty screens, messages, form checks |
-| [`splash/SplashActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/splash/SplashActivity.java) | Plays the animation and decides where to go |
-| [`onboarding/OnboardingActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/onboarding/OnboardingActivity.java) | Welcome screen |
-| [`intro/IntroActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/intro/IntroActivity.java) | How it works, on the first start or later |
-| [`intro/IntroPageAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/intro/IntroPageAdapter.java) | The three pages |
-| [`legal/LegalActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/legal/LegalActivity.java) | Privacy policy or terms |
-| [`auth/AuthActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/auth/AuthActivity.java) | Hosts the account screens |
-| [`auth/SignUpFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/auth/SignUpFragment.java) | Sign up |
-| [`auth/SignInFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/auth/SignInFragment.java) | Log in |
-| [`auth/ForgotPasswordFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/auth/ForgotPasswordFragment.java) | Reset password |
-| [`home/HomeFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/home/HomeFragment.java) | Home tab |
-| [`ideas/ExploreFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/ExploreFragment.java) | Explore tab: ideas with search and themes |
-| [`ideas/IdeaFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/IdeaFragment.java) | One idea, to use, copy or save |
-| [`ideas/SavedIdeasFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/SavedIdeasFragment.java) | Saved ideas |
-| [`create/CreateFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/CreateFragment.java) | Create tab: type it, say it, and wait for the image |
-| [`creations/CreationFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/creations/CreationFragment.java) | One image, to save, share, remove or try again |
-| [`creations/GalleryFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/creations/GalleryFragment.java) | Gallery tab |
-| [`profile/ProfileFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/profile/ProfileFragment.java) | Profile tab |
-| [`profile/EditProfileFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/profile/EditProfileFragment.java) | Name and password |
-| [`settings/SettingsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/settings/SettingsFragment.java) | Settings |
-| [`about/AboutFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/about/AboutFragment.java) | About & help |
+| [`presentation/view/MainActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/MainActivity.java) | Hosts everything after signing in: the tabs, the screens opened on top, the side menu |
+| [`presentation/view/Motion.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Motion.java) | How screens move, following Material motion: tabs fade through each other, screens opened on top slide in from the side, and an image grows out of its card into its own screen |
+| [`presentation/view/NavBarMotion.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/NavBarMotion.java) | Moves the bottom bar between tabs: a pill slides behind the open tab, stretching as it goes, and the icon it lands on gives a small bounce |
+| [`presentation/view/Navigator.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Navigator.java) | Lets fragments move around the app without knowing about the activity |
+| [`presentation/view/Notifications.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Notifications.java) | Tells the user about an image that finished while the app was in the background |
+| [`presentation/view/Rows.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Rows.java) | Fills in the rows of the profile and settings cards |
+| [`presentation/view/Ui.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Ui.java) | Helpers that many screens share |
+| [`presentation/view/about/AboutFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/about/AboutFragment.java) | What the app is, and answers to common questions |
+| [`presentation/view/activity/ActivityFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/activity/ActivityFragment.java) | Who gave the user's images a heart, newest first |
+| [`presentation/view/auth/AuthActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/auth/AuthActivity.java) | Sign in with Google, the only way into the app |
+| [`presentation/view/create/CreateFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/CreateFragment.java) | Write or say what to see, choose a style and a shape, and make the image |
+| [`presentation/view/create/ModelSheet.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/ModelSheet.java) | Picks the model that makes the next image, from the ones the server offers right now |
+| [`presentation/view/create/PromptBuilderFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/PromptBuilderFragment.java) | Helps write a prompt: the user says what is in the picture and picks a few words for the place, the light, the mood and so on |
+| [`presentation/view/create/VoiceSheet.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/VoiceSheet.java) | Listens to a spoken prompt |
+| [`presentation/view/creations/CreationFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/creations/CreationFragment.java) | One generated image, right after it was made or from the gallery |
+| [`presentation/view/creations/GalleryFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/creations/GalleryFragment.java) | Every image the user made, newest first, with filters and search |
+| [`presentation/view/creations/ViewerDialog.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/creations/ViewerDialog.java) | The image on its own, full screen, to pinch and zoom |
+| [`presentation/view/explore/CreatorFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/explore/CreatorFragment.java) | Someone who shares images: their name, their counts, and everything they shared, newest first |
+| [`presentation/view/explore/PublicImageFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/explore/PublicImageFragment.java) | An image someone shared, with the prompt that made it |
+| [`presentation/view/explore/ReportedFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/explore/ReportedFragment.java) | The shared images the user reported |
+| [`presentation/view/home/HomeFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/home/HomeFragment.java) | Where the app opens: a prompt bar, four ways to start, the prompt of the day, styles, recent images and ideas |
+| [`presentation/view/ideas/ExploreFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/ExploreFragment.java) | What people make: images they shared, with the prompts that made them, newest or most loved first, and the ones the user gave a heart |
+| [`presentation/view/ideas/IdeaFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/IdeaFragment.java) | One prompt idea, ready to be used, copied or saved for later |
+| [`presentation/view/ideas/SavedIdeasFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/SavedIdeasFragment.java) | The ideas the user kept with the heart |
+| [`presentation/view/legal/LegalActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/legal/LegalActivity.java) | Privacy policy or terms |
+| [`presentation/view/models/ModelsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/models/ModelsFragment.java) | Every model the server offers, with what each is good at, who runs it, how fast it is and the shapes it makes |
+| [`presentation/view/onboarding/OnboardingActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/onboarding/OnboardingActivity.java) | What the app does, in three pages |
+| [`presentation/view/profile/EditProfileFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/profile/EditProfileFragment.java) | Changes the name shown in the app, or deletes the account |
+| [`presentation/view/profile/ProfileFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/profile/ProfileFragment.java) | The account, a count of what was made, and the way to settings and help |
+| [`presentation/view/prompts/PromptsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/prompts/PromptsFragment.java) | Every prompt used before, newest first |
+| [`presentation/view/settings/SettingsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/settings/SettingsFragment.java) | How the app looks and makes images, storage, and the server address in development builds |
+| [`presentation/view/splash/SplashActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/splash/SplashActivity.java) | The robot grows in, the name follows, then the right first screen opens |
+| [`presentation/view/styles/StylesFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/styles/StylesFragment.java) | Every style with a picture and a line about the look |
+| [`presentation/view/tools/DailyPromptFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/DailyPromptFragment.java) | A new idea every day, the same for everyone, with the ones from the past week below it |
+| [`presentation/view/tools/ShapesFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/ShapesFragment.java) | Every shape an image can have, drawn to scale, with what each one suits |
+| [`presentation/view/tools/StatsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/StatsFragment.java) | What the user made, how, and in which styles and shapes |
+| [`presentation/view/tools/TipsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/TipsFragment.java) | Small changes that make better images, each with a weak prompt, a better one, and a way to try it |
+| [`presentation/view/tools/ToolsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/ToolsFragment.java) | The Tools tab: helpers for writing prompts, the library, and ideas, as a grid of cards |
 
 ## Layouts
 
+In `mobile/app/src/main/res/`. `activity_*` and `fragment_*` are screens, `item_*` list rows, `sheet_*` bottom sheets, `dialog_*` dialogs and `view_*` parts used in several places.
+
+| File | What it is |
+| --- | --- |
+| [`layout/activity_auth.xml`](../app/src/main/res/layout/activity_auth.xml) | Used by `AuthActivity` |
+| [`layout/activity_legal.xml`](../app/src/main/res/layout/activity_legal.xml) | Used by `LegalActivity` |
+| [`layout/activity_main.xml`](../app/src/main/res/layout/activity_main.xml) | Used by `MainActivity`, `NavBarMotion` |
+| [`layout/activity_onboarding.xml`](../app/src/main/res/layout/activity_onboarding.xml) | Used by `OnboardingActivity` |
+| [`layout/activity_splash.xml`](../app/src/main/res/layout/activity_splash.xml) | Used by `SplashActivity` |
+| [`layout/dialog_viewer.xml`](../app/src/main/res/layout/dialog_viewer.xml) | Used by `ViewerDialog` |
+| [`layout/fragment_about.xml`](../app/src/main/res/layout/fragment_about.xml) | Used by `AboutFragment` |
+| [`layout/fragment_activity.xml`](../app/src/main/res/layout/fragment_activity.xml) | Used by `ActivityFragment` |
+| [`layout/fragment_create.xml`](../app/src/main/res/layout/fragment_create.xml) | Used by `CreateFragment` |
+| [`layout/fragment_creation.xml`](../app/src/main/res/layout/fragment_creation.xml) | Used by `CreationFragment` |
+| [`layout/fragment_creator.xml`](../app/src/main/res/layout/fragment_creator.xml) | Used by `CreatorFragment` |
+| [`layout/fragment_daily.xml`](../app/src/main/res/layout/fragment_daily.xml) | Used by `DailyPromptFragment` |
+| [`layout/fragment_edit_profile.xml`](../app/src/main/res/layout/fragment_edit_profile.xml) | Used by `EditProfileFragment` |
+| [`layout/fragment_explore.xml`](../app/src/main/res/layout/fragment_explore.xml) | Used by `ExploreFragment` |
+| [`layout/fragment_gallery.xml`](../app/src/main/res/layout/fragment_gallery.xml) | Used by `GalleryFragment` |
+| [`layout/fragment_home.xml`](../app/src/main/res/layout/fragment_home.xml) | Used by `HomeFragment` |
+| [`layout/fragment_idea.xml`](../app/src/main/res/layout/fragment_idea.xml) | Used by `IdeaFragment` |
+| [`layout/fragment_models.xml`](../app/src/main/res/layout/fragment_models.xml) | Used by `ModelsFragment` |
+| [`layout/fragment_profile.xml`](../app/src/main/res/layout/fragment_profile.xml) | Used by `ProfileFragment` |
+| [`layout/fragment_prompt_builder.xml`](../app/src/main/res/layout/fragment_prompt_builder.xml) | Used by `PromptBuilderFragment` |
+| [`layout/fragment_prompts.xml`](../app/src/main/res/layout/fragment_prompts.xml) | Used by `PromptsFragment` |
+| [`layout/fragment_public_image.xml`](../app/src/main/res/layout/fragment_public_image.xml) | Used by `PublicImageFragment` |
+| [`layout/fragment_reported.xml`](../app/src/main/res/layout/fragment_reported.xml) | Used by `ReportedFragment` |
+| [`layout/fragment_saved_ideas.xml`](../app/src/main/res/layout/fragment_saved_ideas.xml) | Used by `SavedIdeasFragment` |
+| [`layout/fragment_settings.xml`](../app/src/main/res/layout/fragment_settings.xml) | Used by `SettingsFragment` |
+| [`layout/fragment_shapes.xml`](../app/src/main/res/layout/fragment_shapes.xml) | Used by `ShapesFragment` |
+| [`layout/fragment_stats.xml`](../app/src/main/res/layout/fragment_stats.xml) | Used by `StatsFragment` |
+| [`layout/fragment_styles.xml`](../app/src/main/res/layout/fragment_styles.xml) | Used by `StylesFragment` |
+| [`layout/fragment_tips.xml`](../app/src/main/res/layout/fragment_tips.xml) | Used by `TipsFragment` |
+| [`layout/fragment_tools.xml`](../app/src/main/res/layout/fragment_tools.xml) | Used by `ToolsFragment` |
+| [`layout/item_activity.xml`](../app/src/main/res/layout/item_activity.xml) | Used by `ActivityAdapter` |
+| [`layout/item_creation.xml`](../app/src/main/res/layout/item_creation.xml) | Used by `CreationAdapter` |
+| [`layout/item_creation_pending.xml`](../app/src/main/res/layout/item_creation_pending.xml) | Used by `CreationAdapter` |
+| [`layout/item_creation_small.xml`](../app/src/main/res/layout/item_creation_small.xml) | Used by `CreationAdapter` |
+| [`layout/item_creator_header.xml`](../app/src/main/res/layout/item_creator_header.xml) | Used by `CreatorFragment` |
+| [`layout/item_daily.xml`](../app/src/main/res/layout/item_daily.xml) | Used by `DailyPromptFragment` |
+| [`layout/item_faq.xml`](../app/src/main/res/layout/item_faq.xml) | Used by `AboutFragment` |
+| [`layout/item_feed.xml`](../app/src/main/res/layout/item_feed.xml) | Used by `FeedAdapter` |
+| [`layout/item_feed_footer.xml`](../app/src/main/res/layout/item_feed_footer.xml) | Used by `FeedAdapter` |
+| [`layout/item_idea.xml`](../app/src/main/res/layout/item_idea.xml) | Used by `IdeaAdapter` |
+| [`layout/item_model.xml`](../app/src/main/res/layout/item_model.xml) | Used by `ModelAdapter` |
+| [`layout/item_onboarding.xml`](../app/src/main/res/layout/item_onboarding.xml) | Used by `OnboardingActivity` |
+| [`layout/item_prompt.xml`](../app/src/main/res/layout/item_prompt.xml) | Used by `PromptAdapter` |
+| [`layout/item_reported.xml`](../app/src/main/res/layout/item_reported.xml) | Used by `ReportedAdapter` |
+| [`layout/item_shape.xml`](../app/src/main/res/layout/item_shape.xml) | Used by `ShapesFragment` |
+| [`layout/item_stat_bar.xml`](../app/src/main/res/layout/item_stat_bar.xml) | Used by `StatsFragment` |
+| [`layout/item_style.xml`](../app/src/main/res/layout/item_style.xml) | Used by `StyleAdapter` |
+| [`layout/item_style_card.xml`](../app/src/main/res/layout/item_style_card.xml) | Used by `StyleCardAdapter` |
+| [`layout/item_tip.xml`](../app/src/main/res/layout/item_tip.xml) | Used by `TipsFragment` |
+| [`layout/item_tool.xml`](../app/src/main/res/layout/item_tool.xml) | Used by `ToolsFragment` |
+| [`layout/item_week_day.xml`](../app/src/main/res/layout/item_week_day.xml) | Used by `StatsFragment` |
+| [`layout/sheet_models.xml`](../app/src/main/res/layout/sheet_models.xml) | Used by `ModelSheet` |
+| [`layout/sheet_voice.xml`](../app/src/main/res/layout/sheet_voice.xml) | Used by `VoiceSheet` |
+| [`layout/view_action.xml`](../app/src/main/res/layout/view_action.xml) | Used by `CreationFragment`, `PublicImageFragment` |
+| [`layout/view_chip.xml`](../app/src/main/res/layout/view_chip.xml) | Used by `CreateFragment`, `ExploreFragment`, `GalleryFragment`, `PromptBuilderFragment` |
+| [`layout/view_detail_chip.xml`](../app/src/main/res/layout/view_detail_chip.xml) | Used by `CreationFragment`, `DailyPromptFragment`, `IdeaFragment`, `PublicImageFragment`, `StatsFragment` |
+| [`layout/view_drawer_header.xml`](../app/src/main/res/layout/view_drawer_header.xml) | Used by `MainActivity` |
+| [`layout/view_empty.xml`](../app/src/main/res/layout/view_empty.xml) | Used by `Ui` |
+| [`layout/view_header.xml`](../app/src/main/res/layout/view_header.xml) | Used by `Ui` |
+| [`layout/view_quick_action.xml`](../app/src/main/res/layout/view_quick_action.xml) | Used by `HomeFragment` |
+| [`layout/view_search.xml`](../app/src/main/res/layout/view_search.xml) | Included in `fragment_explore.xml`, `fragment_gallery.xml`, `fragment_prompts.xml` |
+| [`layout/view_section.xml`](../app/src/main/res/layout/view_section.xml) | Used by `HomeFragment` |
+| [`layout/view_setting_row.xml`](../app/src/main/res/layout/view_setting_row.xml) | Used by `Rows` |
+| [`layout/view_style_tile.xml`](../app/src/main/res/layout/view_style_tile.xml) | Used by `OnboardingActivity` |
+
+## Other resources
+
 In `mobile/app/src/main/res/`:
 
 | File | What it is |
 | --- | --- |
-| [`layout/activity_auth.xml`](../app/src/main/res/layout/activity_auth.xml) | Empty frame for the account screens |
-| [`layout/activity_intro.xml`](../app/src/main/res/layout/activity_intro.xml) | How it works, around the pages |
-| [`layout/activity_legal.xml`](../app/src/main/res/layout/activity_legal.xml) | Privacy policy and terms |
-| [`layout/activity_main.xml`](../app/src/main/res/layout/activity_main.xml) | Tab bar, menu and the frame for the screens |
-| [`layout/activity_onboarding.xml`](../app/src/main/res/layout/activity_onboarding.xml) | Welcome |
-| [`layout/activity_splash.xml`](../app/src/main/res/layout/activity_splash.xml) | Splash |
-| [`layout/fragment_about.xml`](../app/src/main/res/layout/fragment_about.xml) | About & help |
-| [`layout/fragment_create.xml`](../app/src/main/res/layout/fragment_create.xml) | Create, with typing, speaking and waiting |
-| [`layout/fragment_creation.xml`](../app/src/main/res/layout/fragment_creation.xml) | One image |
-| [`layout/fragment_edit_profile.xml`](../app/src/main/res/layout/fragment_edit_profile.xml) | Edit profile |
-| [`layout/fragment_explore.xml`](../app/src/main/res/layout/fragment_explore.xml) | Explore |
-| [`layout/fragment_forgot_password.xml`](../app/src/main/res/layout/fragment_forgot_password.xml) | Reset password |
-| [`layout/fragment_gallery.xml`](../app/src/main/res/layout/fragment_gallery.xml) | Gallery |
-| [`layout/fragment_home.xml`](../app/src/main/res/layout/fragment_home.xml) | Home |
-| [`layout/fragment_idea.xml`](../app/src/main/res/layout/fragment_idea.xml) | One idea |
-| [`layout/fragment_profile.xml`](../app/src/main/res/layout/fragment_profile.xml) | Profile |
-| [`layout/fragment_saved_ideas.xml`](../app/src/main/res/layout/fragment_saved_ideas.xml) | Saved ideas |
-| [`layout/fragment_settings.xml`](../app/src/main/res/layout/fragment_settings.xml) | Settings |
-| [`layout/fragment_sign_in.xml`](../app/src/main/res/layout/fragment_sign_in.xml) | Log in |
-| [`layout/fragment_sign_up.xml`](../app/src/main/res/layout/fragment_sign_up.xml) | Sign up |
-| [`layout/item_creation.xml`](../app/src/main/res/layout/item_creation.xml) | One image in a grid |
-| [`layout/item_idea.xml`](../app/src/main/res/layout/item_idea.xml) | One idea in a grid |
-| [`layout/item_intro.xml`](../app/src/main/res/layout/item_intro.xml) | One page of How it works |
-| [`layout-land/item_intro.xml`](../app/src/main/res/layout-land/item_intro.xml) | The same page in landscape |
-| [`layout/item_style.xml`](../app/src/main/res/layout/item_style.xml) | One style on Home |
-| [`layout/nav_header.xml`](../app/src/main/res/layout/nav_header.xml) | Top of the menu, with name and email |
-| [`layout/view_chip.xml`](../app/src/main/res/layout/view_chip.xml) | One chip for a theme, style or idea |
-| [`layout/view_empty.xml`](../app/src/main/res/layout/view_empty.xml) | Robot, text and button for empty screens |
-| [`layout/view_header.xml`](../app/src/main/res/layout/view_header.xml) | Title bar with back and one action |
-| [`layout/view_search_header.xml`](../app/src/main/res/layout/view_search_header.xml) | Menu button, text field and button, for Home and Explore |
-| [`menu/drawer_menu.xml`](../app/src/main/res/menu/drawer_menu.xml) | Entries of the menu |
-
-## Colours, text and styles
-
-In `mobile/app/src/main/res/`:
-
-| File | What it is |
-| --- | --- |
-| [`values/colors.xml`](../app/src/main/res/values/colors.xml) | Colours |
-| [`values-night/colors.xml`](../app/src/main/res/values-night/colors.xml) | Colours that change in dark mode |
-| [`values/strings.xml`](../app/src/main/res/values/strings.xml) | Every fixed text, the twelve prompts, the policy and the terms |
+| `drawable/bg_*` (45) | Backgrounds: cards, pills, circles, badges, bars, frames and fades: `bg_avatar`, `bg_badge`, `bg_badge_pill`, `bg_badge_round`, `bg_bar`, `bg_bar_soft`, `bg_bar_track`, `bg_bottom_panel`, `bg_card`, `bg_card_brand`, `bg_card_danger`, `bg_card_focused`, `bg_card_input`, `bg_circle`, `bg_circle_accent`, `bg_circle_brand`, `bg_circle_error`, `bg_circle_on_brand`, `bg_create_ring`, `bg_fade_bottom`, `bg_fade_top`, `bg_halo`, `bg_handle`, `bg_message_error`, `bg_message_info`, `bg_nav_floating`, `bg_nav_indicator`, `bg_option`, `bg_pill`, `bg_pill_accent`, `bg_pill_brand`, `bg_pill_on_brand`, `bg_prompt_bar`, `bg_quick_action`, `bg_reveal_ring`, `bg_scrim_bottom_rounded`, `bg_segment_track`, `bg_select_off`, `bg_selected_card`, `bg_shape_frame`, `bg_style_frame`, `bg_tile`, `bg_tile_selected`, `bg_tip_example`, `bg_tool_icon` |
+| `drawable/fg_*` (3) | Ripples drawn over cards, pills and images: `fg_card_ripple`, `fg_image_ripple`, `fg_pill_ripple` |
+| `drawable/divider_*` (2) | Lines between rows: `divider_full`, `divider_inset` |
+| `drawable/dot_*` (2) | Dots: `dot_brand`, `dot_soft` |
+| `drawable/ic_*` (63) | Icons, 24 dp unless the name says small: `ic_arrow_forward`, `ic_aspect`, `ic_back`, `ic_bell`, `ic_block`, `ic_bookmark`, `ic_calendar`, `ic_chart`, `ic_check`, `ic_check_small`, `ic_chevron`, `ic_close`, `ic_cloud`, `ic_cloud_off`, `ic_collapse`, `ic_copy`, `ic_delete`, `ic_document`, `ic_download`, `ic_edit`, `ic_expand`, `ic_explore`, `ic_flag`, `ic_flame`, `ic_fullscreen`, `ic_google`, `ic_heart`, `ic_heart_outline`, `ic_heart_small`, `ic_help`, `ic_history`, `ic_image`, `ic_info`, `ic_keyboard`, `ic_language`, `ic_launcher_background`, `ic_lightbulb`, `ic_lock`, `ic_logout`, `ic_magic`, `ic_mail`, `ic_menu`, `ic_mic`, `ic_mic_small`, `ic_model`, `ic_palette`, `ic_person`, `ic_photos`, `ic_play`, `ic_public`, `ic_refresh`, `ic_search`, `ic_select_all`, `ic_settings`, `ic_share`, `ic_shield`, `ic_shuffle`, `ic_sparkle`, `ic_stop`, `ic_sweep`, `ic_tune`, `ic_wallpaper`, `ic_wifi` |
+| `drawable/nav_*` (12) | Tab bar icons, outlined and filled, with the selector that switches them: `nav_explore`, `nav_explore_filled`, `nav_explore_outline`, `nav_gallery`, `nav_gallery_filled`, `nav_gallery_outline`, `nav_home`, `nav_home_filled`, `nav_home_outline`, `nav_tools`, `nav_tools_filled`, `nav_tools_outline` |
+| `drawable/ratio_*` (5) | Pictures of the five shapes: `ratio_16_9`, `ratio_1_1`, `ratio_3_4`, `ratio_4_3`, `ratio_9_16` |
+| `drawable/idea_*` (12) | Drawings for the twelve ideas: `idea_balloons`, `idea_coffee`, `idea_fox`, `idea_garden`, `idea_lighthouse`, `idea_moon`, `idea_neon`, `idea_planet`, `idea_ramen`, `idea_skycity`, `idea_treehouse`, `idea_whale` |
+| `drawable/image_*` (1) | Pictures in the app: `image_error` |
+| `drawable/splash_*` (1) | Splash screen icon: `splash_icon` |
+| `drawable/wordmark*` (1) | The app's name, drawn: `wordmark` |
+| `anim/` (6) | Animations for screens, steps and list items: `activity_enter.xml`, `activity_exit.xml`, `grid_rise.xml`, `item_rise.xml`, `step_in.xml`, `step_out.xml` |
+| `animator/` (1) | The press animation of buttons and cards: `press.xml` |
+| `color/` (13) | Colours that change with the state: selected, pressed, turned off: `button_primary.xml`, `button_primary_text.xml`, `chip_background.xml`, `chip_text.xml`, `drawer_item.xml`, `drawer_item_fill.xml`, `field_stroke.xml`, `nav_icon.xml`, `nav_label.xml`, `segment_background.xml`, `segment_text.xml`, `switch_thumb.xml`, `switch_track.xml` |
+| `font/` (5) | Fonts, downloaded from Google Fonts: `dm_sans.xml`, `dm_sans_bold.xml`, `poppins.xml`, `poppins_bold.xml`, `poppins_medium.xml` |
+| `menu/` (1) | Menus: `drawer.xml` |
+| `xml/` (3) | System rules: backups and the folder shared images come from: `backup_rules.xml`, `data_extraction_rules.xml`, `file_paths.xml` |
+| `values-night/` (1) | Colours for the dark theme: `colors.xml` |
+| `values-v28/` (1) | Styles for Android 9 and newer: `styles.xml` |
+| `values-v31/` (2) | Splash and styles for Android 12 and newer: `styles.xml`, `themes.xml` |
+| `drawable-nodpi/` (1) | Pictures that aren't scaled: `mediahub_logo.png` |
+| `drawable-xxxhdpi/` (1) | The launcher icon's front: `ic_launcher_foreground.png` |
+| [`values/arrays.xml`](../app/src/main/res/values/arrays.xml) | Lists used in settings |
+| [`values/attrs.xml`](../app/src/main/res/values/attrs.xml) | Attributes of the custom views |
+| [`values/colors.xml`](../app/src/main/res/values/colors.xml) | Colours for the light theme |
+| [`values/font_certs.xml`](../app/src/main/res/values/font_certs.xml) | Proves that the fonts come from Google Play services |
+| [`values/ids.xml`](../app/src/main/res/values/ids.xml) | IDs made in code |
+| [`values/preloaded_fonts.xml`](../app/src/main/res/values/preloaded_fonts.xml) | Fonts to load early |
+| [`values/strings.xml`](../app/src/main/res/values/strings.xml) | Every text, the twelve prompts, the policy and the terms |
 | [`values/styles.xml`](../app/src/main/res/values/styles.xml) | Styles of texts, buttons, fields, chips and rows |
 | [`values/themes.xml`](../app/src/main/res/values/themes.xml) | Theme of the app and of the splash |
-| [`values-v31/themes.xml`](../app/src/main/res/values-v31/themes.xml) | Splash theme for Android 12 and newer |
-| [`values/font_certs.xml`](../app/src/main/res/values/font_certs.xml) | Proves that the fonts come from Google Play services |
-| [`values/preloaded_fonts.xml`](../app/src/main/res/values/preloaded_fonts.xml) | Fonts to load early |
-| [`font/dm_sans.xml`](../app/src/main/res/font/dm_sans.xml) | DM Sans, regular |
-| [`font/dm_sans_bold.xml`](../app/src/main/res/font/dm_sans_bold.xml) | DM Sans, bold |
-| [`font/poppins.xml`](../app/src/main/res/font/poppins.xml) | Poppins, regular |
-| [`font/poppins_medium.xml`](../app/src/main/res/font/poppins_medium.xml) | Poppins, medium |
-| [`font/poppins_bold.xml`](../app/src/main/res/font/poppins_bold.xml) | Poppins, bold |
-| [`color/chip_background.xml`](../app/src/main/res/color/chip_background.xml) | Chip background, selected or not |
-| [`color/chip_text.xml`](../app/src/main/res/color/chip_text.xml) | Chip text, selected or not |
-| [`color/nav_icon.xml`](../app/src/main/res/color/nav_icon.xml) | Tab icon, selected or not |
-| [`color/nav_label.xml`](../app/src/main/res/color/nav_label.xml) | Tab label, selected or not |
-
-## Shapes
-
-In `mobile/app/src/main/res/drawable/`:
-
-| File | What it is |
-| --- | --- |
-| [`bg_banner.xml`](../app/src/main/res/drawable/bg_banner.xml) | Banner on Home |
-| [`bg_bottom_bar.xml`](../app/src/main/res/drawable/bg_bottom_bar.xml) | Tab bar |
-| [`bg_card_accent.xml`](../app/src/main/res/drawable/bg_card_accent.xml) | Back card on the log in screen |
-| [`bg_card_orange.xml`](../app/src/main/res/drawable/bg_card_orange.xml) | Front card on the log in screen |
-| [`bg_circle_black.xml`](../app/src/main/res/drawable/bg_circle_black.xml) | Round create button |
-| [`bg_circle_orange.xml`](../app/src/main/res/drawable/bg_circle_orange.xml) | Microphone button and badges |
-| [`bg_circle_yellow.xml`](../app/src/main/res/drawable/bg_circle_yellow.xml) | Avatar in Profile |
-| [`bg_header.xml`](../app/src/main/res/drawable/bg_header.xml) | Title bars |
-| [`bg_message.xml`](../app/src/main/res/drawable/bg_message.xml) | Errors and notices |
-| [`bg_search.xml`](../app/src/main/res/drawable/bg_search.xml) | Search field |
-| [`bg_sheet.xml`](../app/src/main/res/drawable/bg_sheet.xml) | Orange sheet with round top corners |
-| [`bg_surface_card.xml`](../app/src/main/res/drawable/bg_surface_card.xml) | Cards |
-| [`bg_tile.xml`](../app/src/main/res/drawable/bg_tile.xml) | Idea and style tiles |
-
-## Pictures
-
-In `mobile/app/src/main/res/`:
-
-| File | What it is |
-| --- | --- |
-| [`drawable-nodpi/mediahub_logo.png`](../app/src/main/res/drawable-nodpi/mediahub_logo.png) | The robot |
-| [`drawable/mediahub_splash.gif`](../app/src/main/res/drawable/mediahub_splash.gif) | Splash animation |
-| [`drawable/wordmark.xml`](../app/src/main/res/drawable/wordmark.xml) | "Media HUB" lettering |
-| [`drawable/paw.xml`](../app/src/main/res/drawable/paw.xml) | Paw in the corner of the first screens |
-| [`drawable/dots_1.xml`](../app/src/main/res/drawable/dots_1.xml) | Dots, first one active |
-| [`drawable/dots_2.xml`](../app/src/main/res/drawable/dots_2.xml) | Dots, second one active |
-| [`drawable/dots_3.xml`](../app/src/main/res/drawable/dots_3.xml) | Dots, third one active |
-| [`drawable/image_error.xml`](../app/src/main/res/drawable/image_error.xml) | Shown when an image can't be loaded |
-| [`drawable/intro_type.xml`](../app/src/main/res/drawable/intro_type.xml) | How it works, first page |
-| [`drawable/intro_say.xml`](../app/src/main/res/drawable/intro_say.xml) | How it works, second page |
-| [`drawable/intro_see.xml`](../app/src/main/res/drawable/intro_see.xml) | How it works, third page |
-| [`drawable/idea_balloons.xml`](../app/src/main/res/drawable/idea_balloons.xml) | Idea "Hot air balloons" |
-| [`drawable/idea_coffee.xml`](../app/src/main/res/drawable/idea_coffee.xml) | Idea "Highland coffee" |
-| [`drawable/idea_fox.xml`](../app/src/main/res/drawable/idea_fox.xml) | Idea "Reading fox" |
-| [`drawable/idea_garden.xml`](../app/src/main/res/drawable/idea_garden.xml) | Idea "Rooftop garden" |
-| [`drawable/idea_lighthouse.xml`](../app/src/main/res/drawable/idea_lighthouse.xml) | Idea "Lighthouse" |
-| [`drawable/idea_moon.xml`](../app/src/main/res/drawable/idea_moon.xml) | Idea "Moon fishing" |
-| [`drawable/idea_neon.xml`](../app/src/main/res/drawable/idea_neon.xml) | Idea "Neon rain" |
-| [`drawable/idea_planet.xml`](../app/src/main/res/drawable/idea_planet.xml) | Idea "Ringed planet" |
-| [`drawable/idea_ramen.xml`](../app/src/main/res/drawable/idea_ramen.xml) | Idea "Midnight ramen" |
-| [`drawable/idea_skycity.xml`](../app/src/main/res/drawable/idea_skycity.xml) | Idea "Sky city" |
-| [`drawable/idea_treehouse.xml`](../app/src/main/res/drawable/idea_treehouse.xml) | Idea "Treehouse" |
-| [`drawable/idea_whale.xml`](../app/src/main/res/drawable/idea_whale.xml) | Idea "Star whale" |
-
-## Icons
-
-In `mobile/app/src/main/res/drawable/`:
-
-| File | What it is |
-| --- | --- |
-| [`style_3d.xml`](../app/src/main/res/drawable/style_3d.xml) | Style "3D" |
-| [`style_comic.xml`](../app/src/main/res/drawable/style_comic.xml) | Style "Comic" |
-| [`style_illustration.xml`](../app/src/main/res/drawable/style_illustration.xml) | Style "Illustration" |
-| [`style_photo.xml`](../app/src/main/res/drawable/style_photo.xml) | Style "Photo" |
-| [`style_pixel.xml`](../app/src/main/res/drawable/style_pixel.xml) | Style "Pixel art" |
-| [`style_watercolor.xml`](../app/src/main/res/drawable/style_watercolor.xml) | Style "Watercolor" |
-| [`ic_back.xml`](../app/src/main/res/drawable/ic_back.xml) | Back |
-| [`ic_chevron.xml`](../app/src/main/res/drawable/ic_chevron.xml) | Arrow at the end of a row |
-| [`ic_copy.xml`](../app/src/main/res/drawable/ic_copy.xml) | Copy prompt |
-| [`ic_delete.xml`](../app/src/main/res/drawable/ic_delete.xml) | Remove an image, clear the gallery |
-| [`ic_document.xml`](../app/src/main/res/drawable/ic_document.xml) | Terms of service |
-| [`ic_download.xml`](../app/src/main/res/drawable/ic_download.xml) | Save an image |
-| [`ic_edit.xml`](../app/src/main/res/drawable/ic_edit.xml) | Type it, edit profile, style "Sketch" |
-| [`ic_explore.xml`](../app/src/main/res/drawable/ic_explore.xml) | Explore tab |
-| [`ic_heart.xml`](../app/src/main/res/drawable/ic_heart.xml) | Saved idea |
-| [`ic_heart_outline.xml`](../app/src/main/res/drawable/ic_heart_outline.xml) | Idea that isn't saved |
-| [`ic_help.xml`](../app/src/main/res/drawable/ic_help.xml) | How it works |
-| [`ic_home.xml`](../app/src/main/res/drawable/ic_home.xml) | Home tab |
-| [`ic_image.xml`](../app/src/main/res/drawable/ic_image.xml) | Gallery tab |
-| [`ic_info.xml`](../app/src/main/res/drawable/ic_info.xml) | About & help |
-| [`ic_lines.xml`](../app/src/main/res/drawable/ic_lines.xml) | See all |
-| [`ic_logout.xml`](../app/src/main/res/drawable/ic_logout.xml) | Sign out |
-| [`ic_mic.xml`](../app/src/main/res/drawable/ic_mic.xml) | Say it, and the badge of images made by voice |
-| [`ic_moon.xml`](../app/src/main/res/drawable/ic_moon.xml) | Dark mode |
-| [`ic_play.xml`](../app/src/main/res/drawable/ic_play.xml) | Play the recording |
-| [`ic_plus.xml`](../app/src/main/res/drawable/ic_plus.xml) | Create tab |
-| [`ic_profile.xml`](../app/src/main/res/drawable/ic_profile.xml) | Profile tab |
-| [`ic_search.xml`](../app/src/main/res/drawable/ic_search.xml) | Search |
-| [`ic_settings.xml`](../app/src/main/res/drawable/ic_settings.xml) | Settings |
-| [`ic_share.xml`](../app/src/main/res/drawable/ic_share.xml) | Share an image |
-| [`ic_shield.xml`](../app/src/main/res/drawable/ic_shield.xml) | Privacy policy |
-| [`ic_sparkle.xml`](../app/src/main/res/drawable/ic_sparkle.xml) | Generate, and style "Any" |
-| [`ic_stop.xml`](../app/src/main/res/drawable/ic_stop.xml) | Stop recording or playing |
-
-## Launcher icon
-
-In `mobile/app/src/main/res/`:
-
-| File | What it is |
-| --- | --- |
-| [`drawable/ic_launcher_background.xml`](../app/src/main/res/drawable/ic_launcher_background.xml) | Background of the launcher icon |
-| [`drawable-xxxhdpi/ic_launcher_foreground.png`](../app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png) | The robot, in front |
-| [`mipmap-anydpi-v26/ic_launcher.xml`](../app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml) | Adaptive icon for Android 8 and newer |
-| [`mipmap-anydpi-v26/ic_launcher_round.xml`](../app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml) | Round version |
-| [`mipmap-mdpi/ic_launcher.png`](../app/src/main/res/mipmap-mdpi/ic_launcher.png) | Icon for Android 7, 48 px |
-| [`mipmap-mdpi/ic_launcher_round.png`](../app/src/main/res/mipmap-mdpi/ic_launcher_round.png) | Round icon for Android 7, 48 px |
-| [`mipmap-hdpi/ic_launcher.png`](../app/src/main/res/mipmap-hdpi/ic_launcher.png) | Icon for Android 7, 72 px |
-| [`mipmap-hdpi/ic_launcher_round.png`](../app/src/main/res/mipmap-hdpi/ic_launcher_round.png) | Round icon for Android 7, 72 px |
-| [`mipmap-xhdpi/ic_launcher.png`](../app/src/main/res/mipmap-xhdpi/ic_launcher.png) | Icon for Android 7, 96 px |
-| [`mipmap-xhdpi/ic_launcher_round.png`](../app/src/main/res/mipmap-xhdpi/ic_launcher_round.png) | Round icon for Android 7, 96 px |
-| [`mipmap-xxhdpi/ic_launcher.png`](../app/src/main/res/mipmap-xxhdpi/ic_launcher.png) | Icon for Android 7, 144 px |
-| [`mipmap-xxhdpi/ic_launcher_round.png`](../app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png) | Round icon for Android 7, 144 px |
-| [`mipmap-xxxhdpi/ic_launcher.png`](../app/src/main/res/mipmap-xxxhdpi/ic_launcher.png) | Icon for Android 7, 192 px |
-| [`mipmap-xxxhdpi/ic_launcher_round.png`](../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png) | Round icon for Android 7, 192 px |
-
-## System rules
-
-In `mobile/app/src/main/res/xml/`:
-
-| File | What it is |
-| --- | --- |
-| [`backup_rules.xml`](../app/src/main/res/xml/backup_rules.xml) | What backups leave out, up to Android 11 |
-| [`data_extraction_rules.xml`](../app/src/main/res/xml/data_extraction_rules.xml) | What backups and moving to a new phone leave out, from Android 12 |
-| [`file_paths.xml`](../app/src/main/res/xml/file_paths.xml) | The only folder that shared images come from |
+| `mipmap-*/` (12) | The launcher icon, adaptive for Android 8 and newer, and as pictures for Android 7 |
 
 ## Tests
 
@@ -397,10 +418,16 @@ In `mobile/app/src/`:
 
 | File | What it is |
 | --- | --- |
+| [`androidTest/java/com/project/imagegeneration/ExampleInstrumentedTest.java`](../app/src/androidTest/java/com/project/imagegeneration/ExampleInstrumentedTest.java) | Template from Android Studio |
+| [`test/java/com/project/imagegeneration/ExampleUnitTest.java`](../app/src/test/java/com/project/imagegeneration/ExampleUnitTest.java) | Template from Android Studio |
+| [`test/java/com/project/imagegeneration/data/api/DevServerTest.java`](../app/src/test/java/com/project/imagegeneration/data/api/DevServerTest.java) | How debug builds find the computer that runs the server |
+| [`test/java/com/project/imagegeneration/data/api/MappersTest.java`](../app/src/test/java/com/project/imagegeneration/data/api/MappersTest.java) | Reading the server's JSON, and what the app sends |
 | [`test/java/com/project/imagegeneration/domain/model/IdeaTest.java`](../app/src/test/java/com/project/imagegeneration/domain/model/IdeaTest.java) | Search by word, upper and lower case, themes |
 | [`test/java/com/project/imagegeneration/domain/model/ImageStyleTest.java`](../app/src/test/java/com/project/imagegeneration/domain/model/ImageStyleTest.java) | The words each style adds |
+| [`test/java/com/project/imagegeneration/domain/model/ModelCatalogTest.java`](../app/src/test/java/com/project/imagegeneration/domain/model/ModelCatalogTest.java) | Which model is used when the chosen one is gone, and the shapes a model makes |
+| [`test/java/com/project/imagegeneration/domain/model/SharingTest.java`](../app/src/test/java/com/project/imagegeneration/domain/model/SharingTest.java) | Heart counts, using someone's prompt, making an image again, sharing |
+| [`test/java/com/project/imagegeneration/domain/usecase/CreationStatsTest.java`](../app/src/test/java/com/project/imagegeneration/domain/usecase/CreationStatsTest.java) | Your stats: counts, the last 7 days, days in a row, top styles and words |
+| [`test/java/com/project/imagegeneration/domain/usecase/DailyIdeasTest.java`](../app/src/test/java/com/project/imagegeneration/domain/usecase/DailyIdeasTest.java) | Prompt of the day: every idea before a repeat, never the same two days running |
+| [`test/java/com/project/imagegeneration/presentation/view/create/PromptBuilderTest.java`](../app/src/test/java/com/project/imagegeneration/presentation/view/create/PromptBuilderTest.java) | How Build a prompt joins the chosen words |
+| [`test/java/com/project/imagegeneration/presentation/view/prompts/PromptsGroupTest.java`](../app/src/test/java/com/project/imagegeneration/presentation/view/prompts/PromptsGroupTest.java) | Your prompts counts the same prompt once, newest first |
 | [`test/java/com/project/imagegeneration/util/DatesTest.java`](../app/src/test/java/com/project/imagegeneration/util/DatesTest.java) | Date formats the server may send |
-| [`test/java/com/project/imagegeneration/util/ValidatorsTest.java`](../app/src/test/java/com/project/imagegeneration/util/ValidatorsTest.java) | Emails and password length |
-| [`test/java/com/project/imagegeneration/data/local/PasswordHasherTest.java`](../app/src/test/java/com/project/imagegeneration/data/local/PasswordHasherTest.java) | Right and wrong passwords, salt, damaged hashes |
-| [`test/java/com/project/imagegeneration/ExampleUnitTest.java`](../app/src/test/java/com/project/imagegeneration/ExampleUnitTest.java) | Template from Android Studio |
-| [`androidTest/java/com/project/imagegeneration/ExampleInstrumentedTest.java`](../app/src/androidTest/java/com/project/imagegeneration/ExampleInstrumentedTest.java) | Template from Android Studio |
