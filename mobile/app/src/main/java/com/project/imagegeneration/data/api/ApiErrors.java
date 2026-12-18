@@ -32,6 +32,10 @@ public final class ApiErrors {
         return context.getString(message);
     }
 
+    public static String format(@StringRes int message, Object... args) {
+        return context.getString(message, args);
+    }
+
     public static String describe(Throwable t) {
         if (t instanceof SocketTimeoutException) {
             return text(R.string.error_timeout);
@@ -71,7 +75,16 @@ public final class ApiErrors {
         try {
             JsonElement json = JsonParser.parseString(body.string());
             JsonElement detail = json.isJsonObject() ? json.getAsJsonObject().get("detail") : null;
-            return detail != null && detail.isJsonPrimitive() ? detail.getAsString() : null;
+            // A field the server didn't accept comes as a list: [{"msg": "...", ...}]
+            if (detail != null && detail.isJsonArray() && detail.getAsJsonArray().size() > 0
+                    && detail.getAsJsonArray().get(0).isJsonObject()) {
+                detail = detail.getAsJsonArray().get(0).getAsJsonObject().get("msg");
+            }
+            if (detail == null || !detail.isJsonPrimitive()) {
+                return null;
+            }
+            // Pydantic puts this in front of the server's own sentences
+            return detail.getAsString().replaceFirst("^Value error, ", "");
         } catch (IOException | JsonParseException | IllegalStateException e) {
             return null;
         }
