@@ -1,7 +1,10 @@
 package com.project.imagegeneration.presentation.view.auth;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.text.SpannableStringBuilder;
@@ -11,10 +14,13 @@ import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.project.imagegeneration.BuildConfig;
@@ -27,6 +33,7 @@ import com.project.imagegeneration.presentation.view.MainActivity;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.view.legal.LegalActivity;
 import com.project.imagegeneration.presentation.viewmodel.AuthViewModel;
+import com.project.imagegeneration.util.ServiceLocator;
 
 /** Sign in with Google, the only way into the app. Debug builds also offer a test user. */
 public class AuthActivity extends AppCompatActivity {
@@ -36,6 +43,9 @@ public class AuthActivity extends AppCompatActivity {
     private ActivityAuthBinding binding;
     private AuthViewModel viewModel;
     private CancellationSignal cancel;
+    /** Tries either way: when it is refused, the sign-in says it can't reach the server. */
+    private final ActivityResultLauncher<String> localNetworkPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> viewModel.signInAsTestUser());
 
     /** @param sessionEnded whether to tell the user that the server signed them out */
     public static void open(Context context, boolean sessionEnded) {
@@ -75,16 +85,34 @@ public class AuthActivity extends AppCompatActivity {
         });
 
         binding.btnGoogle.setOnClickListener(v -> signInWithGoogle());
-        // Only debug builds can be tried without a Google Cloud project
+        // Only debug builds can be tried before Sign in with Google is set up
         Ui.show(binding.btnTestUser, BuildConfig.DEBUG);
-        binding.btnTestUser.setOnClickListener(v -> viewModel.signInWithGoogle(GoogleAccount.testUser()));
+        binding.btnTestUser.setOnClickListener(v -> {
+            Ui.showMessage(binding.message, null, true);
+            signInAsTestUser();
+        });
 
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SESSION_ENDED, false)) {
             Ui.showMessage(binding.message, getString(R.string.session_ended), true);
         }
     }
 
+    /** The test user signs in through the development server, which Android 17 keeps apps away from until the user agrees. */
+    private void signInAsTestUser() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_LOCAL_NETWORK)
+                != PackageManager.PERMISSION_GRANTED) {
+            localNetworkPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK);
+        } else {
+            viewModel.signInAsTestUser();
+        }
+    }
+
     private void signInWithGoogle() {
+        if (!ServiceLocator.auth().isSetUp()) {
+            Ui.showMessage(binding.message, getString(R.string.supabase_not_set_up), true);
+            return;
+        }
         Ui.showMessage(binding.message, null, true);
         viewModel.startSigningIn();
         cancel = new CancellationSignal();
