@@ -24,6 +24,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -152,6 +153,26 @@ public final class Ui {
         empty.emptyMessage.setText(message);
         empty.emptyAction.setText(action);
         empty.emptyAction.setOnClickListener(v -> onAction.run());
+    }
+
+    /**
+     * Pull to refresh in the app's colours. {@code scrolling} is the list inside: only when it is at
+     * the top does pulling down refresh, even when it sits in a frame with its empty view.
+     */
+    public static void setUpRefresh(SwipeRefreshLayout refresh, View scrolling, Runnable onRefresh) {
+        Context context = refresh.getContext();
+        refresh.setColorSchemeColors(ContextCompat.getColor(context, R.color.accent));
+        refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(context, R.color.surface_raised));
+        refresh.setOnChildScrollUpCallback((parent, child) ->
+                scrolling.getVisibility() == View.VISIBLE && scrolling.canScrollVertically(-1));
+        refresh.setOnRefreshListener(onRefresh::run);
+    }
+
+    /** The empty view saying a list couldn't load, with Try again. */
+    public static void showLoadError(ViewEmptyBinding empty, String error, Runnable retry) {
+        setUpEmpty(empty, R.string.list_error_title, R.string.list_error_title, R.string.retry, retry);
+        empty.emptyMessage.setText(error);
+        empty.emptyIcon.setImageResource(R.drawable.ic_cloud_off);
     }
 
     public static void show(View view, boolean visible) {
