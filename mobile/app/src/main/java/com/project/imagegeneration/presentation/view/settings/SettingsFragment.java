@@ -28,7 +28,10 @@ import com.project.imagegeneration.data.local.AppPreferences;
 import com.project.imagegeneration.databinding.FragmentSettingsBinding;
 import com.project.imagegeneration.domain.model.AspectRatio;
 import com.project.imagegeneration.domain.model.ImageStyle;
+import com.project.imagegeneration.domain.model.User;
+import com.project.imagegeneration.domain.repository.AuthRepository;
 import com.project.imagegeneration.domain.repository.ImageRepository;
+import com.project.imagegeneration.domain.repository.LibraryRepository;
 import com.project.imagegeneration.presentation.view.Navigator;
 import com.project.imagegeneration.presentation.view.Notifications;
 import com.project.imagegeneration.presentation.view.Rows;
@@ -135,6 +138,9 @@ public class SettingsFragment extends Fragment {
                 getString(voiceModeName()), this::chooseVoiceMode);
         Rows.link(binding.rowLanguage, R.drawable.ic_language, R.string.voice_language,
                 languageName(preferences.getVoiceLanguage()), this::chooseLanguage);
+        User user = ServiceLocator.auth().getCurrentUser();
+        Rows.toggle(binding.rowShare, R.drawable.ic_public, R.string.share_default,
+                getString(R.string.share_default_summary), user != null && user.isDefaultPublic(), this::setShareDefault);
         Rows.toggle(binding.rowAutoSave, R.drawable.ic_photos, R.string.auto_save,
                 getString(R.string.auto_save_summary), preferences.isAutoSave(), this::setAutoSave);
         Rows.toggle(binding.rowNotify, R.drawable.ic_bell, R.string.notify,
@@ -280,16 +286,48 @@ public class SettingsFragment extends Fragment {
                         .setTitle(R.string.clear_creations_question)
                         .setMessage(R.string.clear_creations_message)
                         .setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(R.string.clear, (dialog, which) -> {
-                            ServiceLocator.library().clearCreations();
-                            Ui.message(binding.getRoot(), R.string.creations_cleared, Snackbar.LENGTH_SHORT).show();
-                        })
+                        .setPositiveButton(R.string.clear, (dialog, which) -> clearCreations())
                         .show());
         binding.rowClear.rowIcon.setImageTintList(ContextCompat.getColorStateList(requireContext(), R.color.error));
         binding.rowClear.rowIcon.setBackgroundResource(R.drawable.bg_circle_error);
 
         Rows.link(binding.rowCache, R.drawable.ic_sweep, R.string.clear_cache,
                 getString(R.string.clear_cache_summary), this::clearCache);
+    }
+
+    private void clearCreations() {
+        ServiceLocator.library().clearCreations(new LibraryRepository.Result() {
+            @Override
+            public void onSuccess() {
+                if (binding != null) {
+                    Ui.message(binding.getRoot(), R.string.creations_cleared, Snackbar.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                if (binding != null) {
+                    Ui.message(binding.getRoot(), errorMessage, Snackbar.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
+    /** Kept with the account on the server, so it follows the user to other phones. */
+    private void setShareDefault(boolean shared) {
+        ServiceLocator.auth().setDefaultPublic(shared, new AuthRepository.Callback() {
+            @Override
+            public void onSuccess(@Nullable User user) {
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                if (binding != null) {
+                    Rows.setChecked(binding.rowShare, !shared);
+                    Ui.message(binding.getRoot(), errorMessage, Snackbar.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     private void clearCache() {
@@ -316,8 +354,9 @@ public class SettingsFragment extends Fragment {
             return;
         }
         binding.etServer.setText(preferences.getServerUrl());
-        binding.accounts.setText(getString(R.string.accounts_where, getString(
-                ServiceLocator.auth().isOnServer() ? R.string.accounts_server : R.string.accounts_phone)));
+        String supabase = Uri.parse(BuildConfig.SUPABASE_URL).getHost();
+        binding.accounts.setText(supabase != null && ServiceLocator.auth().isSetUp()
+                ? getString(R.string.supabase_where, supabase) : getString(R.string.supabase_not_set_up));
         Ui.onDone(binding.etServer, this::testServer);
         binding.btnServerTest.setOnClickListener(v -> testServer());
         binding.btnServerDefault.setOnClickListener(v -> {
