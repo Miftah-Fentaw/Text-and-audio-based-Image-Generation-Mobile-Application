@@ -42,6 +42,12 @@ public class AuthViewModel extends ViewModel {
         auth.signInWithGoogle(account, callback);
     }
 
+    /** Debug builds only. */
+    public void signInAsTestUser() {
+        state.setValue(UiState.loading());
+        auth.signInAsTestUser(callback);
+    }
+
     public void updateName(String name) {
         state.setValue(UiState.loading());
         auth.updateName(name, callback);
