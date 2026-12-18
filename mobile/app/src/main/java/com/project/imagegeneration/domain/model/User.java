@@ -12,16 +12,27 @@ public class User {
     /** The Google profile picture, when the account has one */
     @Nullable
     private final String photoUrl;
+    /** Whether new images are shared in Explore unless the user says otherwise */
+    private final boolean defaultPublic;
+    /** The test user of debug builds, signed in without an account */
+    private final boolean anonymous;
 
     public User(String id, String name, String email) {
         this(id, name, email, null);
     }
 
     public User(String id, String name, String email, @Nullable String photoUrl) {
+        this(id, name, email, photoUrl, false, false);
+    }
+
+    public User(String id, String name, String email, @Nullable String photoUrl, boolean defaultPublic,
+                boolean anonymous) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.photoUrl = photoUrl;
+        this.defaultPublic = defaultPublic;
+        this.anonymous = anonymous;
     }
 
     public String getId() {
@@ -39,6 +50,14 @@ public class User {
     @Nullable
     public String getPhotoUrl() {
         return photoUrl;
+    }
+
+    public boolean isDefaultPublic() {
+        return defaultPublic;
+    }
+
+    public boolean isAnonymous() {
+        return anonymous;
     }
 
     /** The first name, for greetings. */
