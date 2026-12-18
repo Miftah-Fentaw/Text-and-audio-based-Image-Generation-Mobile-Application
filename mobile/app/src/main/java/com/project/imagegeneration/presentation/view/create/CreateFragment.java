@@ -22,6 +22,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.project.imagegeneration.R;
 import com.project.imagegeneration.databinding.FragmentCreateBinding;
+import com.project.imagegeneration.domain.model.AiModel;
 import com.project.imagegeneration.domain.model.AspectRatio;
 import com.project.imagegeneration.domain.model.GenerationRequest;
 import com.project.imagegeneration.domain.model.HistoryItem;
@@ -30,6 +31,7 @@ import com.project.imagegeneration.domain.model.ImageStyle;
 import com.project.imagegeneration.presentation.adapter.StyleAdapter;
 import com.project.imagegeneration.presentation.state.UiState;
 import com.project.imagegeneration.presentation.view.Navigator;
+import com.project.imagegeneration.presentation.view.Rows;
 import com.project.imagegeneration.presentation.view.Ui;
 import com.project.imagegeneration.presentation.view.creations.CreationFragment;
 import com.project.imagegeneration.presentation.view.prompts.PromptsFragment;
@@ -94,6 +96,7 @@ public class CreateFragment extends Fragment {
         setUpStyles();
         setUpRatios();
         setUpMoreOptions();
+        setUpModelAndSharing();
         setUpButtons();
         updateSummary();
 
@@ -274,10 +277,38 @@ public class CreateFragment extends Fragment {
         }
     }
 
+    // Model and sharing
+
+    private void setUpModelAndSharing() {
+        Rows.link(binding.rowModel, R.drawable.ic_model, R.string.model, null, () -> {
+            if (getChildFragmentManager().findFragmentByTag(ModelSheet.TAG) == null) {
+                Ui.hideKeyboard(requireActivity(), binding.etPrompt);
+                new ModelSheet().show(getChildFragmentManager(), ModelSheet.TAG);
+            }
+        });
+        Rows.toggle(binding.rowShare, R.drawable.ic_public, R.string.share_in_explore,
+                getString(R.string.share_in_explore_summary), generation.isShared(), shared -> {
+                    generation.setShared(shared);
+                    updateSummary();
+                });
+        generation.getChosenModel().observe(getViewLifecycleOwner(), model -> {
+            Rows.setValue(binding.rowModel, model != null ? model.getName() : getString(R.string.model_default));
+            binding.tilNegative.setHelperText(model != null && !model.supportsNegativePrompt()
+                    ? getString(R.string.negative_not_supported, model.getName()) : null);
+            updateSummary();
+        });
+        // The server's list may have changed since it was last loaded
+        generation.loadModels();
+    }
+
     private void updateSummary() {
         binding.styleName.setText(generation.getStyle().label);
-        binding.summary.setText(getString(R.string.style_and_ratio, getString(generation.getStyle().label),
-                getString(R.string.ratio_chip, getString(generation.getRatio().label), generation.getRatio().value)));
+        String look = getString(R.string.style_and_ratio, getString(generation.getStyle().label),
+                getString(R.string.ratio_chip, getString(generation.getRatio().label), generation.getRatio().value));
+        AiModel model = generation.getModel();
+        String summary = model != null ? getString(R.string.style_and_ratio, model.getName(), look) : look;
+        binding.summary.setText(generation.isShared()
+                ? getString(R.string.style_and_ratio, summary, getString(R.string.summary_public)) : summary);
     }
 
     // Making the image
