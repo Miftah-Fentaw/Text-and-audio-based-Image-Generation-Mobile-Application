@@ -256,6 +256,21 @@
                         app:singleLine="true" />
                 </HorizontalScrollView>
 
+                <!-- Which model makes it, and who can see it -->
+                <LinearLayout
+                    style="@style/Widget.MediaHub.RowCard"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginTop="22dp">
+
+                    <include
+                        android:id="@+id/row_model"
+                        layout="@layout/view_setting_row" />
+
+                    <include
+                        android:id="@+id/row_share"
+                        layout="@layout/view_setting_row" />
+                </LinearLayout>
+
                 <!-- Style -->
                 <LinearLayout
                     android:layout_width="match_parent"
