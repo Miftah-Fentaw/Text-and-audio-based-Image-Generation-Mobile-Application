@@ -92,7 +92,8 @@ public class CreationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 HistoryItem after = items.get(newPosition);
                 return Objects.equals(before.getImageUrl(), after.getImageUrl())
                         && before.getRatio() == after.getRatio()
-                        && before.isFromVoice() == after.isFromVoice();
+                        && before.isFromVoice() == after.isFromVoice()
+                        && before.isPublic() == after.isPublic();
             }
         }).dispatchUpdatesTo(new OffsetCallback());
     }
@@ -188,6 +189,7 @@ public class CreationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             image = binding.image;
             binding.image.setRatio(item.getRatio().ratio);
             Ui.show(binding.voiceBadge, item.isFromVoice());
+            Ui.show(binding.publicBadge, item.isPublic());
             Ui.show(binding.favoriteBadge, favorites.contains(item.getId()));
         }
         root.setContentDescription(item.getPromptText());
@@ -208,7 +210,7 @@ public class CreationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             showSelection(((ImageHolder) holder).binding, item, false);
         }
         Glide.with(image)
-                .load(item.getImageUrl())
+                .load(item.getThumbnailUrl())
                 .timeout(Constants.IMAGE_TIMEOUT_MS)
                 .placeholder(R.color.image_placeholder)
                 .error(R.drawable.image_error)
