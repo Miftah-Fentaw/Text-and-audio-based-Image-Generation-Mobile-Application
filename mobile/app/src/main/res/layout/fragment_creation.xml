@@ -182,6 +182,16 @@
                     app:chipSpacingVertical="6dp" />
             </LinearLayout>
 
+            <!-- Shown in Explore or kept private -->
+            <LinearLayout
+                style="@style/Widget.MediaHub.RowCard"
+                android:layout_marginTop="16dp">
+
+                <include
+                    android:id="@+id/row_share"
+                    layout="@layout/view_setting_row" />
+            </LinearLayout>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_again"
                 style="@style/Widget.MediaHub.Button"
