@@ -13,19 +13,25 @@ flowchart TD
     end
     subgraph data
         IR[ImageRepositoryImpl]
-        LA[LocalAuthRepository]
+        SA[SupabaseAuthRepository]
         LI[LocalIdeaRepository]
-        LL[LocalLibraryRepository]
+        RL[RemoteLibraryRepository]
+        RF[RemoteFeedRepository]
     end
     VM --> UC
     VM --> RI
     IR -.implements.-> RI
-    LA -.implements.-> RI
+    SA -.implements.-> RI
     LI -.implements.-> RI
-    LL -.implements.-> RI
-    IR --> API[Retrofit, FastAPI server]
-    LA --> SP[(SharedPreferences)]
-    LL --> SP
+    RL -.implements.-> RI
+    RF -.implements.-> RI
+    SA --> SB[Supabase Auth]
+    SA --> API[Retrofit, Media Hub server]
+    IR --> API
+    RL --> API
+    RF --> API
+    SA --> SP[(SharedPreferences)]
+    RL --> SP
 ```
 
 | Layer | Package | Job |
@@ -45,13 +51,24 @@ All paths below start at `mobile/app/src/main/java/com/project/imagegeneration/`
 
 | Call | Interface | Class today |
 | --- | --- | --- |
-| `auth()` | `AuthRepository` | `LocalAuthRepository` |
-| `ideas()` | `IdeaRepository` | `LocalIdeaRepository` |
-| `library()` | `LibraryRepository` | `LocalLibraryRepository` |
-| `images()` | `ImageRepository` | `ImageRepositoryImpl` |
+| `auth()` | `AuthRepository` | `SupabaseAuthRepository`: signs in with Supabase, then reads `/api/me` |
+| `ideas()` | `IdeaRepository` | `LocalIdeaRepository`: the twelve ideas built into the app |
+| `library()` | `LibraryRepository` | `RemoteLibraryRepository`: the user's images, hearts and saved ideas |
+| `images()` | `ImageRepository` | `ImageRepositoryImpl`: making images, the model list, the health check |
+| `feed()` | `FeedRepository` | `RemoteFeedRepository`: Explore, public images, creators, reports |
 | `preferences()` | none | `AppPreferences` |
 
-To move accounts to a server, write a class that implements `AuthRepository` and change one line in `ServiceLocator.init()`. No screen has to change.
+## Sessions
+
+`data/auth/SupabaseClient` talks to Supabase Auth, and `data/local/TokenStore` keeps the access token, refresh token, expiry and user. `data/api/ApiClient` adds the access token to every request to the server:
+
+- An interceptor gets a new access token a minute before the current one expires.
+- If the server still answers 401, an `Authenticator` refreshes once and repeats the request.
+- If that fails, the tokens are cleared and `SessionEvents` tells `MainActivity`, which opens the sign-in screen.
+
+Refreshing is done under one lock, so two requests that find an old token at the same time refresh once.
+
+The test user of debug builds has a session from the server itself, through `data/auth/TestSignIn`. `TokenStore` marks it as a test session, and `ApiClient` renews it by signing in again with the phone's key instead of asking Supabase. Before that sign-in, and when the app starts, `data/api/DevServer` checks that the server address answers, and otherwise tries the computer's addresses from build time.
 
 ## Activities
 
@@ -59,7 +76,7 @@ To move accounts to a server, write a class that implements `AuthRepository` and
 | --- | --- |
 | `SplashActivity` | The only one that can be started from outside the app. Decides where to go next. |
 | `OnboardingActivity` | How it works: three pages on the first start, and again from the side menu, Profile or About. |
-| `AuthActivity` | Sign in with Google, through `data/auth/GoogleSignIn` (Android's Credential Manager). Debug builds also offer a test user. |
+| `AuthActivity` | Sign in with Google, through `data/auth/GoogleSignIn` (Android's Credential Manager) and Supabase. Debug builds also offer a test user, signed in by the server alone. |
 | `MainActivity` | Hosts everything after signing in: the five tabs, the screens opened on top of them, and the side menu (a `DrawerLayout` with a `NavigationView`). |
 | `LegalActivity` | Privacy policy or terms. An activity because it can be opened before signing in. |
 
@@ -82,7 +99,7 @@ To move accounts to a server, write a class that implements `AuthRepository` and
 
 The tabs are `Home`, `Explore`, `Create`, `Gallery` and `Tools`. Profile is not a tab; it is opened on top from the avatar on Home or the side menu.
 
-The tab bar is a custom layout, because the round Create button sticks out of it; `NavBarMotion` moves its pill. The selected tab survives rotation. The side menu marks the open tab, and its swipe from the edge only works on a tab's first screen, so it never fights with the back swipe of a screen on top.
+The tab bar is a custom layout, because the round Create button sticks out of it; `NavBarMotion` moves its pill. The selected tab survives rotation. The side menu doesn't repeat the tabs: each of its rows opens a screen on top. Its swipe from the edge only works on a tab's first screen, so it never fights with the back swipe of a screen on top.
 
 If nobody is signed in when `MainActivity` starts, it opens `AuthActivity` instead.
 
@@ -99,7 +116,9 @@ View models hand out `LiveData`, usually of a `UiState`, which is `IDLE`, `LOADI
 
 `ImageGenerationViewModel` belongs to the activity so that an image keeps generating, and the prompt and recording are kept, while the user looks around.
 
-Images and saved ideas are not copied into view models. `LibraryRepository` publishes them as `LiveData`, so Home, Gallery, Profile and the idea screen always show the same thing.
+Images, hearts and saved ideas are not copied into view models. `LibraryRepository` publishes them as `LiveData`, so Home, Gallery, Profile, Explore and the idea screen always show the same thing.
+
+`FeedViewModel` holds one Explore list: its sort, search or creator, the images loaded so far and the cursor for the next page. Explore and each creator page have their own. `ActivityViewModel` does the same for Activity, and remembers when the user last looked (`AppPreferences.getActivitySeenAt`) so newer hearts are marked new. `ReportedViewModel` holds Reported images and takes reports back. The AI models screen uses the activity's `ImageGenerationViewModel`, so a model picked there is the one Create uses.
 
 ## From a prompt to an image
 
@@ -111,12 +130,13 @@ sequenceDiagram
     participant R as ImageRepositoryImpl
     participant S as Server
     participant L as LibraryRepository
-    C->>VM: generateFromText()
-    VM->>VM: state LOADING, add the words of the style
-    VM->>U: execute(prompt)
-    U->>R: generateFromText(prompt)
+    C->>VM: generate()
+    VM->>VM: state LOADING, add the model and sharing choice
+    VM->>U: execute(request)
+    U->>R: generate(request)
     R->>S: POST /api/generate/text
-    S-->>R: pending, id
+    S-->>R: 202, pending, id
+    S->>S: in the background: style words, model, Cloudinary
     loop every 2 seconds, at most 90 times
         R->>S: GET /api/generations/{id}
     end
@@ -128,6 +148,7 @@ sequenceDiagram
 ```
 
 - The server may also answer with the finished image right away. Then there is no polling.
+- The prompt is sent as the user wrote it. The server adds the style's words, so the gallery and Explore show the user's own words.
 - `ImageRepository` returns a `Job` that can be cancelled. After that no callback arrives.
 - Spoken prompts take the same path, with `GenerateFromAudioUseCase` and the recorded file.
 - If `CreateFragment` is not on screen when the result arrives, `MainActivity.announceResult()` shows a message instead.
@@ -139,21 +160,24 @@ sequenceDiagram
 
 ## The gallery
 
-`LocalLibraryRepository` keeps the list of images on the phone. `HistoryViewModel.refresh()` adds what the server returns:
+The server has the user's images, hearts and saved ideas. `RemoteLibraryRepository` keeps a copy of them on the phone, in a `SharedPreferences` file for each user, so screens open at once and still show something without a connection.
 
-- items are matched by `id`, and the server's version wins
-- images the user removed are remembered by `id` and are not added again
-- items without an image are left out
-- the list is sorted by `created_at`, newest first
+- `sync()` reads every page of `/api/history`, then the hearts, then the saved ideas, and replaces the copy. It runs when the app opens after signing in, and on pull to refresh in the gallery. A newer sync makes an older one's answers be ignored.
+- Changes show at once. A heart, a deletion or sharing is sent to the server, and taken back, with a message through `getProblem()`, if the server refuses it.
+- Deletions the server hasn't confirmed are remembered and sent again at the next sync, so a deleted image doesn't come back.
+- Only finished images are kept.
+- Signing out forgets that user's copy.
 
-A new image gets the phone's time until the next refresh replaces it with the server's.
+## Explore
+
+`RemoteFeedRepository` reads `/api/feed` a page at a time. It keeps the last 300 images it loaded, so a public image opens at once from its card while the server is asked again. It also reads Activity (`/api/me/activity`) and Reported images (`/api/reports`), and takes reports back.
 
 ## Threads
 
 | Work | Thread |
 | --- | --- |
 | Network | OkHttp's threads, with callbacks on the main thread |
-| Account storage | Main thread, in `LocalAuthRepository`; Google's sheet answers on the main thread |
+| Signing in | Google's sheet and Retrofit answer on the main thread; token refreshes on OkHttp's threads |
 | Saving and sharing images | One background thread in `CreationFragment` |
 | Loading images | Glide |
 | Library and view models | Main thread only |
@@ -174,8 +198,10 @@ Views are reached with view binding. Fragments set `binding` to null in `onDestr
 | ConstraintLayout | 2.1.4 | Layouts |
 | Lifecycle (ViewModel, LiveData) | 2.8.7 | State |
 | Retrofit with the Gson converter | 2.11.0 | Server requests, and Gson for storage |
-| OkHttp signing interceptor | 4.12.0 | One log line per request in debug builds |
+| OkHttp logging interceptor | 4.12.0 | One log line per request in debug builds |
 | Glide | 4.16.0 | Images and the splash animation |
+| Credential Manager, Google ID | 1.3.0, 1.1.1 | Sign in with Google |
+| SwipeRefreshLayout | 1.1.0 | Pull to refresh in the gallery and Explore |
 | JUnit | 4.13.2 | Unit tests |
 | AndroidX Test, Espresso | 1.3.0, 3.7.0 | Device tests (only the template test exists) |
 
