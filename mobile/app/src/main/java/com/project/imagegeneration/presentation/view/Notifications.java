@@ -55,7 +55,7 @@ public final class Notifications {
     /** Shows the finished image, with a preview when it can be loaded. */
     public static void showReady(Context context, HistoryItem item) {
         Context app = context.getApplicationContext();
-        Glide.with(app).asBitmap().load(item.getImageUrl()).timeout(Constants.IMAGE_TIMEOUT_MS)
+        Glide.with(app).asBitmap().load(item.getThumbnailUrl()).timeout(Constants.IMAGE_TIMEOUT_MS)
                 .override(1024).into(new CustomTarget<Bitmap>() {
                     @Override
                     public void onResourceReady(@NonNull Bitmap picture, @Nullable Transition<? super Bitmap> transition) {
