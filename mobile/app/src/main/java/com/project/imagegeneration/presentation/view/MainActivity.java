@@ -40,13 +40,17 @@ import com.project.imagegeneration.domain.model.User;
 import com.project.imagegeneration.domain.repository.AuthRepository;
 import com.project.imagegeneration.presentation.state.UiState;
 import com.project.imagegeneration.presentation.view.about.AboutFragment;
+import com.project.imagegeneration.presentation.view.activity.ActivityFragment;
 import com.project.imagegeneration.presentation.view.auth.AuthActivity;
 import com.project.imagegeneration.presentation.view.create.CreateFragment;
 import com.project.imagegeneration.presentation.view.creations.CreationFragment;
 import com.project.imagegeneration.presentation.view.creations.GalleryFragment;
+import com.project.imagegeneration.presentation.view.explore.CreatorFragment;
+import com.project.imagegeneration.presentation.view.explore.ReportedFragment;
 import com.project.imagegeneration.presentation.view.home.HomeFragment;
 import com.project.imagegeneration.presentation.view.ideas.ExploreFragment;
 import com.project.imagegeneration.presentation.view.ideas.SavedIdeasFragment;
+import com.project.imagegeneration.presentation.view.models.ModelsFragment;
 import com.project.imagegeneration.presentation.view.onboarding.OnboardingActivity;
 import com.project.imagegeneration.presentation.view.profile.ProfileFragment;
 import com.project.imagegeneration.presentation.view.prompts.PromptsFragment;
@@ -79,6 +83,9 @@ public class MainActivity extends AppCompatActivity implements Navigator {
     private ViewDrawerHeaderBinding drawerHeader;
     private Tab currentTab = Tab.HOME;
     private boolean leaving;
+    /** Whose library is open */
+    @Nullable
+    private String signedInId;
     /** Runs once the side menu has closed, so the next screen does not move while it slides away. */
     @Nullable
     private Runnable afterDrawer;
@@ -119,6 +126,7 @@ public class MainActivity extends AppCompatActivity implements Navigator {
             return;
         }
         preferences = ServiceLocator.preferences();
+        signedInId = user.getId();
         ServiceLocator.library().open(user.getId());
         generation = new ViewModelProvider(this).get(ImageGenerationViewModel.class);
 
@@ -144,6 +152,13 @@ public class MainActivity extends AppCompatActivity implements Navigator {
             updateTabs();
         }
         generation.getState().observe(this, this::onGenerationChanged);
+        // A heart, a saved idea or a share the server refused is undone, and said once here
+        ServiceLocator.library().getProblem().observe(this, problem -> {
+            if (problem != null) {
+                Ui.message(binding.main, problem, Snackbar.LENGTH_LONG).show();
+                ServiceLocator.library().problemShown();
+            }
+        });
         SessionEvents.expired().observe(this, expired -> {
             if (Boolean.TRUE.equals(expired)) {
                 SessionEvents.handled();
@@ -181,7 +196,9 @@ public class MainActivity extends AppCompatActivity implements Navigator {
     }
 
     /** Picks up changes made to the account on another phone. Nothing is shown when it fails. */
+    /** Brings the account and the library up to date with the server. */
     private void refreshAccount() {
+        ServiceLocator.library().sync(null);
         ServiceLocator.auth().refresh(new AuthRepository.Callback() {
             @Override
             public void onSuccess(@Nullable User user) {
@@ -295,8 +312,8 @@ public class MainActivity extends AppCompatActivity implements Navigator {
                 return false;
             }
             fromDrawer(action);
-            // Only the tabs stay marked
-            return item.getGroupId() == R.id.drawer_tabs;
+            // Each item opens a screen over the tab, so none stays marked
+            return false;
         });
         binding.drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
             @Override
@@ -319,16 +336,10 @@ public class MainActivity extends AppCompatActivity implements Navigator {
     @Nullable
     private Runnable drawerAction(MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.drawer_home) {
-            return () -> selectTab(Tab.HOME);
-        } else if (id == R.id.drawer_explore) {
-            return () -> selectTab(Tab.EXPLORE);
-        } else if (id == R.id.drawer_create) {
-            return () -> selectTab(Tab.CREATE);
-        } else if (id == R.id.drawer_gallery) {
-            return () -> selectTab(Tab.GALLERY);
-        } else if (id == R.id.drawer_tools) {
-            return () -> selectTab(Tab.TOOLS);
+        if (id == R.id.drawer_my_page) {
+            return this::openMyPage;
+        } else if (id == R.id.drawer_activity) {
+            return () -> open(new ActivityFragment());
         } else if (id == R.id.drawer_favorites) {
             return () -> open(GalleryFragment.showing(GalleryFragment.FILTER_FAVORITES));
         } else if (id == R.id.drawer_prompts) {
@@ -345,6 +356,10 @@ public class MainActivity extends AppCompatActivity implements Navigator {
             return () -> open(new StylesFragment());
         } else if (id == R.id.drawer_shapes) {
             return () -> open(new ShapesFragment());
+        } else if (id == R.id.drawer_models) {
+            return () -> open(new ModelsFragment());
+        } else if (id == R.id.drawer_reported) {
+            return () -> open(new ReportedFragment());
         } else if (id == R.id.drawer_settings) {
             return () -> open(new SettingsFragment());
         } else if (id == R.id.drawer_how) {
@@ -355,6 +370,14 @@ public class MainActivity extends AppCompatActivity implements Navigator {
             return this::confirmSignOut;
         }
         return null;
+    }
+
+    /** The user's shared images as everyone sees them in Explore. */
+    private void openMyPage() {
+        User me = ServiceLocator.auth().getCurrentUser();
+        if (me != null) {
+            open(CreatorFragment.newInstance(me.getId(), me.getName()));
+        }
     }
 
     private void fromDrawer(Runnable action) {
@@ -466,9 +489,12 @@ public class MainActivity extends AppCompatActivity implements Navigator {
 
     @Override
     public void confirmSignOut() {
+        User user = ServiceLocator.auth().getCurrentUser();
+        // A test user has no account to come back to
+        boolean test = user != null && user.isAnonymous();
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.sign_out_question)
-                .setMessage(R.string.sign_out_message)
+                .setMessage(test ? R.string.sign_out_test_message : R.string.sign_out_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.sign_out, (dialog, which) -> {
                     generation.cancel();
@@ -486,6 +512,10 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         leaving = true;
         if (sessionEnded) {
             ServiceLocator.auth().signOut();
+        }
+        // The server keeps the library; the copy on this phone goes, so the next person can't see it
+        if (signedInId != null) {
+            ServiceLocator.library().forget(signedInId);
         }
         Notifications.cancel(this);
         // Google offers the account picker again next time
@@ -525,24 +555,8 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         for (Map.Entry<Tab, View> entry : tabViews.entrySet()) {
             entry.getValue().setSelected(entry.getKey() == currentTab);
         }
-        binding.drawer.setCheckedItem(drawerItem(currentTab));
         navBar.moveTo(currentTab, binding.navItems.isLaidOut());
         updateBackCallback();
-    }
-
-    private static int drawerItem(Tab tab) {
-        switch (tab) {
-            case EXPLORE:
-                return R.id.drawer_explore;
-            case CREATE:
-                return R.id.drawer_create;
-            case GALLERY:
-                return R.id.drawer_gallery;
-            case TOOLS:
-                return R.id.drawer_tools;
-            default:
-                return R.id.drawer_home;
-        }
     }
 
     private void updateBackCallback() {
