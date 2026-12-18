@@ -2,17 +2,17 @@ package com.project.imagegeneration.util;
 
 import android.content.Context;
 
-import com.project.imagegeneration.BuildConfig;
 import com.project.imagegeneration.data.api.ApiClient;
 import com.project.imagegeneration.data.api.ApiErrors;
 import com.project.imagegeneration.data.local.AppPreferences;
-import com.project.imagegeneration.data.local.LocalAuthRepository;
 import com.project.imagegeneration.data.local.LocalIdeaRepository;
-import com.project.imagegeneration.data.local.LocalLibraryRepository;
 import com.project.imagegeneration.data.local.TokenStore;
 import com.project.imagegeneration.data.repository.ImageRepositoryImpl;
-import com.project.imagegeneration.data.repository.RemoteAuthRepository;
+import com.project.imagegeneration.data.repository.RemoteFeedRepository;
+import com.project.imagegeneration.data.repository.RemoteLibraryRepository;
+import com.project.imagegeneration.data.repository.SupabaseAuthRepository;
 import com.project.imagegeneration.domain.repository.AuthRepository;
+import com.project.imagegeneration.domain.repository.FeedRepository;
 import com.project.imagegeneration.domain.repository.IdeaRepository;
 import com.project.imagegeneration.domain.repository.ImageRepository;
 import com.project.imagegeneration.domain.repository.LibraryRepository;
@@ -26,6 +26,7 @@ public final class ServiceLocator {
     private static IdeaRepository ideas;
     private static LibraryRepository library;
     private static ImageRepository images;
+    private static FeedRepository feed;
 
     private ServiceLocator() {
     }
@@ -36,11 +37,11 @@ public final class ServiceLocator {
         TokenStore tokens = new TokenStore(context);
         ApiErrors.init(context);
         ApiClient.init(preferences, tokens);
-        // Set SERVER_ACCOUNTS in app/build.gradle.kts once the backend has the /api/auth endpoints
-        auth = BuildConfig.SERVER_ACCOUNTS ? new RemoteAuthRepository(tokens) : new LocalAuthRepository(context);
+        auth = new SupabaseAuthRepository(tokens, preferences);
         ideas = new LocalIdeaRepository(context);
-        library = new LocalLibraryRepository(context, ideas);
-        images = new ImageRepositoryImpl();
+        library = new RemoteLibraryRepository(context, ideas);
+        images = new ImageRepositoryImpl(preferences);
+        feed = new RemoteFeedRepository();
     }
 
     public static Context context() {
@@ -65,5 +66,9 @@ public final class ServiceLocator {
 
     public static ImageRepository images() {
         return images;
+    }
+
+    public static FeedRepository feed() {
+        return feed;
     }
 }
