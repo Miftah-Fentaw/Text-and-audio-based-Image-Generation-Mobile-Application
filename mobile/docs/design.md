@@ -40,13 +40,16 @@ Headings in **Poppins**, everything else in **DM Sans**, both from Google Fonts.
 | Part | What it looks like |
 | --- | --- |
 | Bottom bar | A floating white pill with four tabs and the round Create button in the middle. A soft pill slides behind the open tab. |
-| Side menu | Slides in from the left, rounded on its open side. The account card and counts at the top, then rows with a brand pill behind the open tab. |
+| Side menu | Slides in from the left, rounded on its open side. The account card and counts at the top, then rows in three groups. No row stays marked: each opens a screen on top. |
 | Prompt bar | A white pill with a line round it, a sparkle, example prompts that change every few seconds, and the brand microphone. |
 | Quick actions | Four rounded tiles with an icon and a word. |
 | Cards | `bg_card`: white, 22 dp corners, a thin line. A brand card (`bg_card_brand`) is used for the one thing on a screen that matters most. |
 | Tool cards | An icon on a rounded tile, a name, and one line about it, two to a row. |
 | Charts | Bars in the brand colour on a sunken track, with rounded ends. |
 | Avatar | The Google picture in a brand ring, or initials when there is none. |
+| Explore cards | The image in its own shape with 18 dp corners, the heart count in a dark pill in the corner, then two lines of the prompt and the creator's avatar and name. Two staggered columns. |
+| Model picker | A bottom sheet of rows: name, a line about the model, maker and speed, and a check on the chosen one. The chosen row has a brand outline (`bg_option`). |
+| Badges | Small round badges on gallery cards: microphone for spoken, heart for favourites, globe for shared in Explore. |
 
 ## Motion
 
