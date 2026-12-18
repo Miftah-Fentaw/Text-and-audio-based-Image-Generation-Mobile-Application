@@ -4,4 +4,13 @@ python-dotenv
 python-multipart
 pydantic
 sqlalchemy
+alembic
 psycopg2-binary
+# Checking Supabase access tokens
+pyjwt[crypto]
+# Calling the image model providers
+httpx
+# Image storage
+cloudinary
+# Tests
+pytest
