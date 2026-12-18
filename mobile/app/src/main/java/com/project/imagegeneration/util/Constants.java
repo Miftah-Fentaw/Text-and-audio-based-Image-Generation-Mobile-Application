@@ -1,6 +1,6 @@
 package com.project.imagegeneration.util;
 
-/** The server's address and SERVER_ACCOUNTS are build settings in app/build.gradle.kts. */
+/** The addresses of the server and of Supabase are build settings, read from local.properties. */
 public final class Constants {
     public static final int CONNECT_TIMEOUT_SECONDS = 30;
     public static final int READ_TIMEOUT_SECONDS = 120;
