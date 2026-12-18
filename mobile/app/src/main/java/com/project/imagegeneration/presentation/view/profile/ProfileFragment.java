@@ -58,12 +58,11 @@ public class ProfileFragment extends Fragment {
         if (user != null) {
             binding.avatar.setUser(user);
             binding.name.setText(user.getName());
-            binding.email.setText(user.getEmail());
+            binding.email.setText(user.getEmail().isEmpty() ? getString(R.string.test_user) : user.getEmail());
+            binding.accountPlace.setText(user.isAnonymous() ? R.string.account_test : R.string.account_google);
+            binding.accountPlace.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    user.isAnonymous() ? R.drawable.ic_lock : R.drawable.ic_cloud, 0, 0, 0);
         }
-        boolean onServer = auth.isOnServer();
-        binding.accountPlace.setText(onServer ? R.string.account_on_server : R.string.account_on_phone);
-        binding.accountPlace.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                onServer ? R.drawable.ic_cloud : R.drawable.ic_lock, 0, 0, 0);
         binding.btnEdit.setOnClickListener(v -> navigator.open(new EditProfileFragment()));
 
         library.getCreations().observe(getViewLifecycleOwner(), items -> {
