@@ -17,7 +17,7 @@ Shared settings, created and read by Android Studio.
 | File | What it is |
 | --- | --- |
 | [`.idea/.gitignore`](../../.idea/.gitignore) | What Git leaves out in this folder |
-| [`.idea/.name`](../../.idea/.name) | Project name |
+| [`.idea/.name`](../../.idea/.name) | Project name in Android Studio: Mint |
 | [`.idea/AndroidProjectSystem.xml`](../../.idea/AndroidProjectSystem.xml) | Marks the project as a Gradle project |
 | [`.idea/compiler.xml`](../../.idea/compiler.xml) | Java level for the editor |
 | [`.idea/deploymentTargetSelector.xml`](../../.idea/deploymentTargetSelector.xml) | How the device to run on is chosen |
@@ -46,7 +46,7 @@ In `backend/`:
 | [`alembic/README`](../../backend/alembic/README) | Alembic's own note |
 | [`alembic/env.py`](../../backend/alembic/env.py) | Connects Alembic to the settings and the tables |
 | [`alembic/script.py.mako`](../../backend/alembic/script.py.mako) | Template for new database changes |
-| [`alembic/versions/7b1e2f9a4c10_media_hub_schema.py`](../../backend/alembic/versions/7b1e2f9a4c10_media_hub_schema.py) | Database change: Media Hub schema: Supabase users, AI models, public and private images, favorites, reports |
+| [`alembic/versions/7b1e2f9a4c10_mint_schema.py`](../../backend/alembic/versions/7b1e2f9a4c10_mint_schema.py) | Database change: Mint schema: Supabase users, AI models, public and private images, favorites, reports |
 | [`alembic/versions/c4d7605713a8_initial_schema.py`](../../backend/alembic/versions/c4d7605713a8_initial_schema.py) | Database change: initial schema |
 | [`auth.py`](../../backend/auth.py) | Checks Supabase tokens and test tokens, and finds or makes the user |
 | [`config.py`](../../backend/config.py) | Reads `.env` into `settings` |
@@ -93,9 +93,8 @@ In `mobile/`:
 | [`gradlew`](../gradlew) | Gradle for macOS and Linux |
 | [`gradlew.bat`](../gradlew.bat) | Gradle for Windows |
 | [`app/.gitignore`](../app/.gitignore) | What Git leaves out in the app module |
-| [`app/build.gradle.kts`](../app/build.gradle.kts) | App ID, versions, build types and libraries |
-| [`app/src/MediaHubLogo.png`](../app/src/MediaHubLogo.png) | Original robot art, 2000 × 2000. Not part of the installed app. |
-| [`app/src/MediaHubSplash.gif`](../app/src/MediaHubSplash.gif) | Original splash animation. Not part of the installed app. |
+| [`app/build.gradle.kts`](../app/build.gradle.kts) | App ID `media.mint.app`, versions, build types and libraries |
+| [`app/src/MintLogo.png`](../app/src/MintLogo.png) | The Mint logo as designed, 2000 × 2000, black on lime. The launcher icons and `mint_mark.png` are made from it. Not part of the installed app. |
 | [`app/src/main/keepRules/rules.keep`](../app/src/main/keepRules/rules.keep) | Rules for the code shrinker. Empty template. |
 | [`app/src/main/AndroidManifest.xml`](../app/src/main/AndroidManifest.xml) | Permissions, screens and the provider for sharing images |
 | [`app/src/debug/AndroidManifest.xml`](../app/src/debug/AndroidManifest.xml) | Extra permission to reach a development server on Android 17 |
@@ -117,190 +116,190 @@ In `mobile/docs/`:
 
 ## App start and helpers
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`MediaHubApp.java`](../app/src/main/java/com/project/imagegeneration/MediaHubApp.java) | First code that runs. Sets up `ServiceLocator`, the theme and notifications. |
-| [`util/Constants.java`](../app/src/main/java/com/project/imagegeneration/util/Constants.java) | Time limits, polling and the longest prompt. The server and Supabase addresses are build settings. |
-| [`util/Dates.java`](../app/src/main/java/com/project/imagegeneration/util/Dates.java) | Reads the server's timestamps and formats them for the screen |
-| [`util/ServiceLocator.java`](../app/src/main/java/com/project/imagegeneration/util/ServiceLocator.java) | The one place that decides which implementation is behind each repository |
+| [`MintApp.java`](../app/src/main/java/media/mint/app/MintApp.java) | First code that runs. Sets up `ServiceLocator`, the theme and notifications. |
+| [`util/Constants.java`](../app/src/main/java/media/mint/app/util/Constants.java) | Time limits, polling and the longest prompt. The server and Supabase addresses are build settings. |
+| [`util/Dates.java`](../app/src/main/java/media/mint/app/util/Dates.java) | Reads the server's timestamps and formats them for the screen |
+| [`util/ServiceLocator.java`](../app/src/main/java/media/mint/app/util/ServiceLocator.java) | The one place that decides which implementation is behind each repository |
 
 ## Domain: models
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`domain/model/Activity.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Activity.java) | Someone gave one of the user's images a heart |
-| [`domain/model/ActivityPage.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ActivityPage.java) | Some hearts on the user's images, and where the next ones start |
-| [`domain/model/AiModel.java`](../app/src/main/java/com/project/imagegeneration/domain/model/AiModel.java) | An image model the server offers, such as FLUX or Imagen |
-| [`domain/model/AspectRatio.java`](../app/src/main/java/com/project/imagegeneration/domain/model/AspectRatio.java) | The shape of a generated image |
-| [`domain/model/Creator.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Creator.java) | What anyone can see about a person who shares images |
-| [`domain/model/FeedPage.java`](../app/src/main/java/com/project/imagegeneration/domain/model/FeedPage.java) | Some images of Explore, and where the next ones start |
-| [`domain/model/GenerationRequest.java`](../app/src/main/java/com/project/imagegeneration/domain/model/GenerationRequest.java) | Everything the user chose for one image |
-| [`domain/model/GenerationResult.java`](../app/src/main/java/com/project/imagegeneration/domain/model/GenerationResult.java) | A finished image as the server returned it |
-| [`domain/model/GoogleAccount.java`](../app/src/main/java/com/project/imagegeneration/domain/model/GoogleAccount.java) | What Google hands the app after the user picks an account |
-| [`domain/model/HistoryItem.java`](../app/src/main/java/com/project/imagegeneration/domain/model/HistoryItem.java) | One of the user's generated images, as the server keeps it |
-| [`domain/model/Idea.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Idea.java) | A prompt to start from |
-| [`domain/model/ImageStyle.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ImageStyle.java) | The look of a generated image |
-| [`domain/model/ModelCatalog.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ModelCatalog.java) | The models the server offers right now, and what it can do with recordings |
-| [`domain/model/PublicImage.java`](../app/src/main/java/com/project/imagegeneration/domain/model/PublicImage.java) | An image someone shared in Explore, with the prompt that made it |
-| [`domain/model/ReportedImage.java`](../app/src/main/java/com/project/imagegeneration/domain/model/ReportedImage.java) | A shared image the user reported |
-| [`domain/model/Theme.java`](../app/src/main/java/com/project/imagegeneration/domain/model/Theme.java) | What an idea is about |
-| [`domain/model/User.java`](../app/src/main/java/com/project/imagegeneration/domain/model/User.java) | The signed-in user |
+| [`domain/model/Activity.java`](../app/src/main/java/media/mint/app/domain/model/Activity.java) | Someone gave one of the user's images a heart |
+| [`domain/model/ActivityPage.java`](../app/src/main/java/media/mint/app/domain/model/ActivityPage.java) | Some hearts on the user's images, and where the next ones start |
+| [`domain/model/AiModel.java`](../app/src/main/java/media/mint/app/domain/model/AiModel.java) | An image model the server offers, such as FLUX or Imagen |
+| [`domain/model/AspectRatio.java`](../app/src/main/java/media/mint/app/domain/model/AspectRatio.java) | The shape of a generated image |
+| [`domain/model/Creator.java`](../app/src/main/java/media/mint/app/domain/model/Creator.java) | What anyone can see about a person who shares images |
+| [`domain/model/FeedPage.java`](../app/src/main/java/media/mint/app/domain/model/FeedPage.java) | Some images of Explore, and where the next ones start |
+| [`domain/model/GenerationRequest.java`](../app/src/main/java/media/mint/app/domain/model/GenerationRequest.java) | Everything the user chose for one image |
+| [`domain/model/GenerationResult.java`](../app/src/main/java/media/mint/app/domain/model/GenerationResult.java) | A finished image as the server returned it |
+| [`domain/model/GoogleAccount.java`](../app/src/main/java/media/mint/app/domain/model/GoogleAccount.java) | What Google hands the app after the user picks an account |
+| [`domain/model/HistoryItem.java`](../app/src/main/java/media/mint/app/domain/model/HistoryItem.java) | One of the user's generated images, as the server keeps it |
+| [`domain/model/Idea.java`](../app/src/main/java/media/mint/app/domain/model/Idea.java) | A prompt to start from |
+| [`domain/model/ImageStyle.java`](../app/src/main/java/media/mint/app/domain/model/ImageStyle.java) | The look of a generated image |
+| [`domain/model/ModelCatalog.java`](../app/src/main/java/media/mint/app/domain/model/ModelCatalog.java) | The models the server offers right now, and what it can do with recordings |
+| [`domain/model/PublicImage.java`](../app/src/main/java/media/mint/app/domain/model/PublicImage.java) | An image someone shared in Explore, with the prompt that made it |
+| [`domain/model/ReportedImage.java`](../app/src/main/java/media/mint/app/domain/model/ReportedImage.java) | A shared image the user reported |
+| [`domain/model/Theme.java`](../app/src/main/java/media/mint/app/domain/model/Theme.java) | What an idea is about |
+| [`domain/model/User.java`](../app/src/main/java/media/mint/app/domain/model/User.java) | The signed-in user |
 
 ## Domain: repository interfaces
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`domain/repository/AuthRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/AuthRepository.java) | The signed in user |
-| [`domain/repository/FeedRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/FeedRepository.java) | Explore: images people shared, with their prompts |
-| [`domain/repository/IdeaRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/IdeaRepository.java) | Where the ideas come from |
-| [`domain/repository/ImageRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/ImageRepository.java) | Making images on the server |
-| [`domain/repository/LibraryRepository.java`](../app/src/main/java/com/project/imagegeneration/domain/repository/LibraryRepository.java) | The signed in user's library: their images, hearts and saved ideas |
+| [`domain/repository/AuthRepository.java`](../app/src/main/java/media/mint/app/domain/repository/AuthRepository.java) | The signed in user |
+| [`domain/repository/FeedRepository.java`](../app/src/main/java/media/mint/app/domain/repository/FeedRepository.java) | Explore: images people shared, with their prompts |
+| [`domain/repository/IdeaRepository.java`](../app/src/main/java/media/mint/app/domain/repository/IdeaRepository.java) | Where the ideas come from |
+| [`domain/repository/ImageRepository.java`](../app/src/main/java/media/mint/app/domain/repository/ImageRepository.java) | Making images on the server |
+| [`domain/repository/LibraryRepository.java`](../app/src/main/java/media/mint/app/domain/repository/LibraryRepository.java) | The signed in user's library: their images, hearts and saved ideas |
 
 ## Domain: use cases
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`domain/usecase/CreationStats.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/CreationStats.java) | Numbers about what the user made, for the stats screen |
-| [`domain/usecase/DailyIdeas.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/DailyIdeas.java) | Picks the prompt of the day: the same all day on every phone, and never the same two days running |
-| [`domain/usecase/GenerateFromAudioUseCase.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/GenerateFromAudioUseCase.java) | Makes an image from a recording |
-| [`domain/usecase/GenerateFromTextUseCase.java`](../app/src/main/java/com/project/imagegeneration/domain/usecase/GenerateFromTextUseCase.java) | Makes an image from a prompt, after checking it isn't empty |
+| [`domain/usecase/CreationStats.java`](../app/src/main/java/media/mint/app/domain/usecase/CreationStats.java) | Numbers about what the user made, for the stats screen |
+| [`domain/usecase/DailyIdeas.java`](../app/src/main/java/media/mint/app/domain/usecase/DailyIdeas.java) | Picks the prompt of the day: the same all day on every phone, and never the same two days running |
+| [`domain/usecase/GenerateFromAudioUseCase.java`](../app/src/main/java/media/mint/app/domain/usecase/GenerateFromAudioUseCase.java) | Makes an image from a recording |
+| [`domain/usecase/GenerateFromTextUseCase.java`](../app/src/main/java/media/mint/app/domain/usecase/GenerateFromTextUseCase.java) | Makes an image from a prompt, after checking it isn't empty |
 
 ## Data: server and sign-in
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`data/api/ApiClient.java`](../app/src/main/java/com/project/imagegeneration/data/api/ApiClient.java) | Builds the connection to the server, again whenever its address changes in Settings |
-| [`data/api/ApiErrors.java`](../app/src/main/java/com/project/imagegeneration/data/api/ApiErrors.java) | Turns failed requests into sentences for the user |
-| [`data/api/ApiService.java`](../app/src/main/java/com/project/imagegeneration/data/api/ApiService.java) | Every request to the Media Hub server |
-| [`data/api/DevServer.java`](../app/src/main/java/com/project/imagegeneration/data/api/DevServer.java) | Debug builds: finds the computer that runs the server, so a phone needs no address set up |
-| [`data/api/Mappers.java`](../app/src/main/java/com/project/imagegeneration/data/api/Mappers.java) | Turns the server's answers into the app's own models |
-| [`data/api/SessionEvents.java`](../app/src/main/java/com/project/imagegeneration/data/api/SessionEvents.java) | Tells the screens when the server ended the session, so the user can log in again |
-| [`data/auth/GoogleSignIn.java`](../app/src/main/java/com/project/imagegeneration/data/auth/GoogleSignIn.java) | Sign in with Google, through Android's Credential Manager |
-| [`data/auth/SupabaseClient.java`](../app/src/main/java/com/project/imagegeneration/data/auth/SupabaseClient.java) | Supabase Auth, for signing in and for new access tokens |
-| [`data/auth/SupabaseService.java`](../app/src/main/java/com/project/imagegeneration/data/auth/SupabaseService.java) | The few Supabase Auth requests the app makes |
-| [`data/auth/TestSignIn.java`](../app/src/main/java/com/project/imagegeneration/data/auth/TestSignIn.java) | "Continue as test user" in debug builds: the server signs in a test user of its own, with no Supabase or Google |
-| [`data/model/ApiDtos.java`](../app/src/main/java/com/project/imagegeneration/data/model/ApiDtos.java) | Bodies and answers of the Media Hub server, as docs/api.md describes them |
-| [`data/model/SupabaseDtos.java`](../app/src/main/java/com/project/imagegeneration/data/model/SupabaseDtos.java) | Bodies and answers of Supabase Auth (GoTrue) |
-| [`data/repository/ImageRepositoryImpl.java`](../app/src/main/java/com/project/imagegeneration/data/repository/ImageRepositoryImpl.java) | Images from the Media Hub server |
-| [`data/repository/RemoteFeedRepository.java`](../app/src/main/java/com/project/imagegeneration/data/repository/RemoteFeedRepository.java) | Explore, from the server's /api/feed |
-| [`data/repository/RemoteLibraryRepository.java`](../app/src/main/java/com/project/imagegeneration/data/repository/RemoteLibraryRepository.java) | The library as the server keeps it |
-| [`data/repository/SupabaseAuthRepository.java`](../app/src/main/java/com/project/imagegeneration/data/repository/SupabaseAuthRepository.java) | Accounts are Supabase Auth users |
+| [`data/api/ApiClient.java`](../app/src/main/java/media/mint/app/data/api/ApiClient.java) | Builds the connection to the server, again whenever its address changes in Settings |
+| [`data/api/ApiErrors.java`](../app/src/main/java/media/mint/app/data/api/ApiErrors.java) | Turns failed requests into sentences for the user |
+| [`data/api/ApiService.java`](../app/src/main/java/media/mint/app/data/api/ApiService.java) | Every request to the Mint server |
+| [`data/api/DevServer.java`](../app/src/main/java/media/mint/app/data/api/DevServer.java) | Debug builds: finds the computer that runs the server, so a phone needs no address set up |
+| [`data/api/Mappers.java`](../app/src/main/java/media/mint/app/data/api/Mappers.java) | Turns the server's answers into the app's own models |
+| [`data/api/SessionEvents.java`](../app/src/main/java/media/mint/app/data/api/SessionEvents.java) | Tells the screens when the server ended the session, so the user can log in again |
+| [`data/auth/GoogleSignIn.java`](../app/src/main/java/media/mint/app/data/auth/GoogleSignIn.java) | Sign in with Google, through Android's Credential Manager |
+| [`data/auth/SupabaseClient.java`](../app/src/main/java/media/mint/app/data/auth/SupabaseClient.java) | Supabase Auth, for signing in and for new access tokens |
+| [`data/auth/SupabaseService.java`](../app/src/main/java/media/mint/app/data/auth/SupabaseService.java) | The few Supabase Auth requests the app makes |
+| [`data/auth/TestSignIn.java`](../app/src/main/java/media/mint/app/data/auth/TestSignIn.java) | "Continue as test user" in debug builds: the server signs in a test user of its own, with no Supabase or Google |
+| [`data/model/ApiDtos.java`](../app/src/main/java/media/mint/app/data/model/ApiDtos.java) | Bodies and answers of the Mint server, as docs/api.md describes them |
+| [`data/model/SupabaseDtos.java`](../app/src/main/java/media/mint/app/data/model/SupabaseDtos.java) | Bodies and answers of Supabase Auth (GoTrue) |
+| [`data/repository/ImageRepositoryImpl.java`](../app/src/main/java/media/mint/app/data/repository/ImageRepositoryImpl.java) | Images from the Mint server |
+| [`data/repository/RemoteFeedRepository.java`](../app/src/main/java/media/mint/app/data/repository/RemoteFeedRepository.java) | Explore, from the server's /api/feed |
+| [`data/repository/RemoteLibraryRepository.java`](../app/src/main/java/media/mint/app/data/repository/RemoteLibraryRepository.java) | The library as the server keeps it |
+| [`data/repository/SupabaseAuthRepository.java`](../app/src/main/java/media/mint/app/data/repository/SupabaseAuthRepository.java) | Accounts are Supabase Auth users |
 
 ## Data: on the phone
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`data/audio/AudioPlayer.java`](../app/src/main/java/com/project/imagegeneration/data/audio/AudioPlayer.java) | Plays a voice prompt back before it is sent |
-| [`data/audio/AudioRecorder.java`](../app/src/main/java/com/project/imagegeneration/data/audio/AudioRecorder.java) | Records a voice prompt to an `.m4a` file, up to a minute |
-| [`data/local/AppPreferences.java`](../app/src/main/java/com/project/imagegeneration/data/local/AppPreferences.java) | Settings of the app, the same for every account on the phone |
-| [`data/local/LocalIdeaRepository.java`](../app/src/main/java/com/project/imagegeneration/data/local/LocalIdeaRepository.java) | The prompt ideas that come with the app |
-| [`data/local/TokenStore.java`](../app/src/main/java/com/project/imagegeneration/data/local/TokenStore.java) | The session: the access token sent to the server, the refresh token that gets a new one, when the access token runs out, and the user |
-| [`data/media/ImageExporter.java`](../app/src/main/java/com/project/imagegeneration/data/media/ImageExporter.java) | Copies a downloaded image to the photo gallery or to a file other apps can open |
-| [`data/media/ImageFiles.java`](../app/src/main/java/com/project/imagegeneration/data/media/ImageFiles.java) | Gets the original file of a generated image, from Glide's cache when it was shown already |
-| [`data/speech/SpeechToText.java`](../app/src/main/java/com/project/imagegeneration/data/speech/SpeechToText.java) | Turns speech into text on the phone with Android's speech recognizer, showing the words while they are spoken |
+| [`data/audio/AudioPlayer.java`](../app/src/main/java/media/mint/app/data/audio/AudioPlayer.java) | Plays a voice prompt back before it is sent |
+| [`data/audio/AudioRecorder.java`](../app/src/main/java/media/mint/app/data/audio/AudioRecorder.java) | Records a voice prompt to an `.m4a` file, up to a minute |
+| [`data/local/AppPreferences.java`](../app/src/main/java/media/mint/app/data/local/AppPreferences.java) | Settings of the app, the same for every account on the phone |
+| [`data/local/LocalIdeaRepository.java`](../app/src/main/java/media/mint/app/data/local/LocalIdeaRepository.java) | The prompt ideas that come with the app |
+| [`data/local/TokenStore.java`](../app/src/main/java/media/mint/app/data/local/TokenStore.java) | The session: the access token sent to the server, the refresh token that gets a new one, when the access token runs out, and the user |
+| [`data/media/ImageExporter.java`](../app/src/main/java/media/mint/app/data/media/ImageExporter.java) | Copies a downloaded image to the photo gallery or to a file other apps can open |
+| [`data/media/ImageFiles.java`](../app/src/main/java/media/mint/app/data/media/ImageFiles.java) | Gets the original file of a generated image, from Glide's cache when it was shown already |
+| [`data/speech/SpeechToText.java`](../app/src/main/java/media/mint/app/data/speech/SpeechToText.java) | Turns speech into text on the phone with Android's speech recognizer, showing the words while they are spoken |
 
 ## Presentation: state and view models
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`presentation/state/UiState.java`](../app/src/main/java/com/project/imagegeneration/presentation/state/UiState.java) | Loading, success or error, with a value or a message |
-| [`presentation/viewmodel/ActivityViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/ActivityViewModel.java) | Hearts other people gave the user's images, a page at a time |
-| [`presentation/viewmodel/AuthViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/AuthViewModel.java) | Signing in with Google or as the test user |
-| [`presentation/viewmodel/FeedViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/FeedViewModel.java) | Images people shared, a page at a time |
-| [`presentation/viewmodel/HistoryViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/HistoryViewModel.java) | Shows the copy of the library on the phone at once, then brings it up to date from the server |
-| [`presentation/viewmodel/IdeasViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/IdeasViewModel.java) | The ideas in Explore: search and theme |
-| [`presentation/viewmodel/ImageGenerationViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/ImageGenerationViewModel.java) | Shared by the whole activity, so an image keeps generating, and the prompt stays, while the user looks around |
-| [`presentation/viewmodel/ReportedViewModel.java`](../app/src/main/java/com/project/imagegeneration/presentation/viewmodel/ReportedViewModel.java) | The shared images the user reported, and taking reports back |
+| [`presentation/state/UiState.java`](../app/src/main/java/media/mint/app/presentation/state/UiState.java) | Loading, success or error, with a value or a message |
+| [`presentation/viewmodel/ActivityViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/ActivityViewModel.java) | Hearts other people gave the user's images, a page at a time |
+| [`presentation/viewmodel/AuthViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/AuthViewModel.java) | Signing in with Google or as the test user |
+| [`presentation/viewmodel/FeedViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/FeedViewModel.java) | Images people shared, a page at a time |
+| [`presentation/viewmodel/HistoryViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/HistoryViewModel.java) | Shows the copy of the library on the phone at once, then brings it up to date from the server |
+| [`presentation/viewmodel/IdeasViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/IdeasViewModel.java) | The ideas in Explore: search and theme |
+| [`presentation/viewmodel/ImageGenerationViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/ImageGenerationViewModel.java) | Shared by the whole activity, so an image keeps generating, and the prompt stays, while the user looks around |
+| [`presentation/viewmodel/ReportedViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/ReportedViewModel.java) | The shared images the user reported, and taking reports back |
 
 ## Presentation: lists
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`presentation/adapter/ActivityAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/ActivityAdapter.java) | Hearts other people gave the user's images |
-| [`presentation/adapter/CreationAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/CreationAdapter.java) | Generated images |
-| [`presentation/adapter/FeedAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/FeedAdapter.java) | Images people shared, in two columns, each as tall as its shape |
-| [`presentation/adapter/IdeaAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/IdeaAdapter.java) | Idea tiles |
-| [`presentation/adapter/ModelAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/ModelAdapter.java) | The models the server offers, with the chosen one marked |
-| [`presentation/adapter/PromptAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/PromptAdapter.java) | Prompts used before, each with how often it was used and its last image |
-| [`presentation/adapter/ReportedAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/ReportedAdapter.java) | The shared images the user reported, each with a button to show it in Explore again |
-| [`presentation/adapter/StyleAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/StyleAdapter.java) | The styles side by side |
-| [`presentation/adapter/StyleCardAdapter.java`](../app/src/main/java/com/project/imagegeneration/presentation/adapter/StyleCardAdapter.java) | Every style as a card with a picture of the look and a line about it |
+| [`presentation/adapter/ActivityAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/ActivityAdapter.java) | Hearts other people gave the user's images |
+| [`presentation/adapter/CreationAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/CreationAdapter.java) | Generated images |
+| [`presentation/adapter/FeedAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/FeedAdapter.java) | Images people shared, in two columns, each as tall as its shape |
+| [`presentation/adapter/IdeaAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/IdeaAdapter.java) | Idea tiles |
+| [`presentation/adapter/ModelAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/ModelAdapter.java) | The models the server offers, with the chosen one marked |
+| [`presentation/adapter/PromptAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/PromptAdapter.java) | Prompts used before, each with how often it was used and its last image |
+| [`presentation/adapter/ReportedAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/ReportedAdapter.java) | The shared images the user reported, each with a button to show it in Explore again |
+| [`presentation/adapter/StyleAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/StyleAdapter.java) | The styles side by side |
+| [`presentation/adapter/StyleCardAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/StyleCardAdapter.java) | Every style as a card with a picture of the look and a line about it |
 
 ## Presentation: custom views
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`presentation/widget/ArtWallView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/ArtWallView.java) | Columns of pictures that slowly drift up and down, behind the first welcome page |
-| [`presentation/widget/AvatarView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/AvatarView.java) | A round avatar in a brand ring: the Google profile picture, or the initials until there is one |
-| [`presentation/widget/MagicLoaderView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/MagicLoaderView.java) | The canvas an image is "painted" on while the server makes it: a mosaic of brand coloured tiles that light up in slow waves, as if the picture were being put together piece by piece |
-| [`presentation/widget/PageDotsView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/PageDotsView.java) | Page dots where the current one stretches into a pill, following the finger while pages are swiped |
-| [`presentation/widget/RatioFrameLayout.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/RatioFrameLayout.java) | A frame with a fixed shape |
-| [`presentation/widget/RatioImageView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/RatioImageView.java) | An image that takes its height from its width, so the grid keeps its shape before the picture arrives |
-| [`presentation/widget/VoiceOrbView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/VoiceOrbView.java) | A brand coloured orb that breathes while it waits |
-| [`presentation/widget/ZoomImageView.java`](../app/src/main/java/com/project/imagegeneration/presentation/widget/ZoomImageView.java) | An image that can be pinched, dragged and double tapped to zoom |
+| [`presentation/widget/ArtWallView.java`](../app/src/main/java/media/mint/app/presentation/widget/ArtWallView.java) | Columns of pictures that slowly drift up and down, behind the first welcome page |
+| [`presentation/widget/AvatarView.java`](../app/src/main/java/media/mint/app/presentation/widget/AvatarView.java) | A round avatar in a brand ring: the Google profile picture, or the initials until there is one |
+| [`presentation/widget/MagicLoaderView.java`](../app/src/main/java/media/mint/app/presentation/widget/MagicLoaderView.java) | The canvas an image is "painted" on while the server makes it: a mosaic of brand coloured tiles that light up in slow waves, as if the picture were being put together piece by piece |
+| [`presentation/widget/PageDotsView.java`](../app/src/main/java/media/mint/app/presentation/widget/PageDotsView.java) | Page dots where the current one stretches into a pill, following the finger while pages are swiped |
+| [`presentation/widget/RatioFrameLayout.java`](../app/src/main/java/media/mint/app/presentation/widget/RatioFrameLayout.java) | A frame with a fixed shape |
+| [`presentation/widget/RatioImageView.java`](../app/src/main/java/media/mint/app/presentation/widget/RatioImageView.java) | An image that takes its height from its width, so the grid keeps its shape before the picture arrives |
+| [`presentation/widget/VoiceOrbView.java`](../app/src/main/java/media/mint/app/presentation/widget/VoiceOrbView.java) | A brand coloured orb that breathes while it waits |
+| [`presentation/widget/ZoomImageView.java`](../app/src/main/java/media/mint/app/presentation/widget/ZoomImageView.java) | An image that can be pinched, dragged and double tapped to zoom |
 
 ## Presentation: screens
 
-In `mobile/app/src/main/java/com/project/imagegeneration/`:
+In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`presentation/view/MainActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/MainActivity.java) | Hosts everything after signing in: the tabs, the screens opened on top, the side menu |
-| [`presentation/view/Motion.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Motion.java) | How screens move, following Material motion: tabs fade through each other, screens opened on top slide in from the side, and an image grows out of its card into its own screen |
-| [`presentation/view/NavBarMotion.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/NavBarMotion.java) | Moves the bottom bar between tabs: a pill slides behind the open tab, stretching as it goes, and the icon it lands on gives a small bounce |
-| [`presentation/view/Navigator.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Navigator.java) | Lets fragments move around the app without knowing about the activity |
-| [`presentation/view/Notifications.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Notifications.java) | Tells the user about an image that finished while the app was in the background |
-| [`presentation/view/Rows.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Rows.java) | Fills in the rows of the profile and settings cards |
-| [`presentation/view/Ui.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/Ui.java) | Helpers that many screens share |
-| [`presentation/view/about/AboutFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/about/AboutFragment.java) | What the app is, and answers to common questions |
-| [`presentation/view/activity/ActivityFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/activity/ActivityFragment.java) | Who gave the user's images a heart, newest first |
-| [`presentation/view/auth/AuthActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/auth/AuthActivity.java) | Sign in with Google, the only way into the app |
-| [`presentation/view/create/CreateFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/CreateFragment.java) | Write or say what to see, choose a style and a shape, and make the image |
-| [`presentation/view/create/ModelSheet.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/ModelSheet.java) | Picks the model that makes the next image, from the ones the server offers right now |
-| [`presentation/view/create/PromptBuilderFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/PromptBuilderFragment.java) | Helps write a prompt: the user says what is in the picture and picks a few words for the place, the light, the mood and so on |
-| [`presentation/view/create/VoiceSheet.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/create/VoiceSheet.java) | Listens to a spoken prompt |
-| [`presentation/view/creations/CreationFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/creations/CreationFragment.java) | One generated image, right after it was made or from the gallery |
-| [`presentation/view/creations/GalleryFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/creations/GalleryFragment.java) | Every image the user made, newest first, with filters and search |
-| [`presentation/view/creations/ViewerDialog.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/creations/ViewerDialog.java) | The image on its own, full screen, to pinch and zoom |
-| [`presentation/view/explore/CreatorFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/explore/CreatorFragment.java) | Someone who shares images: their name, their counts, and everything they shared, newest first |
-| [`presentation/view/explore/PublicImageFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/explore/PublicImageFragment.java) | An image someone shared, with the prompt that made it |
-| [`presentation/view/explore/ReportedFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/explore/ReportedFragment.java) | The shared images the user reported |
-| [`presentation/view/home/HomeFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/home/HomeFragment.java) | Where the app opens: a prompt bar, four ways to start, the prompt of the day, styles, recent images and ideas |
-| [`presentation/view/ideas/ExploreFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/ExploreFragment.java) | What people make: images they shared, with the prompts that made them, newest or most loved first, and the ones the user gave a heart |
-| [`presentation/view/ideas/IdeaFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/IdeaFragment.java) | One prompt idea, ready to be used, copied or saved for later |
-| [`presentation/view/ideas/SavedIdeasFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/ideas/SavedIdeasFragment.java) | The ideas the user kept with the heart |
-| [`presentation/view/legal/LegalActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/legal/LegalActivity.java) | Privacy policy or terms |
-| [`presentation/view/models/ModelsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/models/ModelsFragment.java) | Every model the server offers, with what each is good at, who runs it, how fast it is and the shapes it makes |
-| [`presentation/view/onboarding/OnboardingActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/onboarding/OnboardingActivity.java) | What the app does, in three pages |
-| [`presentation/view/profile/EditProfileFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/profile/EditProfileFragment.java) | Changes the name shown in the app, or deletes the account |
-| [`presentation/view/profile/ProfileFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/profile/ProfileFragment.java) | The account, a count of what was made, and the way to settings and help |
-| [`presentation/view/prompts/PromptsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/prompts/PromptsFragment.java) | Every prompt used before, newest first |
-| [`presentation/view/settings/SettingsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/settings/SettingsFragment.java) | How the app looks and makes images, storage, and the server address in development builds |
-| [`presentation/view/splash/SplashActivity.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/splash/SplashActivity.java) | The robot grows in, the name follows, then the right first screen opens |
-| [`presentation/view/styles/StylesFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/styles/StylesFragment.java) | Every style with a picture and a line about the look |
-| [`presentation/view/tools/DailyPromptFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/DailyPromptFragment.java) | A new idea every day, the same for everyone, with the ones from the past week below it |
-| [`presentation/view/tools/ShapesFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/ShapesFragment.java) | Every shape an image can have, drawn to scale, with what each one suits |
-| [`presentation/view/tools/StatsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/StatsFragment.java) | What the user made, how, and in which styles and shapes |
-| [`presentation/view/tools/TipsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/TipsFragment.java) | Small changes that make better images, each with a weak prompt, a better one, and a way to try it |
-| [`presentation/view/tools/ToolsFragment.java`](../app/src/main/java/com/project/imagegeneration/presentation/view/tools/ToolsFragment.java) | The Tools tab: helpers for writing prompts, the library, and ideas, as a grid of cards |
+| [`presentation/view/MainActivity.java`](../app/src/main/java/media/mint/app/presentation/view/MainActivity.java) | Hosts everything after signing in: the tabs, the screens opened on top, the side menu |
+| [`presentation/view/Motion.java`](../app/src/main/java/media/mint/app/presentation/view/Motion.java) | How screens move, following Material motion: tabs fade through each other, screens opened on top slide in from the side, and an image grows out of its card into its own screen |
+| [`presentation/view/NavBarMotion.java`](../app/src/main/java/media/mint/app/presentation/view/NavBarMotion.java) | Moves the bottom bar between tabs: a pill slides behind the open tab, stretching as it goes, and the icon it lands on gives a small bounce |
+| [`presentation/view/Navigator.java`](../app/src/main/java/media/mint/app/presentation/view/Navigator.java) | Lets fragments move around the app without knowing about the activity |
+| [`presentation/view/Notifications.java`](../app/src/main/java/media/mint/app/presentation/view/Notifications.java) | Tells the user about an image that finished while the app was in the background |
+| [`presentation/view/Rows.java`](../app/src/main/java/media/mint/app/presentation/view/Rows.java) | Fills in the rows of the profile and settings cards |
+| [`presentation/view/Ui.java`](../app/src/main/java/media/mint/app/presentation/view/Ui.java) | Helpers that many screens share |
+| [`presentation/view/about/AboutFragment.java`](../app/src/main/java/media/mint/app/presentation/view/about/AboutFragment.java) | What the app is, and answers to common questions |
+| [`presentation/view/activity/ActivityFragment.java`](../app/src/main/java/media/mint/app/presentation/view/activity/ActivityFragment.java) | Who gave the user's images a heart, newest first |
+| [`presentation/view/auth/AuthActivity.java`](../app/src/main/java/media/mint/app/presentation/view/auth/AuthActivity.java) | Sign in with Google, the only way into the app |
+| [`presentation/view/create/CreateFragment.java`](../app/src/main/java/media/mint/app/presentation/view/create/CreateFragment.java) | Write or say what to see, choose a style and a shape, and make the image |
+| [`presentation/view/create/ModelSheet.java`](../app/src/main/java/media/mint/app/presentation/view/create/ModelSheet.java) | Picks the model that makes the next image, from the ones the server offers right now |
+| [`presentation/view/create/PromptBuilderFragment.java`](../app/src/main/java/media/mint/app/presentation/view/create/PromptBuilderFragment.java) | Helps write a prompt: the user says what is in the picture and picks a few words for the place, the light, the mood and so on |
+| [`presentation/view/create/VoiceSheet.java`](../app/src/main/java/media/mint/app/presentation/view/create/VoiceSheet.java) | Listens to a spoken prompt |
+| [`presentation/view/creations/CreationFragment.java`](../app/src/main/java/media/mint/app/presentation/view/creations/CreationFragment.java) | One generated image, right after it was made or from the gallery |
+| [`presentation/view/creations/GalleryFragment.java`](../app/src/main/java/media/mint/app/presentation/view/creations/GalleryFragment.java) | Every image the user made, newest first, with filters and search |
+| [`presentation/view/creations/ViewerDialog.java`](../app/src/main/java/media/mint/app/presentation/view/creations/ViewerDialog.java) | The image on its own, full screen, to pinch and zoom |
+| [`presentation/view/explore/CreatorFragment.java`](../app/src/main/java/media/mint/app/presentation/view/explore/CreatorFragment.java) | Someone who shares images: their name, their counts, and everything they shared, newest first |
+| [`presentation/view/explore/PublicImageFragment.java`](../app/src/main/java/media/mint/app/presentation/view/explore/PublicImageFragment.java) | An image someone shared, with the prompt that made it |
+| [`presentation/view/explore/ReportedFragment.java`](../app/src/main/java/media/mint/app/presentation/view/explore/ReportedFragment.java) | The shared images the user reported |
+| [`presentation/view/home/HomeFragment.java`](../app/src/main/java/media/mint/app/presentation/view/home/HomeFragment.java) | Where the app opens: a prompt bar, four ways to start, the prompt of the day, styles, recent images and ideas |
+| [`presentation/view/ideas/ExploreFragment.java`](../app/src/main/java/media/mint/app/presentation/view/ideas/ExploreFragment.java) | What people make: images they shared, with the prompts that made them, newest or most loved first, and the ones the user gave a heart |
+| [`presentation/view/ideas/IdeaFragment.java`](../app/src/main/java/media/mint/app/presentation/view/ideas/IdeaFragment.java) | One prompt idea, ready to be used, copied or saved for later |
+| [`presentation/view/ideas/SavedIdeasFragment.java`](../app/src/main/java/media/mint/app/presentation/view/ideas/SavedIdeasFragment.java) | The ideas the user kept with the heart |
+| [`presentation/view/legal/LegalActivity.java`](../app/src/main/java/media/mint/app/presentation/view/legal/LegalActivity.java) | Privacy policy or terms |
+| [`presentation/view/models/ModelsFragment.java`](../app/src/main/java/media/mint/app/presentation/view/models/ModelsFragment.java) | Every model the server offers, with what each is good at, who runs it, how fast it is and the shapes it makes |
+| [`presentation/view/onboarding/OnboardingActivity.java`](../app/src/main/java/media/mint/app/presentation/view/onboarding/OnboardingActivity.java) | What the app does, in three pages |
+| [`presentation/view/profile/EditProfileFragment.java`](../app/src/main/java/media/mint/app/presentation/view/profile/EditProfileFragment.java) | Changes the name shown in the app, or deletes the account |
+| [`presentation/view/profile/ProfileFragment.java`](../app/src/main/java/media/mint/app/presentation/view/profile/ProfileFragment.java) | The account, a count of what was made, and the way to settings and help |
+| [`presentation/view/prompts/PromptsFragment.java`](../app/src/main/java/media/mint/app/presentation/view/prompts/PromptsFragment.java) | Every prompt used before, newest first |
+| [`presentation/view/settings/SettingsFragment.java`](../app/src/main/java/media/mint/app/presentation/view/settings/SettingsFragment.java) | How the app looks and makes images, storage, and the server address in development builds |
+| [`presentation/view/splash/SplashActivity.java`](../app/src/main/java/media/mint/app/presentation/view/splash/SplashActivity.java) | The Mint animation plays once on lime, the finished logo stays a moment, then the right first screen opens |
+| [`presentation/view/styles/StylesFragment.java`](../app/src/main/java/media/mint/app/presentation/view/styles/StylesFragment.java) | Every style with a picture and a line about the look |
+| [`presentation/view/tools/DailyPromptFragment.java`](../app/src/main/java/media/mint/app/presentation/view/tools/DailyPromptFragment.java) | A new idea every day, the same for everyone, with the ones from the past week below it |
+| [`presentation/view/tools/ShapesFragment.java`](../app/src/main/java/media/mint/app/presentation/view/tools/ShapesFragment.java) | Every shape an image can have, drawn to scale, with what each one suits |
+| [`presentation/view/tools/StatsFragment.java`](../app/src/main/java/media/mint/app/presentation/view/tools/StatsFragment.java) | What the user made, how, and in which styles and shapes |
+| [`presentation/view/tools/TipsFragment.java`](../app/src/main/java/media/mint/app/presentation/view/tools/TipsFragment.java) | Small changes that make better images, each with a weak prompt, a better one, and a way to try it |
+| [`presentation/view/tools/ToolsFragment.java`](../app/src/main/java/media/mint/app/presentation/view/tools/ToolsFragment.java) | The Tools tab: helpers for writing prompts, the library, and ideas, as a grid of cards |
 
 ## Layouts
 
@@ -388,8 +387,7 @@ In `mobile/app/src/main/res/`:
 | `drawable/ratio_*` (5) | Pictures of the five shapes: `ratio_16_9`, `ratio_1_1`, `ratio_3_4`, `ratio_4_3`, `ratio_9_16` |
 | `drawable/idea_*` (12) | Drawings for the twelve ideas: `idea_balloons`, `idea_coffee`, `idea_fox`, `idea_garden`, `idea_lighthouse`, `idea_moon`, `idea_neon`, `idea_planet`, `idea_ramen`, `idea_skycity`, `idea_treehouse`, `idea_whale` |
 | `drawable/image_*` (1) | Pictures in the app: `image_error` |
-| `drawable/splash_*` (1) | Splash screen icon: `splash_icon` |
-| `drawable/wordmark*` (1) | The app's name, drawn: `wordmark` |
+| `drawable/mint_*` (1) | The Mint logo on a lime rounded square, like the app icon: `mint_tile` |
 | `anim/` (6) | Animations for screens, steps and list items: `activity_enter.xml`, `activity_exit.xml`, `grid_rise.xml`, `item_rise.xml`, `step_in.xml`, `step_out.xml` |
 | `animator/` (1) | The press animation of buttons and cards: `press.xml` |
 | `color/` (13) | Colours that change with the state: selected, pressed, turned off: `button_primary.xml`, `button_primary_text.xml`, `chip_background.xml`, `chip_text.xml`, `drawer_item.xml`, `drawer_item_fill.xml`, `field_stroke.xml`, `nav_icon.xml`, `nav_label.xml`, `segment_background.xml`, `segment_text.xml`, `switch_thumb.xml`, `switch_track.xml` |
@@ -398,9 +396,14 @@ In `mobile/app/src/main/res/`:
 | `xml/` (3) | System rules: backups and the folder shared images come from: `backup_rules.xml`, `data_extraction_rules.xml`, `file_paths.xml` |
 | `values-night/` (1) | Colours for the dark theme: `colors.xml` |
 | `values-v28/` (1) | Styles for Android 9 and newer: `styles.xml` |
-| `values-v31/` (2) | Splash and styles for Android 12 and newer: `styles.xml`, `themes.xml` |
-| `drawable-nodpi/` (1) | Pictures that aren't scaled: `mediahub_logo.png` |
-| `drawable-xxxhdpi/` (1) | The launcher icon's front: `ic_launcher_foreground.png` |
+| `values-v31/` (2) | The lime system splash and styles for Android 12 and newer: `styles.xml`, `themes.xml` |
+| `raw/` (1) | The splash animation, played once at start: `mint_splash.gif` |
+| `drawable-nodpi/` (1) | Pictures that aren't scaled: the Mint mark, black on transparent, tinted where it's used: `mint_mark.png` |
+| `drawable-mdpi/` (1) | The launcher icon's front, the Mint mark, for each screen density: `ic_launcher_foreground.png` |
+| `drawable-hdpi/` (1) | The same, for hdpi screens: `ic_launcher_foreground.png` |
+| `drawable-xhdpi/` (1) | The same, for xhdpi screens: `ic_launcher_foreground.png` |
+| `drawable-xxhdpi/` (1) | The same, for xxhdpi screens: `ic_launcher_foreground.png` |
+| `drawable-xxxhdpi/` (1) | The same, for xxxhdpi screens: `ic_launcher_foreground.png` |
 | [`values/arrays.xml`](../app/src/main/res/values/arrays.xml) | Lists used in settings |
 | [`values/attrs.xml`](../app/src/main/res/values/attrs.xml) | Attributes of the custom views |
 | [`values/colors.xml`](../app/src/main/res/values/colors.xml) | Colours for the light theme |
@@ -418,16 +421,16 @@ In `mobile/app/src/`:
 
 | File | What it is |
 | --- | --- |
-| [`androidTest/java/com/project/imagegeneration/ExampleInstrumentedTest.java`](../app/src/androidTest/java/com/project/imagegeneration/ExampleInstrumentedTest.java) | Template from Android Studio |
-| [`test/java/com/project/imagegeneration/ExampleUnitTest.java`](../app/src/test/java/com/project/imagegeneration/ExampleUnitTest.java) | Template from Android Studio |
-| [`test/java/com/project/imagegeneration/data/api/DevServerTest.java`](../app/src/test/java/com/project/imagegeneration/data/api/DevServerTest.java) | How debug builds find the computer that runs the server |
-| [`test/java/com/project/imagegeneration/data/api/MappersTest.java`](../app/src/test/java/com/project/imagegeneration/data/api/MappersTest.java) | Reading the server's JSON, and what the app sends |
-| [`test/java/com/project/imagegeneration/domain/model/IdeaTest.java`](../app/src/test/java/com/project/imagegeneration/domain/model/IdeaTest.java) | Search by word, upper and lower case, themes |
-| [`test/java/com/project/imagegeneration/domain/model/ImageStyleTest.java`](../app/src/test/java/com/project/imagegeneration/domain/model/ImageStyleTest.java) | The words each style adds |
-| [`test/java/com/project/imagegeneration/domain/model/ModelCatalogTest.java`](../app/src/test/java/com/project/imagegeneration/domain/model/ModelCatalogTest.java) | Which model is used when the chosen one is gone, and the shapes a model makes |
-| [`test/java/com/project/imagegeneration/domain/model/SharingTest.java`](../app/src/test/java/com/project/imagegeneration/domain/model/SharingTest.java) | Heart counts, using someone's prompt, making an image again, sharing |
-| [`test/java/com/project/imagegeneration/domain/usecase/CreationStatsTest.java`](../app/src/test/java/com/project/imagegeneration/domain/usecase/CreationStatsTest.java) | Your stats: counts, the last 7 days, days in a row, top styles and words |
-| [`test/java/com/project/imagegeneration/domain/usecase/DailyIdeasTest.java`](../app/src/test/java/com/project/imagegeneration/domain/usecase/DailyIdeasTest.java) | Prompt of the day: every idea before a repeat, never the same two days running |
-| [`test/java/com/project/imagegeneration/presentation/view/create/PromptBuilderTest.java`](../app/src/test/java/com/project/imagegeneration/presentation/view/create/PromptBuilderTest.java) | How Build a prompt joins the chosen words |
-| [`test/java/com/project/imagegeneration/presentation/view/prompts/PromptsGroupTest.java`](../app/src/test/java/com/project/imagegeneration/presentation/view/prompts/PromptsGroupTest.java) | Your prompts counts the same prompt once, newest first |
-| [`test/java/com/project/imagegeneration/util/DatesTest.java`](../app/src/test/java/com/project/imagegeneration/util/DatesTest.java) | Date formats the server may send |
+| [`androidTest/java/media/mint/app/ExampleInstrumentedTest.java`](../app/src/androidTest/java/media/mint/app/ExampleInstrumentedTest.java) | Template from Android Studio |
+| [`test/java/media/mint/app/ExampleUnitTest.java`](../app/src/test/java/media/mint/app/ExampleUnitTest.java) | Template from Android Studio |
+| [`test/java/media/mint/app/data/api/DevServerTest.java`](../app/src/test/java/media/mint/app/data/api/DevServerTest.java) | How debug builds find the computer that runs the server |
+| [`test/java/media/mint/app/data/api/MappersTest.java`](../app/src/test/java/media/mint/app/data/api/MappersTest.java) | Reading the server's JSON, and what the app sends |
+| [`test/java/media/mint/app/domain/model/IdeaTest.java`](../app/src/test/java/media/mint/app/domain/model/IdeaTest.java) | Search by word, upper and lower case, themes |
+| [`test/java/media/mint/app/domain/model/ImageStyleTest.java`](../app/src/test/java/media/mint/app/domain/model/ImageStyleTest.java) | The words each style adds |
+| [`test/java/media/mint/app/domain/model/ModelCatalogTest.java`](../app/src/test/java/media/mint/app/domain/model/ModelCatalogTest.java) | Which model is used when the chosen one is gone, and the shapes a model makes |
+| [`test/java/media/mint/app/domain/model/SharingTest.java`](../app/src/test/java/media/mint/app/domain/model/SharingTest.java) | Heart counts, using someone's prompt, making an image again, sharing |
+| [`test/java/media/mint/app/domain/usecase/CreationStatsTest.java`](../app/src/test/java/media/mint/app/domain/usecase/CreationStatsTest.java) | Your stats: counts, the last 7 days, days in a row, top styles and words |
+| [`test/java/media/mint/app/domain/usecase/DailyIdeasTest.java`](../app/src/test/java/media/mint/app/domain/usecase/DailyIdeasTest.java) | Prompt of the day: every idea before a repeat, never the same two days running |
+| [`test/java/media/mint/app/presentation/view/create/PromptBuilderTest.java`](../app/src/test/java/media/mint/app/presentation/view/create/PromptBuilderTest.java) | How Build a prompt joins the chosen words |
+| [`test/java/media/mint/app/presentation/view/prompts/PromptsGroupTest.java`](../app/src/test/java/media/mint/app/presentation/view/prompts/PromptsGroupTest.java) | Your prompts counts the same prompt once, newest first |
+| [`test/java/media/mint/app/util/DatesTest.java`](../app/src/test/java/media/mint/app/util/DatesTest.java) | Date formats the server may send |
