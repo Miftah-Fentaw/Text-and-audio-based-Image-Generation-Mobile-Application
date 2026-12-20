@@ -20,7 +20,7 @@
 
         <ImageButton
             android:id="@+id/btn_back"
-            style="@style/Widget.MediaHub.IconButton.Filled"
+            style="@style/Widget.Mint.IconButton.Filled"
             android:layout_marginEnd="14dp"
             android:contentDescription="@string/back"
             android:src="@drawable/ic_back"
@@ -28,7 +28,7 @@
 
         <ImageButton
             android:id="@+id/btn_menu"
-            style="@style/Widget.MediaHub.IconButton.Filled"
+            style="@style/Widget.Mint.IconButton.Filled"
             android:layout_marginEnd="14dp"
             android:contentDescription="@string/open_menu"
             android:src="@drawable/ic_menu" />
@@ -41,7 +41,7 @@
 
             <TextView
                 android:id="@+id/title"
-                style="@style/Text.MediaHub.Headline"
+                style="@style/Text.Mint.Headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
@@ -49,7 +49,7 @@
 
             <TextView
                 android:id="@+id/count"
-                style="@style/Text.MediaHub.BodySmall"
+                style="@style/Text.Mint.BodySmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" />
@@ -57,7 +57,7 @@
 
         <ImageButton
             android:id="@+id/btn_search"
-            style="@style/Widget.MediaHub.IconButton.Filled"
+            style="@style/Widget.Mint.IconButton.Filled"
             android:contentDescription="@string/search_gallery_hint"
             android:src="@drawable/ic_search" />
     </LinearLayout>
@@ -77,13 +77,13 @@
 
         <ImageButton
             android:id="@+id/btn_select_close"
-            style="@style/Widget.MediaHub.IconButton.Filled"
+            style="@style/Widget.Mint.IconButton.Filled"
             android:contentDescription="@string/select_done"
             android:src="@drawable/ic_close" />
 
         <TextView
             android:id="@+id/select_count"
-            style="@style/Text.MediaHub.Title"
+            style="@style/Text.Mint.Title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
@@ -93,25 +93,25 @@
 
         <ImageButton
             android:id="@+id/btn_select_all"
-            style="@style/Widget.MediaHub.IconButton"
+            style="@style/Widget.Mint.IconButton"
             android:contentDescription="@string/select_all"
             android:src="@drawable/ic_select_all" />
 
         <ImageButton
             android:id="@+id/btn_select_share"
-            style="@style/Widget.MediaHub.IconButton"
+            style="@style/Widget.Mint.IconButton"
             android:contentDescription="@string/share"
             android:src="@drawable/ic_share" />
 
         <ImageButton
             android:id="@+id/btn_select_favorite"
-            style="@style/Widget.MediaHub.IconButton"
+            style="@style/Widget.Mint.IconButton"
             android:contentDescription="@string/favorite"
             android:src="@drawable/ic_heart_outline" />
 
         <ImageButton
             android:id="@+id/btn_select_delete"
-            style="@style/Widget.MediaHub.IconButton"
+            style="@style/Widget.Mint.IconButton"
             android:contentDescription="@string/delete"
             android:src="@drawable/ic_delete" />
     </LinearLayout>
@@ -141,7 +141,7 @@
 
     <TextView
         android:id="@+id/offline"
-        style="@style/Text.MediaHub.Message"
+        style="@style/Text.Mint.Message"
         android:layout_marginHorizontal="20dp"
         android:layout_marginTop="10dp"
         android:background="@drawable/bg_message_info"
