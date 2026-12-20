@@ -12,7 +12,7 @@ Everything is in the app's private storage, which other apps can't read. The pre
 | `library_<user id>.xml` | A copy of the user's account: `creations` (finished images with prompt, image addresses, model, style, shape, date, public or private, hearts), `favorites` and `saved_ideas` (IDs), and `removing` (images deleted on the phone that the server hasn't confirmed yet) | Signing out, deleting the account, or uninstalling. Each sync replaces it with what the server has. |
 | `app_prefs.xml` | First start done, theme, server address, default style and shape, voice settings, save to photos, notifications, the chosen model, the last model list, when each account last looked at Activity, and in debug builds the test user's key | The app is uninstalled |
 | Cache, `audio_prompt_<time>.m4a` | A voice recording | Its image is ready, a new recording starts, or the app's main screen is closed. If Android ends the app before that, the file stays until the cache is cleared. |
-| Cache, `shared/media_hub.<type>` | The last image that was shared | The next share replaces it |
+| Cache, `shared/mint.<type>` | The last image that was shared | The next share replaces it |
 | Cache, Glide's folder | Copies of images that were shown | Glide or Android needs the space |
 
 The `.xml` files are Android `SharedPreferences`. The values in `session.xml` and `library_*.xml` are JSON.
@@ -36,11 +36,11 @@ Android may back up the app's data to the user's Google account or move it to a 
 | To | When | What |
 | --- | --- | --- |
 | Supabase | Signing in, every hour or so, signing out | Google's ID token and the nonce once; then the refresh token |
-| The Media Hub server | Every request | The Supabase access token |
-| The Media Hub server | Signing in | Nothing more: the server reads the name, email and picture from the token |
-| The Media Hub server | Generating from text | The prompt as written, what to leave out, style, shape, model, and public or private |
-| The Media Hub server | Generating by voice, when set to send recordings | The recording, with the same choices |
-| The Media Hub server | Using the app | Hearts, saved ideas, sharing and deleting images, reports, name and the default for sharing |
+| The Mint server | Every request | The Supabase access token |
+| The Mint server | Signing in | Nothing more: the server reads the name, email and picture from the token |
+| The Mint server | Generating from text | The prompt as written, what to leave out, style, shape, model, and public or private |
+| The Mint server | Generating by voice, when set to send recordings | The recording, with the same choices |
+| The Mint server | Using the app | Hearts, saved ideas, sharing and deleting images, reports, name and the default for sharing |
 | Cloudinary | Showing an image | A request to the image's signed address |
 
 There is no tracking, no advertising and no crash reporting.
