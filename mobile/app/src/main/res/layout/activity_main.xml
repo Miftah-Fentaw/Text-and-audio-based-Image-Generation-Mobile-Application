@@ -69,7 +69,7 @@
 
                 <LinearLayout
                     android:id="@+id/nav_home"
-                    style="@style/Widget.MediaHub.NavItem"
+                    style="@style/Widget.Mint.NavItem"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:contentDescription="@string/nav_home">
@@ -84,7 +84,7 @@
                         app:tint="@color/nav_icon" />
 
                     <TextView
-                        style="@style/Text.MediaHub.NavLabel"
+                        style="@style/Text.Mint.NavLabel"
                         android:duplicateParentState="true"
                         android:importantForAccessibility="no"
                         android:text="@string/nav_home" />
@@ -92,7 +92,7 @@
 
                 <LinearLayout
                     android:id="@+id/nav_explore"
-                    style="@style/Widget.MediaHub.NavItem"
+                    style="@style/Widget.Mint.NavItem"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:contentDescription="@string/nav_explore">
@@ -107,7 +107,7 @@
                         app:tint="@color/nav_icon" />
 
                     <TextView
-                        style="@style/Text.MediaHub.NavLabel"
+                        style="@style/Text.Mint.NavLabel"
                         android:duplicateParentState="true"
                         android:importantForAccessibility="no"
                         android:text="@string/nav_explore" />
@@ -136,7 +136,7 @@
                             android:layout_gravity="center"
                             android:indeterminate="true"
                             android:visibility="gone"
-                            app:indicatorColor="@color/brand"
+                            app:indicatorColor="@color/accent"
                             app:indicatorSize="60dp"
                             app:trackThickness="3dp" />
 
@@ -156,7 +156,7 @@
 
                 <LinearLayout
                     android:id="@+id/nav_gallery"
-                    style="@style/Widget.MediaHub.NavItem"
+                    style="@style/Widget.Mint.NavItem"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:contentDescription="@string/nav_gallery">
@@ -171,7 +171,7 @@
                         app:tint="@color/nav_icon" />
 
                     <TextView
-                        style="@style/Text.MediaHub.NavLabel"
+                        style="@style/Text.Mint.NavLabel"
                         android:duplicateParentState="true"
                         android:importantForAccessibility="no"
                         android:text="@string/nav_gallery" />
@@ -179,7 +179,7 @@
 
                 <LinearLayout
                     android:id="@+id/nav_tools"
-                    style="@style/Widget.MediaHub.NavItem"
+                    style="@style/Widget.Mint.NavItem"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:contentDescription="@string/nav_tools">
@@ -194,7 +194,7 @@
                         app:tint="@color/nav_icon" />
 
                     <TextView
-                        style="@style/Text.MediaHub.NavLabel"
+                        style="@style/Text.Mint.NavLabel"
                         android:duplicateParentState="true"
                         android:importantForAccessibility="no"
                         android:text="@string/nav_tools" />
@@ -207,7 +207,7 @@
     <!-- The side menu -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/drawer"
-        style="@style/Widget.MediaHub.Drawer"
+        style="@style/Widget.Mint.Drawer"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
