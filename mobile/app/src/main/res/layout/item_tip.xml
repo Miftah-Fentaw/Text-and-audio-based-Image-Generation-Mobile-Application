@@ -19,7 +19,7 @@
 
         <TextView
             android:id="@+id/number"
-            style="@style/Text.MediaHub.Label"
+            style="@style/Text.Mint.Label"
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:background="@drawable/bg_circle_brand"
@@ -30,7 +30,7 @@
 
         <TextView
             android:id="@+id/title"
-            style="@style/Text.MediaHub.Subtitle"
+            style="@style/Text.Mint.Subtitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
@@ -40,7 +40,7 @@
 
     <TextView
         android:id="@+id/body"
-        style="@style/Text.MediaHub.BodySmall"
+        style="@style/Text.Mint.BodySmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp" />
@@ -55,21 +55,21 @@
         android:padding="14dp">
 
         <TextView
-            style="@style/Text.MediaHub.Overline"
+            style="@style/Text.Mint.Overline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/tip_instead" />
 
         <TextView
             android:id="@+id/before"
-            style="@style/Text.MediaHub.BodySmall"
+            style="@style/Text.Mint.BodySmall"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textColor="@color/text_tertiary" />
 
         <TextView
-            style="@style/Text.MediaHub.Overline"
+            style="@style/Text.Mint.Overline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -82,7 +82,7 @@
 
         <TextView
             android:id="@+id/after"
-            style="@style/Text.MediaHub.Body"
+            style="@style/Text.Mint.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp" />
@@ -90,7 +90,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_try"
-        style="@style/Widget.MediaHub.Button.Text"
+        style="@style/Widget.Mint.Button.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end"
