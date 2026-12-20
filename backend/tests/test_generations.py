@@ -32,7 +32,7 @@ def test_a_typed_prompt_becomes_an_image(ada, client):
     assert image["prompt"] == "a red fox in the snow"
     assert image["style"] == "watercolor"
     assert image["aspect_ratio"] == "16:9"
-    assert image["model"] == {"id": "demo", "name": "Demo", "provider": "Media Hub"}
+    assert image["model"] == {"id": "demo", "name": "Demo", "provider": "Mint"}
     assert image["visibility"] == "private"
     assert (image["width"], image["height"]) == (512, 288)
     assert image["image_url"].startswith("http://testserver/media/")
