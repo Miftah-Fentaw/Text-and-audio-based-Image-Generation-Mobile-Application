@@ -24,7 +24,7 @@
         android:background="@color/image_placeholder"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageSmall" />
+        app:shapeAppearanceOverlay="@style/Shape.Mint.ImageSmall" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -35,7 +35,7 @@
 
         <TextView
             android:id="@+id/prompt"
-            style="@style/Text.MediaHub.Body"
+            style="@style/Text.Mint.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -58,7 +58,7 @@
 
             <TextView
                 android:id="@+id/meta"
-                style="@style/Text.MediaHub.Caption"
+                style="@style/Text.Mint.Caption"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -69,7 +69,7 @@
 
     <ImageButton
         android:id="@+id/btn_copy"
-        style="@style/Widget.MediaHub.IconButton"
+        style="@style/Widget.Mint.IconButton"
         android:contentDescription="@string/copy_prompt"
         android:src="@drawable/ic_copy"
         app:tint="@color/text_secondary" />
