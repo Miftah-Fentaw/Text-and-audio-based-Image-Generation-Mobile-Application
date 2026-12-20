@@ -1,40 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand: Ink. Near black in the light theme and near white in the dark one; values-night has those.
-         One colour, no gradients: buttons, the Create button, the chosen tab and links all use it. -->
-    <color name="brand">#111111</color>
-    <!-- Text and icons on the brand fill -->
-    <color name="on_brand">#FFFFFF</color>
-    <!-- The press ripple on the brand fill -->
-    <color name="on_brand_ripple">#38FFFFFF</color>
+    <!-- Brand: Mint lime, the same in both themes. One colour, no gradients. It fills buttons, the Create
+         button, chips, cards and the splash, always with black on top: lime is too light to read on white,
+         so text, icons and thin lines in the brand's place use accent below instead. -->
+    <color name="brand">#E3F432</color>
+    <!-- Text and icons on the lime fill -->
+    <color name="on_brand">#000000</color>
+    <!-- The press ripple on the lime fill -->
+    <color name="on_brand_ripple">#29000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
-    <!-- Behind the launcher icon -->
-    <color name="splash_background">#E7F0F1</color>
 
-    <!-- Light theme, plain greys. values-night has the dark ones. -->
-    <color name="background">#F6F6F6</color>
+    <!-- Light theme: white and black, with greys only to separate. values-night has the dark ones. -->
+    <color name="background">#FFFFFF</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_raised">#FFFFFF</color>
-    <color name="surface_sunken">#EFEFEF</color>
-    <color name="outline">#E5E5E5</color>
-    <color name="outline_strong">#D0D0D0</color>
-    <color name="text_primary">#111111</color>
+    <color name="surface_sunken">#F2F2F2</color>
+    <color name="outline">#E6E6E6</color>
+    <color name="outline_strong">#CCCCCC</color>
+    <color name="text_primary">#000000</color>
     <color name="text_secondary">#5C5C5C</color>
     <color name="text_tertiary">#8A8A8A</color>
     <color name="text_inverse">#FFFFFF</color>
-    <!-- Brand coloured text and icons on the page -->
-    <color name="accent">#111111</color>
-    <!-- Tinted backgrounds: chosen tab, icon circles, tags -->
-    <color name="accent_soft">#EBEBEB</color>
+    <!-- The brand's colour for text, icons, outlines and chart bars on the page: black on white, lime on black -->
+    <color name="accent">#000000</color>
+    <!-- Lime tinted backgrounds: the open tab, icon circles, tags, chosen cards -->
+    <color name="accent_soft">#F4FBAD</color>
     <!-- Selected text -->
-    <color name="text_highlight">#33111111</color>
+    <color name="text_highlight">#80E3F432</color>
     <color name="error">#C4282B</color>
     <color name="error_soft">#FDE7E7</color>
-    <color name="image_placeholder">#EBEBEB</color>
-    <color name="snackbar">#1C1C1C</color>
-    <color name="snackbar_text">#F2F2F2</color>
-    <color name="snackbar_action">#FFFFFF</color>
+    <color name="image_placeholder">#EFEFEF</color>
+    <color name="snackbar">#000000</color>
+    <color name="snackbar_text">#FFFFFF</color>
+    <color name="snackbar_action">#E3F432</color>
     <!-- Floating bottom bar -->
     <color name="nav_bar">#FFFFFF</color>
     <color name="nav_shadow">#29000000</color>
