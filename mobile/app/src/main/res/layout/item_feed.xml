@@ -15,14 +15,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <com.project.imagegeneration.presentation.widget.RatioImageView
+        <media.mint.app.presentation.widget.RatioImageView
             android:id="@+id/image"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/image_placeholder"
             android:importantForAccessibility="no"
             android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/Shape.MediaHub.Image" />
+            app:shapeAppearanceOverlay="@style/Shape.Mint.Image" />
 
         <LinearLayout
             android:id="@+id/hearts"
@@ -47,7 +47,7 @@
 
             <TextView
                 android:id="@+id/heart_count"
-                style="@style/Text.MediaHub.Label"
+                style="@style/Text.Mint.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
@@ -58,7 +58,7 @@
 
     <TextView
         android:id="@+id/prompt"
-        style="@style/Text.MediaHub.BodySmall"
+        style="@style/Text.Mint.BodySmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -75,7 +75,7 @@
         android:orientation="horizontal"
         android:paddingHorizontal="4dp">
 
-        <com.project.imagegeneration.presentation.widget.AvatarView
+        <media.mint.app.presentation.widget.AvatarView
             android:id="@+id/avatar"
             android:layout_width="22dp"
             android:layout_height="22dp"
@@ -83,7 +83,7 @@
 
         <TextView
             android:id="@+id/author"
-            style="@style/Text.MediaHub.Caption"
+            style="@style/Text.Mint.Caption"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="7dp"
