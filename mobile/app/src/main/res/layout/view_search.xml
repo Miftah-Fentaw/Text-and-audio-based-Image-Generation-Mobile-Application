@@ -3,7 +3,7 @@
 <com.google.android.material.textfield.TextInputLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/search_layout"
-    style="@style/Widget.MediaHub.Field"
+    style="@style/Widget.Mint.Field"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="20dp"
@@ -16,7 +16,7 @@
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/search"
-        style="@style/Widget.MediaHub.FieldText"
+        style="@style/Widget.Mint.FieldText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:imeOptions="actionSearch"
