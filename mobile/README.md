@@ -1,6 +1,6 @@
-# Media Hub for Android
+# Mint for Android
 
-Media Hub turns words into images. Type what you want to see or say it out loud, pick an AI model, and the server creates the picture. Images are kept in a gallery, private unless you share them in Explore, where everyone sees them with the prompt that made them.
+Mint turns words into images. Type what you want to see or say it out loud, pick an AI model, and the server creates the picture. Images are kept in a gallery, private unless you share them in Explore, where everyone sees them with the prompt that made them.
 
 Native Android app in Java and XML, for Android 7 and newer.
 
