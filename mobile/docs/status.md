@@ -8,13 +8,15 @@ The app and the server are both built. The server makes images with many models,
 
 **Not tried yet against the real services:** Supabase sign-in, Cloudinary and the AI providers need keys that haven't been set. Everything was tested with the server's demo model, local storage and test tokens.
 
+**Renamed.** The app was called Media Hub, with the package `com.project.imagegeneration`, until 19 December 2026. It is now **Mint**, package `media.mint.app`, with the lime, black and white look. A phone that had the old app keeps it as a separate app with its own test user; it can be uninstalled.
+
 ## Checked
 
 **Server.** 49 tests pass (`pytest` in `backend/`): signing in with Supabase tokens and as a test user, the user, making images with the demo model, limits, cancelling, sharing, the history and its pages, Explore with sorting, search and pages, hearts, Activity and its pages, reports hiding images, listing them and taking them back, profiles, saved ideas, and deleting images and accounts. The tables were made in PostgreSQL with `alembic upgrade head`, and `alembic check` finds no difference from `models.py`.
 
 **App.** 39 unit tests pass, Android's code checks report no errors, and the debug build compiles. The tests cover reading the server's JSON, choosing a model, heart counts, sharing, and how debug builds find the server.
 
-**Not checked:** signing in with a real Supabase project and Google, images from each AI provider, Cloudinary uploads and signed links, voice prompts sent to the server, every new screen on a phone (Explore, the public image, creator pages, the model picker, sharing toggles, the side menu, Activity, AI models, Reported images), Android versions before 17, tablets, and a screen reader.
+**Not checked:** signing in with a real Supabase project and Google, images from each AI provider, Cloudinary uploads and signed links, voice prompts sent to the server, every new screen on a phone (Explore, the public image, creator pages, the model picker, sharing toggles, the side menu, Activity, AI models, Reported images, and the Mint splash, icon and colours), Android versions before 17, tablets, and a screen reader.
 
 ## Known limits
 
