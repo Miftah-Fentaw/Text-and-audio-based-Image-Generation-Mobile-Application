@@ -28,13 +28,13 @@
             android:paddingHorizontal="20dp">
 
             <TextView
-                style="@style/Text.MediaHub.Body.Secondary"
+                style="@style/Text.Mint.Body.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/builder_intro" />
 
             <TextView
-                style="@style/Text.MediaHub.Section"
+                style="@style/Text.Mint.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
@@ -44,7 +44,7 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/til_subject"
-                style="@style/Widget.MediaHub.Field"
+                style="@style/Widget.Mint.Field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:endIconContentDescription="@string/builder_random"
@@ -54,7 +54,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_subject"
-                    style="@style/Widget.MediaHub.FieldText"
+                    style="@style/Widget.Mint.FieldText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/builder_subject_hint"
@@ -86,14 +86,14 @@
         android:paddingBottom="16dp">
 
         <TextView
-            style="@style/Text.MediaHub.Overline"
+            style="@style/Text.Mint.Overline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/builder_preview" />
 
         <TextView
             android:id="@+id/preview"
-            style="@style/Text.MediaHub.Body"
+            style="@style/Text.Mint.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -110,7 +110,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_clear"
-                style="@style/Widget.MediaHub.Button.Tonal"
+                style="@style/Widget.Mint.Button.Tonal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="10dp"
@@ -118,7 +118,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_use"
-                style="@style/Widget.MediaHub.Button"
+                style="@style/Widget.Mint.Button"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
