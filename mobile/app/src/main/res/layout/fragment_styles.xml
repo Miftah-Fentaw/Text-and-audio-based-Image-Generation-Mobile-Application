@@ -11,7 +11,7 @@
         layout="@layout/view_header" />
 
     <TextView
-        style="@style/Text.MediaHub.Body.Secondary"
+        style="@style/Text.Mint.Body.Secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="20dp"
