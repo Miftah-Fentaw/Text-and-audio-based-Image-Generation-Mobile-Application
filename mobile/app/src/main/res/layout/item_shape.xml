@@ -2,7 +2,7 @@
 <!-- One shape: drawn to scale on the left, its name and uses on the right. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.MediaHub.Card"
+    style="@style/Widget.Mint.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
@@ -42,13 +42,13 @@
 
             <TextView
                 android:id="@+id/name"
-                style="@style/Text.MediaHub.Subtitle"
+                style="@style/Text.Mint.Subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/value"
-                style="@style/Text.MediaHub.Caption"
+                style="@style/Text.Mint.Caption"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
@@ -56,7 +56,7 @@
 
             <TextView
                 android:id="@+id/chosen"
-                style="@style/Text.MediaHub.Label"
+                style="@style/Text.Mint.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="24dp"
                 android:background="@drawable/bg_pill_brand"
@@ -74,14 +74,14 @@
 
         <TextView
             android:id="@+id/good_for"
-            style="@style/Text.MediaHub.BodySmall"
+            style="@style/Text.Mint.BodySmall"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp" />
 
         <TextView
             android:id="@+id/use"
-            style="@style/Text.MediaHub.Label"
+            style="@style/Text.Mint.Label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
