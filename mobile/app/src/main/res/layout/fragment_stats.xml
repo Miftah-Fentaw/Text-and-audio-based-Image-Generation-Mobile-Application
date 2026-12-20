@@ -38,43 +38,43 @@
 
                     <LinearLayout
                         android:id="@+id/stat_images"
-                        style="@style/Widget.MediaHub.Stat"
+                        style="@style/Widget.Mint.Stat"
                         android:layout_marginEnd="5dp">
 
                         <TextView
                             android:id="@+id/count_images"
-                            style="@style/Text.MediaHub.StatNumber" />
+                            style="@style/Text.Mint.StatNumber" />
 
                         <TextView
-                            style="@style/Text.MediaHub.StatLabel"
+                            style="@style/Text.Mint.StatLabel"
                             android:text="@string/stat_images" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/stat_spoken"
-                        style="@style/Widget.MediaHub.Stat"
+                        style="@style/Widget.Mint.Stat"
                         android:layout_marginHorizontal="5dp">
 
                         <TextView
                             android:id="@+id/count_spoken"
-                            style="@style/Text.MediaHub.StatNumber" />
+                            style="@style/Text.Mint.StatNumber" />
 
                         <TextView
-                            style="@style/Text.MediaHub.StatLabel"
+                            style="@style/Text.Mint.StatLabel"
                             android:text="@string/stat_voice" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/stat_favorites"
-                        style="@style/Widget.MediaHub.Stat"
+                        style="@style/Widget.Mint.Stat"
                         android:layout_marginStart="5dp">
 
                         <TextView
                             android:id="@+id/count_favorites"
-                            style="@style/Text.MediaHub.StatNumber" />
+                            style="@style/Text.Mint.StatNumber" />
 
                         <TextView
-                            style="@style/Text.MediaHub.StatLabel"
+                            style="@style/Text.Mint.StatLabel"
                             android:text="@string/stat_favorites" />
                     </LinearLayout>
                 </LinearLayout>
@@ -108,14 +108,14 @@
 
                         <TextView
                             android:id="@+id/streak"
-                            style="@style/Text.MediaHub.Title"
+                            style="@style/Text.Mint.Title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/on_brand" />
 
                         <TextView
                             android:id="@+id/active_days"
-                            style="@style/Text.MediaHub.BodySmall"
+                            style="@style/Text.Mint.BodySmall"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:alpha="0.8"
@@ -124,7 +124,7 @@
                 </LinearLayout>
 
                 <TextView
-                    style="@style/Text.MediaHub.CardTitle"
+                    style="@style/Text.Mint.CardTitle"
                     android:text="@string/stats_week" />
 
                 <LinearLayout
@@ -138,7 +138,7 @@
                     android:paddingVertical="16dp" />
 
                 <TextView
-                    style="@style/Text.MediaHub.CardTitle"
+                    style="@style/Text.Mint.CardTitle"
                     android:text="@string/stats_how" />
 
                 <LinearLayout
@@ -180,7 +180,7 @@
 
                         <TextView
                             android:id="@+id/typed"
-                            style="@style/Text.MediaHub.Label"
+                            style="@style/Text.Mint.Label"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -190,7 +190,7 @@
 
                         <TextView
                             android:id="@+id/spoken"
-                            style="@style/Text.MediaHub.Label"
+                            style="@style/Text.Mint.Label"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -201,7 +201,7 @@
                 </LinearLayout>
 
                 <TextView
-                    style="@style/Text.MediaHub.CardTitle"
+                    style="@style/Text.Mint.CardTitle"
                     android:text="@string/stats_styles" />
 
                 <LinearLayout
@@ -214,7 +214,7 @@
                     android:paddingVertical="10dp" />
 
                 <TextView
-                    style="@style/Text.MediaHub.CardTitle"
+                    style="@style/Text.Mint.CardTitle"
                     android:text="@string/stats_shapes" />
 
                 <LinearLayout
@@ -228,7 +228,7 @@
 
                 <TextView
                     android:id="@+id/words_title"
-                    style="@style/Text.MediaHub.CardTitle"
+                    style="@style/Text.Mint.CardTitle"
                     android:text="@string/stats_words" />
 
                 <com.google.android.material.chip.ChipGroup
