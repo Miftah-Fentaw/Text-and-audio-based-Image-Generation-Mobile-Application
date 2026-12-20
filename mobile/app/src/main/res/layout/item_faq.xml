@@ -19,7 +19,7 @@
 
         <TextView
             android:id="@+id/question"
-            style="@style/Text.MediaHub.Subtitle"
+            style="@style/Text.Mint.Subtitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1" />
@@ -36,7 +36,7 @@
 
     <TextView
         android:id="@+id/answer"
-        style="@style/Text.MediaHub.Body.Secondary"
+        style="@style/Text.Mint.Body.Secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="18dp"
