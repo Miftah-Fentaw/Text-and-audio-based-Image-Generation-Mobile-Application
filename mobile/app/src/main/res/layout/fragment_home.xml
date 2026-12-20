@@ -27,7 +27,7 @@
 
             <ImageButton
                 android:id="@+id/btn_menu"
-                style="@style/Widget.MediaHub.IconButton.Filled"
+                style="@style/Widget.Mint.IconButton.Filled"
                 android:contentDescription="@string/open_menu"
                 android:src="@drawable/ic_menu" />
 
@@ -40,13 +40,13 @@
 
                 <TextView
                     android:id="@+id/greeting"
-                    style="@style/Text.MediaHub.BodySmall"
+                    style="@style/Text.Mint.BodySmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
 
                 <TextView
                     android:id="@+id/name"
-                    style="@style/Text.MediaHub.Title"
+                    style="@style/Text.Mint.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -54,7 +54,7 @@
                     android:textSize="20sp" />
             </LinearLayout>
 
-            <com.project.imagegeneration.presentation.widget.AvatarView
+            <media.mint.app.presentation.widget.AvatarView
                 android:id="@+id/avatar"
                 android:layout_width="46dp"
                 android:layout_height="46dp"
@@ -65,7 +65,7 @@
         </LinearLayout>
 
         <TextView
-            style="@style/Text.MediaHub.Headline"
+            style="@style/Text.Mint.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
@@ -100,7 +100,7 @@
 
             <TextView
                 android:id="@+id/prompt_hint"
-                style="@style/Text.MediaHub.Body"
+                style="@style/Text.Mint.Body"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="12dp"
@@ -154,7 +154,7 @@
         <!-- Prompt of the day -->
         <LinearLayout
             android:id="@+id/daily"
-            style="@style/Widget.MediaHub.Card"
+            style="@style/Widget.Mint.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
@@ -172,7 +172,7 @@
                 android:layout_height="76dp"
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
-                app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageSmall" />
+                app:shapeAppearanceOverlay="@style/Shape.Mint.ImageSmall" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -182,7 +182,7 @@
                 android:orientation="vertical">
 
                 <TextView
-                    style="@style/Text.MediaHub.Overline"
+                    style="@style/Text.Mint.Overline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:drawablePadding="6dp"
@@ -193,7 +193,7 @@
 
                 <TextView
                     android:id="@+id/daily_prompt"
-                    style="@style/Text.MediaHub.Label"
+                    style="@style/Text.Mint.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -244,7 +244,7 @@
 
         <LinearLayout
             android:id="@+id/recent_empty"
-            style="@style/Widget.MediaHub.Card"
+            style="@style/Widget.Mint.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
@@ -273,13 +273,13 @@
                 android:orientation="vertical">
 
                 <TextView
-                    style="@style/Text.MediaHub.Subtitle"
+                    style="@style/Text.Mint.Subtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/home_empty_recent_title" />
 
                 <TextView
-                    style="@style/Text.MediaHub.BodySmall"
+                    style="@style/Text.Mint.BodySmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
