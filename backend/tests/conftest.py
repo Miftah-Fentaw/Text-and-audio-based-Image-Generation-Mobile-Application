@@ -6,7 +6,7 @@ import time
 import uuid
 from pathlib import Path
 
-TMP = Path(tempfile.mkdtemp(prefix="media_hub_tests_"))
+TMP = Path(tempfile.mkdtemp(prefix="mint_tests_"))
 SECRET = "test-jwt-secret-that-is-long-enough-for-hs256"
 SUPABASE = "https://test.supabase.co"
 
