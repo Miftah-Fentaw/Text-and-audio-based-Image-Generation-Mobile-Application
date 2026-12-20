@@ -29,14 +29,14 @@
                 android:orientation="vertical">
 
                 <TextView
-                    style="@style/Text.MediaHub.Headline"
+                    style="@style/Text.Mint.Headline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:accessibilityHeading="true"
                     android:text="@string/create_title" />
 
                 <TextView
-                    style="@style/Text.MediaHub.BodySmall"
+                    style="@style/Text.Mint.BodySmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
@@ -45,7 +45,7 @@
 
             <ImageButton
                 android:id="@+id/btn_history"
-                style="@style/Widget.MediaHub.IconButton.Filled"
+                style="@style/Widget.Mint.IconButton.Filled"
                 android:layout_marginStart="12dp"
                 android:contentDescription="@string/prompts_title"
                 android:src="@drawable/ic_history"
@@ -53,7 +53,7 @@
 
             <ImageButton
                 android:id="@+id/btn_surprise"
-                style="@style/Widget.MediaHub.IconButton.Filled"
+                style="@style/Widget.Mint.IconButton.Filled"
                 android:layout_marginStart="8dp"
                 android:contentDescription="@string/surprise_me"
                 android:src="@drawable/ic_shuffle"
@@ -92,7 +92,7 @@
 
                     <TextView
                         android:id="@+id/error_text"
-                        style="@style/Text.MediaHub.Body"
+                        style="@style/Text.Mint.Body"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -101,14 +101,14 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_retry"
-                        style="@style/Widget.MediaHub.Button.Text"
+                        style="@style/Widget.Mint.Button.Text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/retry" />
 
                     <ImageButton
                         android:id="@+id/btn_dismiss_error"
-                        style="@style/Widget.MediaHub.IconButton"
+                        style="@style/Widget.Mint.IconButton"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:contentDescription="@string/close"
@@ -137,7 +137,7 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            style="@style/Text.MediaHub.Overline"
+                            style="@style/Text.Mint.Overline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:importantForAccessibility="no"
@@ -145,7 +145,7 @@
 
                         <TextView
                             android:id="@+id/voice_tag"
-                            style="@style/Text.MediaHub.Caption"
+                            style="@style/Text.Mint.Caption"
                             android:layout_width="wrap_content"
                             android:layout_height="24dp"
                             android:layout_marginStart="10dp"
@@ -167,7 +167,7 @@
 
                         <ImageButton
                             android:id="@+id/btn_clear"
-                            style="@style/Widget.MediaHub.IconButton"
+                            style="@style/Widget.Mint.IconButton"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:contentDescription="@string/clear_prompt"
@@ -180,7 +180,7 @@
 
                     <EditText
                         android:id="@+id/et_prompt"
-                        style="@style/Text.MediaHub.Body"
+                        style="@style/Text.Mint.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -204,14 +204,14 @@
 
                         <TextView
                             android:id="@+id/counter"
-                            style="@style/Text.MediaHub.Caption"
+                            style="@style/Text.Mint.Caption"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_builder"
-                            style="@style/Widget.MediaHub.Button.Tonal"
+                            style="@style/Widget.Mint.Button.Tonal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
@@ -225,7 +225,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_speak"
-                            style="@style/Widget.MediaHub.Button.Tonal"
+                            style="@style/Widget.Mint.Button.Tonal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:minHeight="42dp"
@@ -258,7 +258,7 @@
 
                 <!-- Which model makes it, and who can see it -->
                 <LinearLayout
-                    style="@style/Widget.MediaHub.RowCard"
+                    style="@style/Widget.Mint.RowCard"
                     android:layout_marginHorizontal="20dp"
                     android:layout_marginTop="22dp">
 
@@ -282,7 +282,7 @@
                     android:paddingHorizontal="20dp">
 
                     <TextView
-                        style="@style/Text.MediaHub.Section"
+                        style="@style/Text.Mint.Section"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -290,7 +290,7 @@
 
                     <TextView
                         android:id="@+id/style_name"
-                        style="@style/Text.MediaHub.Label"
+                        style="@style/Text.Mint.Label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/accent" />
@@ -309,7 +309,7 @@
 
                 <!-- Shape -->
                 <TextView
-                    style="@style/Text.MediaHub.Section"
+                    style="@style/Text.Mint.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="20dp"
@@ -337,7 +337,7 @@
                 <!-- More options -->
                 <TextView
                     android:id="@+id/btn_more"
-                    style="@style/Widget.MediaHub.Row.Plain"
+                    style="@style/Widget.Mint.Row.Plain"
                     android:layout_marginTop="14dp"
                     android:paddingStart="20dp"
                     android:paddingEnd="20dp"
@@ -354,14 +354,14 @@
                     android:visibility="gone">
 
                     <TextView
-                        style="@style/Text.MediaHub.FieldLabel"
+                        style="@style/Text.Mint.FieldLabel"
                         android:layout_marginTop="0dp"
                         android:labelFor="@id/et_negative"
                         android:text="@string/negative_label" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/til_negative"
-                        style="@style/Widget.MediaHub.Field"
+                        style="@style/Widget.Mint.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:counterEnabled="true"
@@ -371,7 +371,7 @@
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_negative"
-                            style="@style/Widget.MediaHub.FieldText"
+                            style="@style/Widget.Mint.FieldText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/negative_hint"
@@ -396,7 +396,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_generate"
-                style="@style/Widget.MediaHub.Button"
+                style="@style/Widget.Mint.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/generate"
@@ -404,7 +404,7 @@
 
             <TextView
                 android:id="@+id/summary"
-                style="@style/Text.MediaHub.Caption"
+                style="@style/Text.Mint.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -427,7 +427,7 @@
         android:visibility="gone">
 
         <TextView
-            style="@style/Text.MediaHub.Headline"
+            style="@style/Text.Mint.Headline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
@@ -444,13 +444,13 @@
             android:outAnimation="@anim/step_out">
 
             <TextView
-                style="@style/Text.MediaHub.Body.Secondary"
+                style="@style/Text.Mint.Body.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center" />
 
             <TextView
-                style="@style/Text.MediaHub.Body.Secondary"
+                style="@style/Text.Mint.Body.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center" />
@@ -462,20 +462,20 @@
             android:layout_marginTop="20dp"
             android:layout_weight="1">
 
-            <com.project.imagegeneration.presentation.widget.RatioFrameLayout
+            <media.mint.app.presentation.widget.RatioFrameLayout
                 android:id="@+id/loader_frame"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center">
 
-                <com.project.imagegeneration.presentation.widget.MagicLoaderView
+                <media.mint.app.presentation.widget.MagicLoaderView
                     android:id="@+id/loader"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
 
                 <TextView
                     android:id="@+id/creating_prompt"
-                    style="@style/Text.MediaHub.Body"
+                    style="@style/Text.Mint.Body"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|start"
@@ -487,12 +487,12 @@
                     android:paddingVertical="9dp"
                     android:textColor="@color/white"
                     android:textSize="14sp" />
-            </com.project.imagegeneration.presentation.widget.RatioFrameLayout>
+            </media.mint.app.presentation.widget.RatioFrameLayout>
         </FrameLayout>
 
         <TextView
             android:id="@+id/elapsed"
-            style="@style/Text.MediaHub.Label"
+            style="@style/Text.Mint.Label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -502,7 +502,7 @@
             android:paddingVertical="6dp" />
 
         <TextView
-            style="@style/Text.MediaHub.BodySmall"
+            style="@style/Text.Mint.BodySmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -517,7 +517,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_cancel"
-                style="@style/Widget.MediaHub.Button.Outlined"
+                style="@style/Widget.Mint.Button.Outlined"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
@@ -526,7 +526,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_explore"
-                style="@style/Widget.MediaHub.Button.Tonal"
+                style="@style/Widget.Mint.Button.Tonal"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
