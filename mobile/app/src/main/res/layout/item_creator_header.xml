@@ -9,7 +9,7 @@
     android:paddingTop="8dp"
     android:paddingBottom="18dp">
 
-    <com.project.imagegeneration.presentation.widget.AvatarView
+    <media.mint.app.presentation.widget.AvatarView
         android:id="@+id/avatar"
         android:layout_width="84dp"
         android:layout_height="84dp"
@@ -17,7 +17,7 @@
 
     <TextView
         android:id="@+id/name"
-        style="@style/Text.MediaHub.Title"
+        style="@style/Text.Mint.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -26,7 +26,7 @@
 
     <TextView
         android:id="@+id/joined"
-        style="@style/Text.MediaHub.Caption"
+        style="@style/Text.Mint.Caption"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp" />
@@ -39,7 +39,7 @@
         android:orientation="horizontal">
 
         <LinearLayout
-            style="@style/Widget.MediaHub.Stat"
+            style="@style/Widget.Mint.Stat"
             android:layout_marginEnd="6dp"
             android:clickable="false"
             android:focusable="false"
@@ -48,15 +48,15 @@
 
             <TextView
                 android:id="@+id/count_shared"
-                style="@style/Text.MediaHub.StatNumber" />
+                style="@style/Text.Mint.StatNumber" />
 
             <TextView
-                style="@style/Text.MediaHub.StatLabel"
+                style="@style/Text.Mint.StatLabel"
                 android:text="@string/stat_shared" />
         </LinearLayout>
 
         <LinearLayout
-            style="@style/Widget.MediaHub.Stat"
+            style="@style/Widget.Mint.Stat"
             android:layout_marginStart="6dp"
             android:clickable="false"
             android:focusable="false"
@@ -65,17 +65,17 @@
 
             <TextView
                 android:id="@+id/count_hearts"
-                style="@style/Text.MediaHub.StatNumber" />
+                style="@style/Text.Mint.StatNumber" />
 
             <TextView
-                style="@style/Text.MediaHub.StatLabel"
+                style="@style/Text.Mint.StatLabel"
                 android:text="@string/stat_hearts" />
         </LinearLayout>
     </LinearLayout>
 
     <TextView
         android:id="@+id/nothing"
-        style="@style/Text.MediaHub.Body.Secondary"
+        style="@style/Text.Mint.Body.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="28dp"
