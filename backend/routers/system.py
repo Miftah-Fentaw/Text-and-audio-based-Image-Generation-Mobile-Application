@@ -25,7 +25,7 @@ def read_root(db: Session = Depends(get_db)) -> dict:
         "storage": storage.CLOUDINARY if storage.cloudinary_is_set_up() else storage.LOCAL,
         "models": count,
         "voice": transcription.service() is not None,
-        "message": f"Media Hub server is running with {count} image model{'s' if count != 1 else ''}.",
+        "message": f"Mint server is running with {count} image model{'s' if count != 1 else ''}.",
     }
 
 
