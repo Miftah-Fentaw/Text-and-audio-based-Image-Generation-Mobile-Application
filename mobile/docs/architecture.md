@@ -26,7 +26,7 @@ flowchart TD
     RL -.implements.-> RI
     RF -.implements.-> RI
     SA --> SB[Supabase Auth]
-    SA --> API[Retrofit, Media Hub server]
+    SA --> API[Retrofit, Mint server]
     IR --> API
     RL --> API
     RF --> API
@@ -41,11 +41,11 @@ flowchart TD
 | Data | `data` | Talks to the server, stores things on the phone, records and plays sound, exports images. |
 | Helpers | `util` | Constants, dates, validation, and the `ServiceLocator`. |
 
-All paths below start at `mobile/app/src/main/java/com/project/imagegeneration/`. [files.md](files.md) describes every file.
+All paths below start at `mobile/app/src/main/java/media/mint/app/`. [files.md](files.md) describes every file.
 
 ## Where things are put together
 
-`MediaHubApp` is the first code that runs. It calls `ServiceLocator.init()` and applies dark mode.
+`MintApp` is the first code that runs. It calls `ServiceLocator.init()` and applies dark mode.
 
 `ServiceLocator` is the only place that decides which class is behind each repository interface:
 
@@ -74,7 +74,7 @@ The test user of debug builds has a session from the server itself, through `dat
 
 | Activity | Purpose |
 | --- | --- |
-| `SplashActivity` | The only one that can be started from outside the app. Decides where to go next. |
+| `SplashActivity` | The only one that can be started from outside the app. Plays the Mint animation once with Glide, then decides where to go next. |
 | `OnboardingActivity` | How it works: three pages on the first start, and again from the side menu, Profile or About. |
 | `AuthActivity` | Sign in with Google, through `data/auth/GoogleSignIn` (Android's Credential Manager) and Supabase. Debug builds also offer a test user, signed in by the server alone. |
 | `MainActivity` | Hosts everything after signing in: the five tabs, the screens opened on top of them, and the side menu (a `DrawerLayout` with a `NavigationView`). |
