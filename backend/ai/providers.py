@@ -278,7 +278,7 @@ PROVIDERS: dict[str, Provider] = {
     "together": Provider("Together AI", lambda: bool(settings.TOGETHER_API_KEY), _together),
     "huggingface": Provider("Hugging Face", lambda: bool(settings.HF_TOKEN), _huggingface),
     "pollinations": Provider("Pollinations", lambda: settings.POLLINATIONS_ENABLED, _pollinations),
-    "demo": Provider("Media Hub", lambda: settings.DEMO_MODEL_ENABLED, _demo),
+    "demo": Provider("Mint", lambda: settings.DEMO_MODEL_ENABLED, _demo),
 }
 
 
