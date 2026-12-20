@@ -1,6 +1,6 @@
-# Media Hub API
+# Mint API
 
-The FastAPI server behind the Media Hub app. It runs on your own computer with a local PostgreSQL database. Sign-in is Supabase, images are kept in Cloudinary, and pictures are made by whichever AI providers you give keys for.
+The FastAPI server behind the Mint app. It runs on your own computer with a local PostgreSQL database. Sign-in is Supabase, images are kept in Cloudinary, and pictures are made by whichever AI providers you give keys for.
 
 - **Accounts**: the app signs in with Google through Supabase. Every request carries the Supabase access token, and the server checks it. The first request makes the user's row in the local database. Debug builds can also sign in as a test user, which this server signs in itself, with no Supabase.
 - **Images**: each image is made by a model the user picks. A finished image goes to Cloudinary, private unless the user shares it.
@@ -23,7 +23,7 @@ cp .env.example .env
 Fill in `.env` (next sections), create the database and its tables, and start the server:
 
 ```bash
-createdb image_generation
+createdb mint
 alembic upgrade head
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
@@ -40,7 +40,7 @@ All settings are in `.env`. [`.env.example`](.env.example) lists them with a lin
 
 ### Database
 
-`DATABASE_URL` points at the local PostgreSQL database, for example `postgresql+psycopg2://postgres:password@localhost:5432/image_generation`. Alembic reads the same setting.
+`DATABASE_URL` points at the local PostgreSQL database, for example `postgresql+psycopg2://postgres:password@localhost:5432/mint`. Alembic reads the same setting.
 
 ### Supabase sign-in
 
