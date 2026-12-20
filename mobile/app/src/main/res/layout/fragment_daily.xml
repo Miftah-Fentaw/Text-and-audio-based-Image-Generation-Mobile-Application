@@ -34,11 +34,11 @@
                     android:layout_height="300dp"
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop"
-                    app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageLarge" />
+                    app:shapeAppearanceOverlay="@style/Shape.Mint.ImageLarge" />
 
                 <TextView
                     android:id="@+id/date"
-                    style="@style/Text.MediaHub.Label"
+                    style="@style/Text.Mint.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="32dp"
                     android:layout_margin="14dp"
@@ -55,7 +55,7 @@
 
             <TextView
                 android:id="@+id/idea_title"
-                style="@style/Text.MediaHub.Headline"
+                style="@style/Text.Mint.Headline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
@@ -63,7 +63,7 @@
 
             <TextView
                 android:id="@+id/prompt"
-                style="@style/Text.MediaHub.Body"
+                style="@style/Text.Mint.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -80,7 +80,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_use"
-                style="@style/Widget.MediaHub.Button"
+                style="@style/Widget.Mint.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
@@ -96,7 +96,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_build"
-                    style="@style/Widget.MediaHub.Button.Tonal"
+                    style="@style/Widget.Mint.Button.Tonal"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
@@ -106,7 +106,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_copy"
-                    style="@style/Widget.MediaHub.Button.Tonal"
+                    style="@style/Widget.Mint.Button.Tonal"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
@@ -116,13 +116,13 @@
             </LinearLayout>
 
             <TextView
-                style="@style/Text.MediaHub.CardTitle"
+                style="@style/Text.Mint.CardTitle"
                 android:layout_marginTop="30dp"
                 android:text="@string/daily_earlier" />
 
             <LinearLayout
                 android:id="@+id/earlier"
-                style="@style/Widget.MediaHub.RowCard"
+                style="@style/Widget.Mint.RowCard"
                 android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

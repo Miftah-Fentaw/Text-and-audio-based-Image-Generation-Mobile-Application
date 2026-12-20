@@ -20,7 +20,7 @@ from services.generations import recover_unfinished
 
 logging.basicConfig(level=logging.DEBUG if settings.DEBUG else logging.INFO,
                     format="%(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("media_hub")
+log = logging.getLogger("mint")
 
 
 @asynccontextmanager
@@ -49,7 +49,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Media Hub API", debug=settings.DEBUG, lifespan=lifespan)
+app = FastAPI(title="Mint API", debug=settings.DEBUG, lifespan=lifespan)
 
 app.include_router(system_router)
 app.include_router(me_router)

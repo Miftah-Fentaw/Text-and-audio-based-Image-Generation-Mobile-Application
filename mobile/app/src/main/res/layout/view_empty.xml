@@ -35,7 +35,7 @@
 
     <TextView
         android:id="@+id/empty_title"
-        style="@style/Text.MediaHub.Title"
+        style="@style/Text.Mint.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
@@ -44,7 +44,7 @@
 
     <TextView
         android:id="@+id/empty_message"
-        style="@style/Text.MediaHub.Body.Secondary"
+        style="@style/Text.Mint.Body.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
@@ -52,7 +52,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/empty_action"
-        style="@style/Widget.MediaHub.Button"
+        style="@style/Widget.Mint.Button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="22dp"

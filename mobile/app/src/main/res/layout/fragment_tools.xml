@@ -20,7 +20,7 @@
 
         <ImageButton
             android:id="@+id/btn_menu"
-            style="@style/Widget.MediaHub.IconButton.Filled"
+            style="@style/Widget.Mint.IconButton.Filled"
             android:layout_marginEnd="14dp"
             android:contentDescription="@string/open_menu"
             android:src="@drawable/ic_menu" />
@@ -32,14 +32,14 @@
             android:orientation="vertical">
 
             <TextView
-                style="@style/Text.MediaHub.Headline"
+                style="@style/Text.Mint.Headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
                 android:text="@string/nav_tools" />
 
             <TextView
-                style="@style/Text.MediaHub.BodySmall"
+                style="@style/Text.Mint.BodySmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
@@ -82,14 +82,14 @@
                     android:orientation="vertical">
 
                     <TextView
-                        style="@style/Text.MediaHub.Title"
+                        style="@style/Text.Mint.Title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/tools_featured_title"
                         android:textColor="@color/on_brand" />
 
                     <TextView
-                        style="@style/Text.MediaHub.BodySmall"
+                        style="@style/Text.Mint.BodySmall"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -98,7 +98,7 @@
                         android:textColor="@color/on_brand" />
 
                     <TextView
-                        style="@style/Text.MediaHub.Label"
+                        style="@style/Text.Mint.Label"
                         android:layout_width="wrap_content"
                         android:layout_height="36dp"
                         android:layout_marginTop="14dp"
@@ -115,15 +115,17 @@
 
                 <ImageView
                     android:id="@+id/featured_art"
-                    android:layout_width="64dp"
-                    android:layout_height="84dp"
+                    android:layout_width="76dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
+                    android:adjustViewBounds="true"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/mediahub_logo" />
+                    android:src="@drawable/mint_mark"
+                    app:tint="@color/on_brand" />
             </LinearLayout>
 
             <TextView
-                style="@style/Text.MediaHub.CardTitle"
+                style="@style/Text.Mint.CardTitle"
                 android:text="@string/tools_section_write" />
 
             <GridLayout
@@ -134,7 +136,7 @@
                 android:useDefaultMargins="false" />
 
             <TextView
-                style="@style/Text.MediaHub.CardTitle"
+                style="@style/Text.Mint.CardTitle"
                 android:text="@string/drawer_library" />
 
             <GridLayout
@@ -145,7 +147,7 @@
                 android:useDefaultMargins="false" />
 
             <TextView
-                style="@style/Text.MediaHub.CardTitle"
+                style="@style/Text.Mint.CardTitle"
                 android:text="@string/tools_section_inspire" />
 
             <GridLayout

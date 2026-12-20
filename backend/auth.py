@@ -33,7 +33,7 @@ _bearer = HTTPBearer(auto_error=False)
 _jwks_client: jwt.PyJWKClient | None = None
 
 # Test sessions: issued and checked by this server only
-TEST_ISSUER = "media-hub-test"
+TEST_ISSUER = "mint-test"
 TEST_SESSION_SECONDS = 24 * 60 * 60
 _TEST_USERS = uuid.UUID("5d1c2b7e-8f0a-4c3e-9b6d-2a4f7e1c9d38")
 _test_secret = settings.TEST_SIGN_IN_SECRET or secrets.token_urlsafe(48)

@@ -2,7 +2,7 @@
 <resources>
 
     <!-- Text. Poppins for headings and labels, DM Sans for reading. -->
-    <style name="Text.MediaHub.Display" parent="">
+    <style name="Text.Mint.Display" parent="">
         <item name="android:fontFamily">@font/poppins_bold</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">32sp</item>
@@ -10,56 +10,56 @@
         <item name="android:lineSpacingMultiplier">1.05</item>
     </style>
 
-    <style name="Text.MediaHub.Headline" parent="">
+    <style name="Text.Mint.Headline" parent="">
         <item name="android:fontFamily">@font/poppins_bold</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">24sp</item>
         <item name="android:letterSpacing">-0.01</item>
     </style>
 
-    <style name="Text.MediaHub.Title" parent="">
+    <style name="Text.Mint.Title" parent="">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">18sp</item>
     </style>
 
-    <style name="Text.MediaHub.Subtitle" parent="">
+    <style name="Text.Mint.Subtitle" parent="">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">15sp</item>
     </style>
 
-    <style name="Text.MediaHub.Body" parent="">
+    <style name="Text.Mint.Body" parent="">
         <item name="android:fontFamily">@font/dm_sans</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">15sp</item>
         <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
-    <style name="Text.MediaHub.Body.Secondary">
+    <style name="Text.Mint.Body.Secondary">
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
-    <style name="Text.MediaHub.BodySmall" parent="">
+    <style name="Text.Mint.BodySmall" parent="">
         <item name="android:fontFamily">@font/dm_sans</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">13sp</item>
         <item name="android:lineSpacingExtra">2dp</item>
     </style>
 
-    <style name="Text.MediaHub.Label" parent="">
+    <style name="Text.Mint.Label" parent="">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="Text.MediaHub.Caption" parent="">
+    <style name="Text.Mint.Caption" parent="">
         <item name="android:fontFamily">@font/dm_sans</item>
         <item name="android:textColor">@color/text_tertiary</item>
         <item name="android:textSize">12sp</item>
     </style>
 
-    <style name="Text.MediaHub.Overline" parent="">
+    <style name="Text.Mint.Overline" parent="">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textColor">@color/text_tertiary</item>
         <item name="android:textSize">11sp</item>
@@ -67,26 +67,26 @@
         <item name="android:textAllCaps">true</item>
     </style>
 
-    <style name="Text.MediaHub.Section" parent="Base.Text.MediaHub.Section" />
+    <style name="Text.Mint.Section" parent="Base.Text.Mint.Section" />
 
-    <style name="Base.Text.MediaHub.Section" parent="Text.MediaHub.Title">
+    <style name="Base.Text.Mint.Section" parent="Text.Mint.Title">
         <item name="android:textSize">17sp</item>
     </style>
 
-    <style name="Text.MediaHub.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+    <style name="Text.Mint.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">20sp</item>
     </style>
 
-    <style name="Text.MediaHub.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+    <style name="Text.Mint.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
         <item name="android:fontFamily">@font/dm_sans</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">15sp</item>
     </style>
 
     <!-- Buttons -->
-    <style name="Widget.MediaHub.Button" parent="Widget.Material3.Button">
+    <style name="Widget.Mint.Button" parent="Widget.Material3.Button">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">@color/button_primary_text</item>
@@ -103,7 +103,7 @@
     </style>
 
     <!-- Sign in with Google, in the neutral colours Google's guidelines ask for -->
-    <style name="Widget.MediaHub.Button.Google" parent="Widget.Material3.Button.OutlinedButton">
+    <style name="Widget.Mint.Button.Google" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textColor">@color/google_button_text</item>
@@ -123,7 +123,7 @@
         <item name="cornerRadius">28dp</item>
     </style>
 
-    <style name="Widget.MediaHub.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+    <style name="Widget.Mint.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -138,7 +138,7 @@
         <item name="cornerRadius">26dp</item>
     </style>
 
-    <style name="Widget.MediaHub.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+    <style name="Widget.Mint.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -154,7 +154,7 @@
         <item name="cornerRadius">26dp</item>
     </style>
 
-    <style name="Widget.MediaHub.Button.Text" parent="Widget.Material3.Button.TextButton">
+    <style name="Widget.Mint.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/accent</item>
@@ -163,23 +163,23 @@
         <item name="iconTint">@color/accent</item>
     </style>
 
-    <style name="Widget.MediaHub.Button.Text.Quiet">
+    <style name="Widget.Mint.Button.Text.Quiet">
         <item name="android:textColor">@color/text_secondary</item>
         <item name="iconTint">@color/text_secondary</item>
     </style>
 
-    <style name="Widget.MediaHub.Button.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
+    <style name="Widget.Mint.Button.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textColor">@color/accent</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
-    <style name="Widget.MediaHub.Button.Dialog.Quiet">
+    <style name="Widget.Mint.Button.Dialog.Quiet">
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
     <!-- Round button with only an icon -->
-    <style name="Widget.MediaHub.IconButton" parent="">
+    <style name="Widget.Mint.IconButton" parent="">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
@@ -187,7 +187,7 @@
         <item name="tint">@color/text_primary</item>
     </style>
 
-    <style name="Widget.MediaHub.IconButton.Filled">
+    <style name="Widget.Mint.IconButton.Filled">
         <item name="android:layout_width">44dp</item>
         <item name="android:layout_height">44dp</item>
         <item name="android:background">@drawable/bg_circle</item>
@@ -197,7 +197,7 @@
     </style>
 
     <!-- Text fields with the label above them -->
-    <style name="Widget.MediaHub.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+    <style name="Widget.Mint.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/surface_raised</item>
         <item name="boxCornerRadiusTopStart">16dp</item>
         <item name="boxCornerRadiusTopEnd">16dp</item>
@@ -215,7 +215,7 @@
         <item name="android:textColorHint">@color/text_tertiary</item>
     </style>
 
-    <style name="Widget.MediaHub.FieldText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+    <style name="Widget.Mint.FieldText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
         <item name="android:fontFamily">@font/dm_sans</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textColorHint">@color/text_tertiary</item>
@@ -225,7 +225,7 @@
         <item name="android:paddingBottom">16dp</item>
     </style>
 
-    <style name="Text.MediaHub.FieldLabel" parent="Text.MediaHub.Label">
+    <style name="Text.Mint.FieldLabel" parent="Text.Mint.Label">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">18dp</item>
@@ -234,7 +234,7 @@
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
-    <style name="Widget.MediaHub.Chip" parent="Widget.Material3.Chip.Filter">
+    <style name="Widget.Mint.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/chip_text</item>
@@ -250,7 +250,7 @@
     </style>
 
     <!-- Rows of the profile and settings lists -->
-    <style name="Widget.MediaHub.Row" parent="">
+    <style name="Widget.Mint.Row" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">58dp</item>
@@ -268,16 +268,16 @@
         <item name="drawableEndCompat">@drawable/ic_chevron</item>
     </style>
 
-    <style name="Widget.MediaHub.Row.Plain">
+    <style name="Widget.Mint.Row.Plain">
         <item name="drawableEndCompat">@null</item>
     </style>
 
-    <style name="Widget.MediaHub.Card" parent="">
+    <style name="Widget.Mint.Card" parent="">
         <item name="android:background">@drawable/bg_card</item>
         <item name="android:stateListAnimator">@animator/press</item>
     </style>
 
-    <style name="Widget.MediaHub.NavItem" parent="">
+    <style name="Widget.Mint.NavItem" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:background">@null</item>
@@ -287,7 +287,7 @@
         <item name="android:orientation">vertical</item>
     </style>
 
-    <style name="Text.MediaHub.NavLabel" parent="">
+    <style name="Text.Mint.NavLabel" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
@@ -298,35 +298,35 @@
         <item name="android:maxLines">1</item>
     </style>
 
-    <style name="Widget.MediaHub.Snackbar" parent="Widget.Material3.Snackbar">
+    <style name="Widget.Mint.Snackbar" parent="Widget.Material3.Snackbar">
         <item name="backgroundTint">@color/snackbar</item>
-        <item name="shapeAppearance">@style/Shape.MediaHub.Snackbar</item>
+        <item name="shapeAppearance">@style/Shape.Mint.Snackbar</item>
     </style>
 
-    <style name="Widget.MediaHub.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
+    <style name="Widget.Mint.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
         <item name="android:fontFamily">@font/dm_sans</item>
         <item name="android:textColor">@color/snackbar_text</item>
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="Widget.MediaHub.Snackbar.Button" parent="Widget.Material3.Button.TextButton.Snackbar">
+    <style name="Widget.Mint.Snackbar.Button" parent="Widget.Material3.Button.TextButton.Snackbar">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textColor">@color/snackbar_action</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
-    <style name="Widget.MediaHub.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+    <style name="Widget.Mint.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="trackTint">@color/switch_track</item>
         <item name="thumbTint">@color/switch_thumb</item>
         <item name="trackDecorationTint">@android:color/transparent</item>
     </style>
 
-    <style name="Widget.MediaHub.Progress" parent="Widget.Material3.CircularProgressIndicator">
+    <style name="Widget.Mint.Progress" parent="Widget.Material3.CircularProgressIndicator">
         <item name="indicatorColor">@color/accent</item>
         <item name="trackColor">@android:color/transparent</item>
     </style>
 
-    <style name="Widget.MediaHub.Segment" parent="Widget.Material3.Button.OutlinedButton">
+    <style name="Widget.Mint.Segment" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/segment_text</item>
@@ -343,7 +343,7 @@
     </style>
 
     <!-- Spins on a button while it works. Drawn above the button, which has its own elevation. -->
-    <style name="Widget.MediaHub.Progress.OnButton" parent="Widget.Material3.CircularProgressIndicator.Small">
+    <style name="Widget.Mint.Progress.OnButton" parent="Widget.Material3.CircularProgressIndicator.Small">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_gravity">center</item>
@@ -355,7 +355,7 @@
     </style>
 
     <!-- A problem, or news, above a form. The background says which. -->
-    <style name="Text.MediaHub.Message" parent="Text.MediaHub.Body">
+    <style name="Text.Mint.Message" parent="Text.Mint.Body">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@drawable/bg_message_error</item>
@@ -368,13 +368,13 @@
     </style>
 
     <!-- Letters of the user's name in a brand ring -->
-    <style name="Text.MediaHub.AvatarText" parent="">
+    <style name="Text.Mint.AvatarText" parent="">
         <item name="android:fontFamily">@font/poppins_bold</item>
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
     <!-- A number with its name, side by side with others -->
-    <style name="Widget.MediaHub.Stat" parent="">
+    <style name="Widget.Mint.Stat" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -388,22 +388,22 @@
         <item name="android:paddingBottom">14dp</item>
     </style>
 
-    <style name="Text.MediaHub.StatNumber" parent="Text.MediaHub.Headline">
+    <style name="Text.Mint.StatNumber" parent="Text.Mint.Headline">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFeatureSettings">tnum</item>
     </style>
 
-    <style name="Text.MediaHub.StatLabel" parent="Text.MediaHub.Caption">
+    <style name="Text.Mint.StatLabel" parent="Text.Mint.Caption">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
     </style>
 
     <!-- The name above a card of rows -->
-    <style name="Text.MediaHub.CardTitle" parent="Base.Text.MediaHub.CardTitle" />
+    <style name="Text.Mint.CardTitle" parent="Base.Text.Mint.CardTitle" />
 
-    <style name="Base.Text.MediaHub.CardTitle" parent="Text.MediaHub.Overline">
+    <style name="Base.Text.Mint.CardTitle" parent="Text.Mint.Overline">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">24dp</item>
@@ -412,9 +412,9 @@
     </style>
 
     <!-- Rows in a rounded card, with hairlines between them -->
-    <style name="Widget.MediaHub.RowCard" parent="Base.Widget.MediaHub.RowCard" />
+    <style name="Widget.Mint.RowCard" parent="Base.Widget.Mint.RowCard" />
 
-    <style name="Base.Widget.MediaHub.RowCard" parent="">
+    <style name="Base.Widget.Mint.RowCard" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@drawable/bg_card</item>
@@ -424,22 +424,22 @@
     </style>
 
     <!-- Shapes -->
-    <style name="Shape.MediaHub.Image" parent="">
+    <style name="Shape.Mint.Image" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">18dp</item>
     </style>
 
-    <style name="Shape.MediaHub.ImageLarge" parent="">
+    <style name="Shape.Mint.ImageLarge" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">26dp</item>
     </style>
 
-    <style name="Shape.MediaHub.ImageSmall" parent="">
+    <style name="Shape.Mint.ImageSmall" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">14dp</item>
     </style>
 
-    <style name="Shape.MediaHub.Sheet" parent="">
+    <style name="Shape.Mint.Sheet" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">28dp</item>
         <item name="cornerSizeTopRight">28dp</item>
@@ -447,41 +447,41 @@
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
-    <style name="Shape.MediaHub.Pill" parent="">
+    <style name="Shape.Mint.Pill" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
 
-    <style name="Shape.MediaHub.Dialog" parent="">
+    <style name="Shape.Mint.Dialog" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
     </style>
 
-    <style name="Shape.MediaHub.Snackbar" parent="">
+    <style name="Shape.Mint.Snackbar" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
     </style>
 
     <!-- The side menu -->
-    <style name="Widget.MediaHub.Drawer" parent="Widget.Material3.NavigationView">
+    <style name="Widget.Mint.Drawer" parent="Widget.Material3.NavigationView">
         <item name="android:background">@color/surface</item>
         <item name="android:maxWidth">304dp</item>
         <item name="drawerLayoutCornerSize">28dp</item>
-        <item name="itemTextAppearance">@style/Text.MediaHub.DrawerItem</item>
+        <item name="itemTextAppearance">@style/Text.Mint.DrawerItem</item>
         <item name="itemTextColor">@color/drawer_item</item>
         <item name="itemIconTint">@color/drawer_item</item>
         <item name="itemIconSize">22dp</item>
         <item name="itemIconPadding">14dp</item>
         <item name="itemHorizontalPadding">18dp</item>
         <item name="itemVerticalPadding">12dp</item>
-        <item name="itemShapeAppearance">@style/Shape.MediaHub.Pill</item>
+        <item name="itemShapeAppearance">@style/Shape.Mint.Pill</item>
         <item name="itemShapeFillColor">@color/drawer_item_fill</item>
         <item name="itemShapeInsetStart">12dp</item>
         <item name="itemShapeInsetEnd">12dp</item>
         <item name="itemShapeInsetTop">2dp</item>
         <item name="itemShapeInsetBottom">2dp</item>
         <item name="itemRippleColor">?attr/colorControlHighlight</item>
-        <item name="subheaderTextAppearance">@style/Text.MediaHub.DrawerSubheader</item>
+        <item name="subheaderTextAppearance">@style/Text.Mint.DrawerSubheader</item>
         <item name="subheaderColor">@color/text_tertiary</item>
         <item name="subheaderInsetStart">30dp</item>
         <item name="dividerInsetStart">30dp</item>
@@ -490,19 +490,19 @@
         <item name="bottomInsetScrimEnabled">false</item>
     </style>
 
-    <style name="Text.MediaHub.DrawerItem" parent="">
+    <style name="Text.Mint.DrawerItem" parent="">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="Text.MediaHub.DrawerSubheader" parent="">
+    <style name="Text.Mint.DrawerSubheader" parent="">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0.04</item>
     </style>
 
     <!-- A count under the account in the side menu -->
-    <style name="Text.MediaHub.DrawerCount" parent="Text.MediaHub.Label">
+    <style name="Text.Mint.DrawerCount" parent="Text.Mint.Label">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">32dp</item>
         <item name="android:background">@drawable/bg_pill</item>

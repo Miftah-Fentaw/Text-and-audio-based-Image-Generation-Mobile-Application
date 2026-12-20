@@ -30,13 +30,13 @@ val devServers: String = listOf(apiBaseUrl, providers.of(ComputerAddresses::clas
     .joinToString(",")
 
 android {
-    namespace = "com.project.imagegeneration"
+    namespace = "media.mint.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.project.imagegeneration"
+        applicationId = "media.mint.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

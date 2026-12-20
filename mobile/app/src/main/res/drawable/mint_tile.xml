@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Mint logo on a lime rounded square, like the app icon. The same in both themes.
+     It scales as one picture, so any square size keeps these proportions. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <size
+                android:width="120dp"
+                android:height="120dp" />
+            <corners android:radius="28dp" />
+            <solid android:color="@color/brand" />
+        </shape>
+    </item>
+    <item
+        android:width="74dp"
+        android:height="62dp"
+        android:drawable="@drawable/mint_mark"
+        android:gravity="center" />
+</layer-list>

@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Image Generation"
+rootProject.name = "Mint"
 include(":app")

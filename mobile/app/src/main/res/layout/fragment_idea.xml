@@ -22,7 +22,7 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="28dp">
 
-            <com.project.imagegeneration.presentation.widget.RatioImageView
+            <media.mint.app.presentation.widget.RatioImageView
                 android:id="@+id/image"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -30,10 +30,10 @@
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
                 app:ratio="1"
-                app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageLarge" />
+                app:shapeAppearanceOverlay="@style/Shape.Mint.ImageLarge" />
 
             <TextView
-                style="@style/Text.MediaHub.Caption"
+                style="@style/Text.Mint.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -42,7 +42,7 @@
 
             <TextView
                 android:id="@+id/idea_title"
-                style="@style/Text.MediaHub.Headline"
+                style="@style/Text.Mint.Headline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
@@ -64,14 +64,14 @@
                 android:padding="18dp">
 
                 <TextView
-                    style="@style/Text.MediaHub.Overline"
+                    style="@style/Text.Mint.Overline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/prompt" />
 
                 <TextView
                     android:id="@+id/prompt"
-                    style="@style/Text.MediaHub.Body"
+                    style="@style/Text.Mint.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -81,7 +81,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_use"
-                style="@style/Widget.MediaHub.Button"
+                style="@style/Widget.Mint.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
@@ -90,7 +90,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_copy"
-                style="@style/Widget.MediaHub.Button.Tonal"
+                style="@style/Widget.Mint.Button.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"

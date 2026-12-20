@@ -15,13 +15,13 @@
 
     <ImageButton
         android:id="@+id/btn_back"
-        style="@style/Widget.MediaHub.IconButton.Filled"
+        style="@style/Widget.Mint.IconButton.Filled"
         android:contentDescription="@string/back"
         android:src="@drawable/ic_back" />
 
     <TextView
         android:id="@+id/title"
-        style="@style/Text.MediaHub.Title"
+        style="@style/Text.Mint.Title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="14dp"
@@ -32,7 +32,7 @@
 
     <ImageButton
         android:id="@+id/btn_action"
-        style="@style/Widget.MediaHub.IconButton.Filled"
+        style="@style/Widget.Mint.IconButton.Filled"
         android:visibility="gone"
         app:tint="@color/text_primary"
         tools:ignore="ContentDescription" />

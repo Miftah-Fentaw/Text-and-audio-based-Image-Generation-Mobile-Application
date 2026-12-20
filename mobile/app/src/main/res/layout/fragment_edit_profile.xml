@@ -22,7 +22,7 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="28dp">
 
-            <com.project.imagegeneration.presentation.widget.AvatarView
+            <media.mint.app.presentation.widget.AvatarView
                 android:id="@+id/avatar"
                 android:layout_width="88dp"
                 android:layout_height="88dp"
@@ -32,25 +32,25 @@
 
             <TextView
                 android:id="@+id/message"
-                style="@style/Text.MediaHub.Message"
+                style="@style/Text.Mint.Message"
                 android:layout_marginTop="18dp"
                 android:visibility="gone" />
 
             <TextView
-                style="@style/Text.MediaHub.FieldLabel"
+                style="@style/Text.Mint.FieldLabel"
                 android:labelFor="@id/et_name"
                 android:text="@string/name" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/til_name"
-                style="@style/Widget.MediaHub.Field"
+                style="@style/Widget.Mint.Field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:startIconDrawable="@drawable/ic_person">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_name"
-                    style="@style/Widget.MediaHub.FieldText"
+                    style="@style/Widget.Mint.FieldText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:autofillHints="name"
@@ -60,12 +60,12 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
-                style="@style/Text.MediaHub.FieldLabel"
+                style="@style/Text.Mint.FieldLabel"
                 android:labelFor="@id/et_email"
                 android:text="@string/email" />
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MediaHub.Field"
+                style="@style/Widget.Mint.Field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:enabled="false"
@@ -73,7 +73,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_email"
-                    style="@style/Widget.MediaHub.FieldText"
+                    style="@style/Widget.Mint.FieldText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:enabled="false"
@@ -82,7 +82,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
-                style="@style/Text.MediaHub.Caption"
+                style="@style/Text.Mint.Caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -98,14 +98,14 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_save"
-                    style="@style/Widget.MediaHub.Button"
+                    style="@style/Widget.Mint.Button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/save_changes" />
 
                 <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/progress"
-                    style="@style/Widget.MediaHub.Progress.OnButton" />
+                    style="@style/Widget.Mint.Progress.OnButton" />
             </FrameLayout>
 
             <!-- Deleting the account -->
@@ -118,7 +118,7 @@
                 android:padding="18dp">
 
                 <TextView
-                    style="@style/Text.MediaHub.Subtitle"
+                    style="@style/Text.Mint.Subtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:accessibilityHeading="true"
@@ -126,7 +126,7 @@
                     android:textColor="@color/error" />
 
                 <TextView
-                    style="@style/Text.MediaHub.BodySmall"
+                    style="@style/Text.Mint.BodySmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -134,7 +134,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_delete"
-                    style="@style/Widget.MediaHub.Button.Outlined"
+                    style="@style/Widget.Mint.Button.Outlined"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"

@@ -25,7 +25,7 @@ class Settings:
 
     # Local PostgreSQL database: users, images, favourites, saved ideas and reports
     DATABASE_URL: str = os.getenv(
-        "DATABASE_URL", "postgresql+psycopg2://postgres:password@localhost:5432/image_generation"
+        "DATABASE_URL", "postgresql+psycopg2://postgres:password@localhost:5432/mint"
     )
 
     # Supabase Auth. Only accounts: the app signs in with Supabase and sends its access token.
@@ -47,7 +47,7 @@ class Settings:
     CLOUDINARY_CLOUD_NAME: str = os.getenv("CLOUDINARY_CLOUD_NAME", "")
     CLOUDINARY_API_KEY: str = os.getenv("CLOUDINARY_API_KEY", "")
     CLOUDINARY_API_SECRET: str = os.getenv("CLOUDINARY_API_SECRET", "")
-    CLOUDINARY_FOLDER: str = os.getenv("CLOUDINARY_FOLDER", "media-hub")
+    CLOUDINARY_FOLDER: str = os.getenv("CLOUDINARY_FOLDER", "mint")
     MEDIA_DIR: str = os.getenv("MEDIA_DIR", "media")
 
     # AI providers. A model is offered only when its provider has a key.

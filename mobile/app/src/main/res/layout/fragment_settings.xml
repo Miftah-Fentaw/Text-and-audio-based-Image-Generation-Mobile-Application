@@ -24,7 +24,7 @@
 
             <!-- Appearance -->
             <TextView
-                style="@style/Text.MediaHub.CardTitle"
+                style="@style/Text.Mint.CardTitle"
                 android:layout_marginTop="4dp"
                 android:text="@string/section_appearance" />
 
@@ -39,7 +39,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/theme_dark"
-                    style="@style/Widget.MediaHub.Segment"
+                    style="@style/Widget.Mint.Segment"
                     android:checkable="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -48,7 +48,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/theme_light"
-                    style="@style/Widget.MediaHub.Segment"
+                    style="@style/Widget.Mint.Segment"
                     android:checkable="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -57,7 +57,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/theme_system"
-                    style="@style/Widget.MediaHub.Segment"
+                    style="@style/Widget.Mint.Segment"
                     android:checkable="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -67,10 +67,10 @@
 
             <!-- Creating -->
             <TextView
-                style="@style/Text.MediaHub.CardTitle"
+                style="@style/Text.Mint.CardTitle"
                 android:text="@string/section_creating" />
 
-            <LinearLayout style="@style/Widget.MediaHub.RowCard">
+            <LinearLayout style="@style/Widget.Mint.RowCard">
 
                 <include
                     android:id="@+id/row_style"
@@ -103,10 +103,10 @@
 
             <!-- Storage -->
             <TextView
-                style="@style/Text.MediaHub.CardTitle"
+                style="@style/Text.Mint.CardTitle"
                 android:text="@string/section_storage" />
 
-            <LinearLayout style="@style/Widget.MediaHub.RowCard">
+            <LinearLayout style="@style/Widget.Mint.RowCard">
 
                 <include
                     android:id="@+id/row_clear"
@@ -126,7 +126,7 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/Text.MediaHub.CardTitle"
+                    style="@style/Text.Mint.CardTitle"
                     android:text="@string/section_server" />
 
                 <LinearLayout
@@ -137,21 +137,21 @@
                     android:padding="16dp">
 
                     <TextView
-                        style="@style/Text.MediaHub.FieldLabel"
+                        style="@style/Text.Mint.FieldLabel"
                         android:layout_marginTop="0dp"
                         android:labelFor="@id/et_server"
                         android:text="@string/server_address" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/til_server"
-                        style="@style/Widget.MediaHub.Field"
+                        style="@style/Widget.Mint.Field"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:startIconDrawable="@drawable/ic_wifi">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_server"
-                            style="@style/Widget.MediaHub.FieldText"
+                            style="@style/Widget.Mint.FieldText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/server_hint"
@@ -161,7 +161,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <TextView
-                        style="@style/Text.MediaHub.Caption"
+                        style="@style/Text.Mint.Caption"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -169,7 +169,7 @@
 
                     <TextView
                         android:id="@+id/server_status"
-                        style="@style/Text.MediaHub.Message"
+                        style="@style/Text.Mint.Message"
                         android:layout_marginTop="12dp"
                         android:visibility="gone" />
 
@@ -181,7 +181,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_server_default"
-                            style="@style/Widget.MediaHub.Button.Outlined"
+                            style="@style/Widget.Mint.Button.Outlined"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="6dp"
@@ -192,7 +192,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_server_test"
-                            style="@style/Widget.MediaHub.Button.Tonal"
+                            style="@style/Widget.Mint.Button.Tonal"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -204,7 +204,7 @@
 
                     <TextView
                         android:id="@+id/accounts"
-                        style="@style/Text.MediaHub.Caption"
+                        style="@style/Text.Mint.Caption"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp" />
@@ -213,10 +213,10 @@
 
             <!-- About -->
             <TextView
-                style="@style/Text.MediaHub.CardTitle"
+                style="@style/Text.Mint.CardTitle"
                 android:text="@string/section_about" />
 
-            <LinearLayout style="@style/Widget.MediaHub.RowCard">
+            <LinearLayout style="@style/Widget.Mint.RowCard">
 
                 <include
                     android:id="@+id/row_about"
@@ -233,7 +233,7 @@
 
             <TextView
                 android:id="@+id/version"
-                style="@style/Text.MediaHub.Caption"
+                style="@style/Text.Mint.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"

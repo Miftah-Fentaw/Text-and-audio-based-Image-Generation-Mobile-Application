@@ -1,31 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand: Ink, near white on the dark theme -->
-    <color name="brand">#F2F2F2</color>
-    <color name="on_brand">#111111</color>
-    <color name="on_brand_ripple">#29000000</color>
-
-    <!-- Dark theme, plain greys -->
-    <color name="background">#0B0B0B</color>
-    <color name="surface">#151515</color>
-    <color name="surface_raised">#1C1C1C</color>
-    <color name="surface_sunken">#242424</color>
-    <color name="outline">#2A2A2A</color>
+    <!-- Dark theme: black and white, with greys only to separate. The lime brand and black on it
+         are the same as in the light theme, so they aren't repeated here. -->
+    <color name="background">#000000</color>
+    <color name="surface">#111111</color>
+    <color name="surface_raised">#1A1A1A</color>
+    <color name="surface_sunken">#1F1F1F</color>
+    <color name="outline">#262626</color>
     <color name="outline_strong">#3D3D3D</color>
-    <color name="text_primary">#F2F2F2</color>
+    <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#A6A6A6</color>
     <color name="text_tertiary">#737373</color>
-    <color name="text_inverse">#111111</color>
-    <color name="accent">#F2F2F2</color>
-    <color name="accent_soft">#2A2A2A</color>
-    <color name="text_highlight">#40F2F2F2</color>
+    <color name="text_inverse">#000000</color>
+    <!-- Lime reads well on black, so text, icons and outlines in the brand's place are lime here -->
+    <color name="accent">#E3F432</color>
+    <color name="accent_soft">#292C09</color>
+    <color name="text_highlight">#66E3F432</color>
     <color name="error">#FF8A85</color>
     <color name="error_soft">#3A1C1E</color>
-    <color name="image_placeholder">#1C1C1C</color>
-    <color name="snackbar">#F2F2F2</color>
-    <color name="snackbar_text">#111111</color>
-    <color name="snackbar_action">#111111</color>
-    <color name="nav_bar">#1C1C1C</color>
+    <color name="image_placeholder">#1A1A1A</color>
+    <color name="snackbar">#FFFFFF</color>
+    <color name="snackbar_text">#000000</color>
+    <color name="snackbar_action">#000000</color>
+    <color name="nav_bar">#141414</color>
     <color name="nav_shadow">#99000000</color>
     <color name="drawer_scrim">#99000000</color>
 

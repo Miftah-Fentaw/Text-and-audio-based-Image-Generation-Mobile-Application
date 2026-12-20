@@ -17,7 +17,7 @@
         android:layout_height="52dp"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageSmall" />
+        app:shapeAppearanceOverlay="@style/Shape.Mint.ImageSmall" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -28,13 +28,13 @@
 
         <TextView
             android:id="@+id/day"
-            style="@style/Text.MediaHub.Caption"
+            style="@style/Text.Mint.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
         <TextView
             android:id="@+id/prompt"
-            style="@style/Text.MediaHub.Label"
+            style="@style/Text.Mint.Label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"

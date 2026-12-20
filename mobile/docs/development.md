@@ -37,7 +37,7 @@ In `mobile/app/build.gradle.kts`:
 
 | Setting | Value |
 | --- | --- |
-| Application ID | `com.project.imagegeneration` |
+| Application ID | `media.mint.app` |
 | Version | 1.0 (code 1) |
 | Oldest Android | 7.0 (API 24) |
 | Target and compile SDK | 37 |
@@ -55,7 +55,7 @@ There are two build types:
 
 ## Sign in
 
-The app signs in with Google, and Supabase turns that into an account. The Media Hub server checks Supabase's tokens. All of the settings go in `mobile/local.properties`, which stays out of Git, and the build copies them into `BuildConfig`:
+The app signs in with Google, and Supabase turns that into an account. The Mint server checks Supabase's tokens. All of the settings go in `mobile/local.properties`, which stays out of Git, and the build copies them into `BuildConfig`:
 
 ```properties
 supabase.url=https://your-project-ref.supabase.co
@@ -75,7 +75,7 @@ Build again after changing them.
 ### Google
 
 1. In the Google Cloud console, open **APIs & Services › Credentials** for your project, and set up the OAuth consent screen if it asks.
-2. Create an OAuth client of type **Android**: package `com.project.imagegeneration`, and the SHA-1 of the key the app is signed with. For debug builds, `./gradlew :app:signingReport` prints it.
+2. Create an OAuth client of type **Android**: package `media.mint.app`, and the SHA-1 of the key the app is signed with. For debug builds, `./gradlew :app:signingReport` prints it. A client made for the app's old package, `com.project.imagegeneration`, doesn't work for Mint.
 3. Create an OAuth client of type **Web application**. Its client ID is `google.webClientId`.
 4. In Supabase, open **Authentication › Sign In / Providers › Google**, turn it on, and add the same Web client ID to its client IDs.
 

@@ -4,6 +4,6 @@
     <solid android:color="@color/surface_raised" />
     <stroke
         android:width="2dp"
-        android:color="@color/brand" />
+        android:color="@color/accent" />
     <corners android:radius="24dp" />
 </shape>

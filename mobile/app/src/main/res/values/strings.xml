@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Media Hub</string>
+    <string name="app_name">Mint</string>
 
     <!-- Shared -->
     <string name="back">Back</string>
@@ -262,7 +262,7 @@
     <string name="section_library">Library</string>
     <string name="section_app">App</string>
     <string name="sign_out">Sign out</string>
-    <string name="sign_out_question">Sign out of Media Hub?</string>
+    <string name="sign_out_question">Sign out of Mint?</string>
     <string name="sign_out_message">Your images, hearts and saved ideas stay in your account, ready when you sign in again.</string>
     <string name="sign_out_test_message">You’re signed in as this phone’s test user. Continue as test user brings its images back, as long as the app stays installed.</string>
 
@@ -293,7 +293,7 @@
     <string name="auto_save">Save new images to Photos</string>
     <string name="auto_save_summary">Copy every new image to your photos</string>
     <string name="notify">Tell me when it’s ready</string>
-    <string name="notify_denied">Notifications are off for Media Hub.</string>
+    <string name="notify_denied">Notifications are off for Mint.</string>
     <string name="notify_summary">A notification when an image finishes while you’re away</string>
     <string name="section_storage">Storage</string>
     <string name="clear_creations">Clear gallery</string>
@@ -322,7 +322,7 @@
     <string name="version">Version %1$s</string>
 
     <!-- About -->
-    <string name="about_message">Media Hub makes images from your words. Type a description or say it out loud, pick a look, and AI creates the picture. Your images stay in your gallery, ready to save, share or try again.</string>
+    <string name="about_message">Mint makes images from your words. Type a description or say it out loud, pick a look, and AI creates the picture. Your images stay in your gallery, ready to save, share or try again.</string>
     <string name="help_title">Questions</string>
     <string name="help_type_title">How do I create an image?</string>
     <string name="help_type_message">Tap the sparkle button in the middle of the bar, describe what you want to see, choose a style and a shape, and tap Generate.</string>
@@ -342,8 +342,8 @@
     <string name="notification_channel_description">Tells you when an image you asked for is ready.</string>
 
     <!-- Legal. Draft wording that describes what the app does today; have it reviewed before release. -->
-    <string name="privacy_text"><b>Your account</b>\nYou sign in with Google. Your account is kept by Supabase, the sign-in service Media Hub uses, with your name, email and profile picture. The Media Hub server keeps your name and picture with your profile.\n\n<b>What the server keeps</b>\nWhen you create an image, your prompt, the style, the shape, the model and anything you choose to leave out are sent to the Media Hub server and kept with the finished image. Your hearts and saved ideas are kept there too. Images are stored with Cloudinary. To make an image, the prompt is sent to the AI service that runs the model you pick.\n\n<b>Explore</b>\nImages are private unless you share them. A shared image is shown in Explore to everyone who uses Media Hub, with its prompt, your name and your picture. You can make it private again at any time.\n\n<b>Your voice</b>\nWhen you speak a prompt, your phone’s speech recognition service turns it into text. Depending on your phone, this service may process the audio online, under its own privacy terms. If you send a recording instead, the server passes it to a speech-to-text service and doesn’t keep it. The microphone is used only while you see it listening.\n\n<b>Photos</b>\nMedia Hub adds an image to your photos only when you tap Save, or when you turn on saving new images in Settings.\n\n<b>Removing your data</b>\nYou can delete images one by one, clear your gallery in Settings, or delete your account in Edit profile, which deletes your images, hearts and saved ideas from the server too. Signing out removes the copy kept on this phone.</string>
-    <string name="terms_text"><b>Using Media Hub</b>\nUse Media Hub lawfully and respect other people. Don’t create images that harass, deceive or harm anyone, or that copy work you have no right to use.\n\n<b>Your images</b>\nYou are responsible for what you ask for and for how you use the results. Images are made by AI, so they can be inaccurate or similar to images made for other people.\n\n<b>Sharing in Explore</b>\nImages are private until you share them. A shared image is shown in Explore to everyone who uses Media Hub, with its prompt, your name and your picture, and others can make images from its prompt. Share only what you have the right to share. Images that break these terms can be reported, and are hidden once several people report them.\n\n<b>Availability</b>\nMedia Hub is provided as it is. Image generation may be slow or unavailable at times.\n\n<b>Changes</b>\nThese terms may change as the app grows. The current version is always available in the app.</string>
+    <string name="privacy_text"><b>Your account</b>\nYou sign in with Google. Your account is kept by Supabase, the sign-in service Mint uses, with your name, email and profile picture. The Mint server keeps your name and picture with your profile.\n\n<b>What the server keeps</b>\nWhen you create an image, your prompt, the style, the shape, the model and anything you choose to leave out are sent to the Mint server and kept with the finished image. Your hearts and saved ideas are kept there too. Images are stored with Cloudinary. To make an image, the prompt is sent to the AI service that runs the model you pick.\n\n<b>Explore</b>\nImages are private unless you share them. A shared image is shown in Explore to everyone who uses Mint, with its prompt, your name and your picture. You can make it private again at any time.\n\n<b>Your voice</b>\nWhen you speak a prompt, your phone’s speech recognition service turns it into text. Depending on your phone, this service may process the audio online, under its own privacy terms. If you send a recording instead, the server passes it to a speech-to-text service and doesn’t keep it. The microphone is used only while you see it listening.\n\n<b>Photos</b>\nMint adds an image to your photos only when you tap Save, or when you turn on saving new images in Settings.\n\n<b>Removing your data</b>\nYou can delete images one by one, clear your gallery in Settings, or delete your account in Edit profile, which deletes your images, hearts and saved ideas from the server too. Signing out removes the copy kept on this phone.</string>
+    <string name="terms_text"><b>Using Mint</b>\nUse Mint lawfully and respect other people. Don’t create images that harass, deceive or harm anyone, or that copy work you have no right to use.\n\n<b>Your images</b>\nYou are responsible for what you ask for and for how you use the results. Images are made by AI, so they can be inaccurate or similar to images made for other people.\n\n<b>Sharing in Explore</b>\nImages are private until you share them. A shared image is shown in Explore to everyone who uses Mint, with its prompt, your name and your picture, and others can make images from its prompt. Share only what you have the right to share. Images that break these terms can be reported, and are hidden once several people report them.\n\n<b>Availability</b>\nMint is provided as it is. Image generation may be slow or unavailable at times.\n\n<b>Changes</b>\nThese terms may change as the app grows. The current version is always available in the app.</string>
 
     <!-- Choosing several images in the gallery -->
     <string name="select_done">Stop choosing</string>
@@ -430,7 +430,7 @@
     <string name="google_no_account">There’s no Google account on this phone. Add one in your phone’s settings, then try again.</string>
     <string name="google_failed">Couldn’t sign in with Google. Try again.</string>
     <string name="signed_in_with_google">Signed in with Google</string>
-    <string name="delete_account_google">This deletes your Media Hub account with its images and saved ideas. Your Google account isn’t touched. This can’t be undone.</string>
+    <string name="delete_account_google">This deletes your Mint account with its images and saved ideas. Your Google account isn’t touched. This can’t be undone.</string>
 
     <!-- Side menu -->
     <string name="open_menu">Open menu</string>
@@ -609,7 +609,7 @@
         <item quantity="other">In Explore, with %d hearts</item>
     </plurals>
     <string name="share_question">Show this image in Explore?</string>
-    <string name="share_message">Everyone who uses Media Hub can see it, with its prompt, your name and your picture. You can make it private again at any time.</string>
+    <string name="share_message">Everyone who uses Mint can see it, with its prompt, your name and your picture. You can make it private again at any time.</string>
     <string name="share_confirm">Show it</string>
     <string name="shared_now">Shown in Explore</string>
     <string name="private_now">Only you can see it now</string>

@@ -1,6 +1,6 @@
 # Server API
 
-What the app sends to the Media Hub server and what it gets back. The server is in [`backend/`](../../backend/README.md); while it runs, `http://localhost:8000/docs` shows the same routes and lets you try them.
+What the app sends to the Mint server and what it gets back. The server is in [`backend/`](../../backend/README.md); while it runs, `http://localhost:8000/docs` shows the same routes and lets you try them.
 
 The app's side is in `data/api/ApiService.java` (routes), `data/model/ApiDtos.java` (JSON), `data/api/Mappers.java` (JSON to the app's models) and the repositories in `data/repository/`.
 
@@ -25,9 +25,9 @@ The app signs in with **Supabase**. Only the test user of debug builds signs in 
 1. Google's sheet gives the app an ID token. The app asked Google to put the SHA-256 of a random nonce in it.
 2. The app sends the token and the raw nonce to Supabase: `POST {SUPABASE_URL}/auth/v1/token?grant_type=id_token` with `{"provider": "google", "id_token": "…", "nonce": "…"}`.
 3. Supabase answers with an access token, a refresh token and when the access token expires.
-4. The app calls `GET /api/me` on the Media Hub server with the access token. The server checks the token against Supabase's keys and makes the user's row the first time.
+4. The app calls `GET /api/me` on the Mint server with the access token. The server checks the token against Supabase's keys and makes the user's row the first time.
 
-Every Supabase request carries the project's anon key in an `apikey` header. Every Media Hub request except `GET /` and the test sign-in has:
+Every Supabase request carries the project's anon key in an `apikey` header. Every Mint request except `GET /` and the test sign-in has:
 
 ```
 Authorization: Bearer <Supabase access token>
@@ -321,7 +321,7 @@ Hearts other people gave the user's images, newest first. The user's own hearts 
 ### `GET /`
 
 ```json
-{"status": "online", "database": "connected", "storage": "cloudinary", "models": 3, "voice": true, "message": "Media Hub server is running with 3 image models."}
+{"status": "online", "database": "connected", "storage": "cloudinary", "models": 3, "voice": true, "message": "Mint server is running with 3 image models."}
 ```
 
 **Test connection** in Settings uses this. It needs no token.

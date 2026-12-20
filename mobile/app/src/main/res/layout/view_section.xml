@@ -12,14 +12,14 @@
 
     <TextView
         android:id="@+id/section_title"
-        style="@style/Text.MediaHub.Section"
+        style="@style/Text.Mint.Section"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/section_action"
-        style="@style/Widget.MediaHub.Button.Text"
+        style="@style/Widget.Mint.Button.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/see_all" />
