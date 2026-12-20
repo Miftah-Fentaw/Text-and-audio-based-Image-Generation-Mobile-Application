@@ -9,14 +9,14 @@
     android:foreground="@drawable/fg_image_ripple"
     android:stateListAnimator="@animator/press">
 
-    <com.project.imagegeneration.presentation.widget.RatioImageView
+    <media.mint.app.presentation.widget.RatioImageView
         android:id="@+id/image"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
         app:ratio="0.8"
-        app:shapeAppearanceOverlay="@style/Shape.MediaHub.Image" />
+        app:shapeAppearanceOverlay="@style/Shape.Mint.Image" />
 
     <View
         android:layout_width="match_parent"
@@ -26,7 +26,7 @@
 
     <TextView
         android:id="@+id/style"
-        style="@style/Text.MediaHub.Label"
+        style="@style/Text.Mint.Label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|start"
@@ -39,7 +39,7 @@
 
     <TextView
         android:id="@+id/title"
-        style="@style/Text.MediaHub.Subtitle"
+        style="@style/Text.Mint.Subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
