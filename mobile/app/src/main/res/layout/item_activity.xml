@@ -15,7 +15,7 @@
     android:padding="12dp"
     android:stateListAnimator="@animator/press">
 
-    <com.project.imagegeneration.presentation.widget.AvatarView
+    <media.mint.app.presentation.widget.AvatarView
         android:id="@+id/avatar"
         android:layout_width="44dp"
         android:layout_height="44dp"
@@ -37,7 +37,7 @@
 
             <TextView
                 android:id="@+id/name"
-                style="@style/Text.MediaHub.Subtitle"
+                style="@style/Text.Mint.Subtitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -46,7 +46,7 @@
 
             <TextView
                 android:id="@+id/fresh"
-                style="@style/Text.MediaHub.Label"
+                style="@style/Text.Mint.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="20dp"
                 android:layout_marginStart="8dp"
@@ -61,7 +61,7 @@
 
         <TextView
             android:id="@+id/what"
-            style="@style/Text.MediaHub.BodySmall"
+            style="@style/Text.Mint.BodySmall"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
@@ -70,7 +70,7 @@
 
         <TextView
             android:id="@+id/meta"
-            style="@style/Text.MediaHub.Caption"
+            style="@style/Text.Mint.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
@@ -85,5 +85,5 @@
         android:background="@color/image_placeholder"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageSmall" />
+        app:shapeAppearanceOverlay="@style/Shape.Mint.ImageSmall" />
 </LinearLayout>
