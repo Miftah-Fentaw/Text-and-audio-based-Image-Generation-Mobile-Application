@@ -18,13 +18,13 @@
 
         <ImageButton
             android:id="@+id/btn_back"
-            style="@style/Widget.MediaHub.IconButton.Filled"
+            style="@style/Widget.Mint.IconButton.Filled"
             android:contentDescription="@string/back"
             android:src="@drawable/ic_back" />
 
         <TextView
             android:id="@+id/title"
-            style="@style/Text.MediaHub.Title"
+            style="@style/Text.Mint.Title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="14dp"
@@ -34,13 +34,13 @@
 
         <ImageButton
             android:id="@+id/btn_favorite"
-            style="@style/Widget.MediaHub.IconButton.Filled"
+            style="@style/Widget.Mint.IconButton.Filled"
             android:contentDescription="@string/add_favorite"
             android:src="@drawable/ic_heart_outline" />
 
         <ImageButton
             android:id="@+id/btn_delete"
-            style="@style/Widget.MediaHub.IconButton.Filled"
+            style="@style/Widget.Mint.IconButton.Filled"
             android:layout_marginStart="8dp"
             android:contentDescription="@string/delete"
             android:src="@drawable/ic_delete" />
@@ -73,14 +73,14 @@
                     android:background="@drawable/bg_reveal_ring"
                     android:visibility="gone" />
 
-                <com.project.imagegeneration.presentation.widget.RatioImageView
+                <media.mint.app.presentation.widget.RatioImageView
                     android:id="@+id/image"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/image_placeholder"
                     android:foreground="?attr/selectableItemBackground"
                     android:scaleType="centerCrop"
-                    app:shapeAppearanceOverlay="@style/Shape.MediaHub.ImageLarge" />
+                    app:shapeAppearanceOverlay="@style/Shape.Mint.ImageLarge" />
 
                 <ImageButton
                     android:id="@+id/btn_full"
@@ -132,14 +132,14 @@
                 android:padding="18dp">
 
                 <TextView
-                    style="@style/Text.MediaHub.Overline"
+                    style="@style/Text.Mint.Overline"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/prompt" />
 
                 <TextView
                     android:id="@+id/prompt"
-                    style="@style/Text.MediaHub.Body"
+                    style="@style/Text.Mint.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -160,14 +160,14 @@
                         android:background="@color/outline" />
 
                     <TextView
-                        style="@style/Text.MediaHub.Overline"
+                        style="@style/Text.Mint.Overline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/left_out" />
 
                     <TextView
                         android:id="@+id/left_out"
-                        style="@style/Text.MediaHub.Body.Secondary"
+                        style="@style/Text.Mint.Body.Secondary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp" />
@@ -184,7 +184,7 @@
 
             <!-- Shown in Explore or kept private -->
             <LinearLayout
-                style="@style/Widget.MediaHub.RowCard"
+                style="@style/Widget.Mint.RowCard"
                 android:layout_marginTop="16dp">
 
                 <include
@@ -194,7 +194,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_again"
-                style="@style/Widget.MediaHub.Button"
+                style="@style/Widget.Mint.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
