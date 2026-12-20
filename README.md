@@ -1,8 +1,10 @@
-# Text-and-Audio-Based Image Generation Mobile Application
+# Mint
+
+AI images from what you type or say. Android app `media.mint.app`, with its own server.
 
 ## Overview
 
-**Media Hub** is an Android app that turns words into images. You type what you want to see or say it out loud, pick one of many AI models, and the server creates the picture. Images are private unless you share them in Explore, where everyone sees them with the prompt that made them.
+**Mint** is an Android app that turns words into images. You type what you want to see or say it out loud, pick one of many AI models, and the server creates the picture. Images are private unless you share them in Explore, where everyone sees them with the prompt that made them.
 
 > **Status:** the app and the server are both built and tested with the server's demo model. The real AI providers, Supabase and Cloudinary need your keys before they can be tried. See [status and release list](mobile/docs/status.md).
 
@@ -45,7 +47,7 @@ The project is organized as a monorepo containing:
 ## 📁 Project Structure
 
 ```
-ImageGeneration/
+ImageGeneration/             # The repository folder
 ├── mobile/                  # Android Native App (Java/XML)
 │   ├── app/                 # Source, resources & tests
 │   ├── docs/                # Documentation of the app
