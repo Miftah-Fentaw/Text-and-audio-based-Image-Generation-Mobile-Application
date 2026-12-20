@@ -2,7 +2,7 @@
 <!-- One tool on the Tools tab: an icon, a name, and what it is for. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.MediaHub.Card"
+    style="@style/Widget.Mint.Card"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:clickable="true"
@@ -23,7 +23,7 @@
 
     <TextView
         android:id="@+id/tool_name"
-        style="@style/Text.MediaHub.Subtitle"
+        style="@style/Text.Mint.Subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
@@ -32,7 +32,7 @@
 
     <TextView
         android:id="@+id/tool_description"
-        style="@style/Text.MediaHub.Caption"
+        style="@style/Text.Mint.Caption"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
