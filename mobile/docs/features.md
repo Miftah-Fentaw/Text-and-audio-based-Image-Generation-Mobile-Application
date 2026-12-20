@@ -1,6 +1,6 @@
 # Features and screens
 
-Media Hub turns words into images. You type what you want to see, or say it out loud, and an AI model on the server creates the picture. This page describes every screen and what it does. For how the code works, see [architecture.md](architecture.md). For the look and the motion, see [design.md](design.md).
+Mint turns words into images. You type what you want to see, or say it out loud, and an AI model on the server creates the picture. This page describes every screen and what it does. For how the code works, see [architecture.md](architecture.md). For the look and the motion, see [design.md](design.md).
 
 ## The way through the app
 
@@ -52,7 +52,7 @@ A floating, rounded bar with four tabs and a round button in the middle:
 | --- | --- |
 | 1 | **Home** |
 | 2 | **Explore** |
-| Middle | **Create**, the round brand-coloured button with the sparkle |
+| Middle | **Create**, the round lime button with the sparkle |
 | 4 | **Gallery** |
 | 5 | **Tools** |
 
@@ -64,7 +64,7 @@ The open tab has a filled icon, a coloured label and a soft pill behind it. The 
 
 Slides in from the left. It opens with the menu button at the top left of Home, Explore, Gallery and Tools, or with a swipe from the left edge on those tabs (not on screens opened on top of a tab, where that swipe means back).
 
-- **At the top:** the robot and the name of the app, then the account card (picture or initials, name and email), which opens Profile, and three counts: images, favourites and spoken prompts.
+- **At the top:** the Mint logo and name, then the account card (picture or initials, name and email), which opens Profile, and three counts: images, favourites and spoken prompts.
 - **You:** Your Explore page, Activity, Favorites, Saved ideas, Your prompts, Your stats.
 - **Get better results:** AI models, Prompt of the day, Prompt tips, Styles, Shapes guide.
 - **App:** Reported images, Settings, How it works, About & help, and Sign out.
@@ -76,7 +76,7 @@ A row opens its screen once the menu has slid away, so the two don't move at the
 ## First start
 
 ### Splash
-The robot on the brand background, then the app opens. The splash follows the theme chosen in Settings.
+A plain lime screen, then the Mint animation plays once: the "M" wobbles into shape and "int" types in. The finished logo stays a moment, and the right first screen opens. It is lime in both themes. With animations turned off in the phone's settings, the still logo shows instead.
 
 ### Onboarding
 Three pages that can be swiped or stepped through with **Next**, with page dots:
@@ -108,7 +108,7 @@ Accounts live on the server. Images, hearts and saved ideas follow the user to a
 From top to bottom:
 
 - **Menu, greeting and avatar.** The menu button opens the side menu. "Good morning / afternoon / evening" and the first name. The avatar shows the Google picture, or initials, and opens Profile.
-- **"What will you create today?"** and the **prompt bar**: tapping it opens Create to type, and the brand microphone starts listening. While the bar waits, it shows example prompts one after another.
+- **"What will you create today?"** and the **prompt bar**: tapping it opens Create to type, and the lime microphone button starts listening. While the bar waits, it shows example prompts one after another.
 - **Four quick actions:** **Type**, **Speak**, **Build** (Build a prompt) and **Surprise me** (a random idea in Create).
 - **Prompt of the day**: today's idea with its picture. Tapping it opens the Prompt of the day screen.
 - **Styles.** Eight tiles; tapping one opens Create with that style. **See all** opens the Styles screen.
@@ -121,7 +121,7 @@ Every style as a card with a picture of the look and one line about it. The styl
 
 ## Tools
 
-The fifth tab: everything that helps write a prompt, plus the library. At the top, a brand-coloured card, "Not sure what to write?", opens Build a prompt. Then three groups of cards, which rise in one after another:
+The fifth tab: everything that helps write a prompt, plus the library. At the top, a lime card, "Not sure what to write?", opens Build a prompt. Then three groups of cards, which rise in one after another:
 
 | Group | Tools |
 | --- | --- |
@@ -213,7 +213,7 @@ The ideas with a heart. Also opened from Profile.
 
 ## Create
 
-- **Prompt** card, up to 500 characters with a counter. The text, style and shape are kept while the user visits other tabs. The card gets a brand-coloured border while typing. **×** clears it.
+- **Prompt** card, up to 500 characters with a counter. The text, style and shape are kept while the user visits other tabs. The card gets a border while typing: black, or lime in the dark theme. **×** clears it.
 - **Help me write** opens Build a prompt with what is written so far.
 - **Speak** opens the voice sheet.
 - **Idea chips** below the card replace the text with an idea.
@@ -248,13 +248,13 @@ From the side menu. Every model the server offers, with the whole description, w
 
 ### The voice sheet
 1. The first time, Android asks for the microphone. If it was refused, a message offers a shortcut to the phone's settings.
-2. A brand-coloured orb ripples with the voice. The phone turns speech into text as the user talks, and the words appear live.
+2. A lime orb ripples with the voice. The phone turns speech into text as the user talks, and the words appear live.
 3. When the user stops, the words go into the prompt to be checked before **Generate**.
 
 In Settings, **Voice prompts** can instead be set to **Send the recording to the server**. Then the sheet records up to 60 seconds and sends the recording with the chosen style and shape. Phones without speech recognition always do this. **Voice language** picks the language for speech recognition.
 
 ### While the image is being made
-A mosaic of brand-coloured tiles shimmers in the shape of the image, with twinkling stars and the prompt on it. Steps such as "Reading your prompt…" change every few seconds, and a timer counts up. The user can:
+A mosaic of lime tiles shimmers in the shape of the image, with twinkling stars and the prompt on it. Steps such as "Reading your prompt…" change every few seconds, and a timer counts up. The user can:
 
 - **wait**, and the finished image opens by itself with a short reveal
 - **Keep exploring**: a message, and a notification if that's turned on, says when it's ready
@@ -272,7 +272,7 @@ Every image the user has made, newest first, in two staggered columns, each card
 - **Tapping** an image grows it out of its card into Your image, and it shrinks back on the way out.
 
 ### Choosing several images
-**Long press** an image to start choosing. Chosen images shrink a little into a brand-coloured frame with a check; the title becomes "2 chosen". Tapping images adds or removes them. The bar at the top has:
+**Long press** an image to start choosing. Chosen images shrink a little into a lime-tinted frame with a check; the title becomes "2 chosen". Tapping images adds or removes them. The bar at the top has:
 
 | Button | What it does |
 | --- | --- |
@@ -290,7 +290,7 @@ Opens after an image is made, or from the gallery or Home.
 - **The model** that made it, as a chip.
 - **Show in Explore** shares it with its prompt, after asking, or makes it private again. While it is shared, Share mentions its hearts.
 - **The image** opens full screen, where it can be pinched to zoom.
-- **Save** copies it to the phone's photos, in the album "Media Hub".
+- **Save** copies it to the phone's photos, in the album "Mint".
 - **Share** opens the share sheet with the image and its prompt.
 - **Edit** opens Create with the same prompt, style and shape.
 - **Copy** copies the prompt.
@@ -322,7 +322,7 @@ The version number is at the bottom.
 
 ## About & help
 
-The robot, the version, what the app is, **How it works**, and six questions that open and close: how to create an image, using your voice, what the styles do, getting better results, where the images are, and how long it takes.
+The Mint logo and name, the version, what the app is, **How it works**, and six questions that open and close: how to create an image, using your voice, what the styles do, getting better results, where the images are, and how long it takes.
 
 ## On every screen
 
