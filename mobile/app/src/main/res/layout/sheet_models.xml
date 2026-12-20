@@ -16,7 +16,7 @@
         android:background="@drawable/bg_handle" />
 
     <TextView
-        style="@style/Text.MediaHub.Title"
+        style="@style/Text.Mint.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
@@ -26,7 +26,7 @@
 
     <TextView
         android:id="@+id/subtitle"
-        style="@style/Text.MediaHub.BodySmall"
+        style="@style/Text.Mint.BodySmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
@@ -67,7 +67,7 @@
 
         <TextView
             android:id="@+id/empty_text"
-            style="@style/Text.MediaHub.Body.Secondary"
+            style="@style/Text.Mint.Body.Secondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
@@ -75,7 +75,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_retry"
-            style="@style/Widget.MediaHub.Button.Tonal"
+            style="@style/Widget.Mint.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
