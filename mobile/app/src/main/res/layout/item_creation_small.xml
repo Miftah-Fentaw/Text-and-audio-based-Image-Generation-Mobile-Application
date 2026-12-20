@@ -16,7 +16,7 @@
         android:background="@color/image_placeholder"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        app:shapeAppearanceOverlay="@style/Shape.MediaHub.Image" />
+        app:shapeAppearanceOverlay="@style/Shape.Mint.Image" />
 
     <ImageView
         android:id="@+id/voice_badge"
