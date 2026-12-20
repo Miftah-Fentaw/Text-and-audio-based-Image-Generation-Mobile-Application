@@ -24,7 +24,7 @@
             android:paddingBottom="28dp">
 
             <TextView
-                style="@style/Text.MediaHub.Body.Secondary"
+                style="@style/Text.Mint.Body.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
