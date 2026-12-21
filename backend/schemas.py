@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 import storage
 from ai.providers import provider_label
 from models import COMPLETED, REPORT_REASONS, AiModel, Favorite, Generation, User
-from styles import ASPECT_RATIOS, normalize_style
+from styles import ASPECT_RATIOS
 
 Visibility = Literal["private", "public"]
 
@@ -48,8 +48,9 @@ class TextGenerationIn(BaseModel):
 
     @field_validator("style")
     @classmethod
-    def known_style(cls, value: str) -> str:
-        return normalize_style(value)
+    def style_id(cls, value: str | None) -> str:
+        # Checked against the styles table by the route; anything unknown becomes "auto" there
+        return (value or "auto").strip()[:32] or "auto"
 
     @field_validator("aspect_ratio")
     @classmethod
@@ -94,11 +95,16 @@ class ModelOut(BaseModel):
     speed: str
     aspect_ratios: list[str]
     supports_negative_prompt: bool
+    # Whether it can be chosen: its provider is set up in the server's .env
+    available: bool
+    # What the server's .env needs for it, such as "OPENAI_API_KEY". Null when it's set up.
+    needs: str | None
 
 
 class ModelsOut(BaseModel):
+    # Every model, set up or not; only those with available=true can be chosen
     items: list[ModelOut]
-    # The model used when a request names none
+    # The model used when a request names none, always one that is available
     default: str | None
     # Whether the server can turn recordings into words
     voice: bool
@@ -212,23 +218,10 @@ class MeOut(BaseModel):
     name: str
     email: str | None
     avatar_url: str | None
-    is_anonymous: bool
     default_visibility: Visibility
     created_at: datetime
     stats: StatsOut
     limits: LimitsOut
-
-
-class TesterSignIn(BaseModel):
-    # A random key the app makes once and keeps: the same key is the same test user
-    key: str = Field(min_length=16, max_length=200)
-
-
-class TesterSessionOut(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
-    expires_in: int
-    user: MeOut
 
 
 class ProfileOut(BaseModel):
@@ -349,3 +342,56 @@ def decode_cursor(cursor: str | None, size: int) -> list[str] | None:
     if len(parts) != size:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "That page can't be found. Start again.")
     return parts
+
+
+# The app's content
+
+class ThemeOut(BaseModel):
+    id: str
+    name: str
+    description: str
+
+
+class StyleOut(BaseModel):
+    id: str
+    name: str
+    description: str
+    # Added to the end of the prompt; null for "auto"
+    prompt_words: str | None
+    monochrome: bool
+    picture_url: str | None
+
+
+class IdeaOut(BaseModel):
+    id: str
+    title: str
+    prompt: str
+    theme: str | None
+    style: str
+    aspect_ratio: str
+    tags: list[str]
+    picture_url: str | None
+
+
+class TipOut(BaseModel):
+    id: str
+    title: str
+    body: str
+    before: str
+    after: str
+
+
+class PromptWordGroupOut(BaseModel):
+    id: str
+    name: str
+    # "subject", "place" or "words"
+    kind: str
+    words: list[str]
+
+
+class ContentOut(BaseModel):
+    themes: list[ThemeOut]
+    styles: list[StyleOut]
+    ideas: list[IdeaOut]
+    tips: list[TipOut]
+    prompt_words: list[PromptWordGroupOut]
