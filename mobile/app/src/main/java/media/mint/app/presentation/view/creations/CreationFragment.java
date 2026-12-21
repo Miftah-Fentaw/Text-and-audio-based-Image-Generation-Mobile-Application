@@ -50,6 +50,7 @@ import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Rows;
 import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.viewmodel.ImageGenerationViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 import media.mint.app.util.Constants;
 import media.mint.app.util.Dates;
 import media.mint.app.util.ServiceLocator;
@@ -78,6 +79,7 @@ public class CreationFragment extends Fragment {
             });
 
     private FragmentCreationBinding binding;
+    private LoadingOverlay loading;
     private Navigator navigator;
     private ImageGenerationViewModel generation;
     private String creationId;
@@ -112,6 +114,7 @@ public class CreationFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         navigator = Navigator.from(this);
+        loading = LoadingOverlay.attach(this);
         generation = new ViewModelProvider(requireActivity()).get(ImageGenerationViewModel.class);
         creationId = requireArguments().getString(ARG_ID);
         revealed = savedInstanceState != null && savedInstanceState.getBoolean(STATE_REVEALED);
@@ -184,7 +187,7 @@ public class CreationFragment extends Fragment {
         if (item.getModelName() != null) {
             detail(item.getModelName(), R.drawable.ic_model);
         }
-        detail(item.getStyle().label, R.drawable.ic_palette);
+        detail(item.getStyle().getName(), R.drawable.ic_palette);
         detail(item.getRatio().label, item.getRatio().icon);
         detail(item.isFromVoice() ? R.string.made_by_voice : R.string.made_by_typing,
                 item.isFromVoice() ? R.drawable.ic_mic : R.drawable.ic_keyboard);
@@ -407,9 +410,11 @@ public class CreationFragment extends Fragment {
         if (creation == null) {
             return;
         }
-        showMessage(R.string.image_saving);
-        ImageFiles.saveToPhotos(requireContext(), creation.getImageUrl(),
-                success -> showMessage(success ? R.string.image_saved : R.string.image_failed));
+        loading.show(R.string.image_saving);
+        ImageFiles.saveToPhotos(requireContext(), creation.getImageUrl(), success -> {
+            loading.hide();
+            showMessage(success ? R.string.image_saved : R.string.image_failed);
+        });
     }
 
     private void share() {
@@ -418,9 +423,11 @@ public class CreationFragment extends Fragment {
         }
         Context app = requireContext().getApplicationContext();
         Uri[] shared = new Uri[1];
+        loading.show(R.string.loading_preparing_image);
         ImageFiles.withFile(app, creation.getImageUrl(),
                 file -> shared[0] = ImageExporter.prepareForSharing(app, file),
                 success -> {
+                    loading.hide();
                     if (success && shared[0] != null && binding != null) {
                         openShareSheet(shared[0]);
                     } else {
@@ -460,13 +467,16 @@ public class CreationFragment extends Fragment {
         if (creation == null) {
             return;
         }
-        showMessage(R.string.wallpaper_setting);
+        loading.show(R.string.wallpaper_setting);
         Context app = requireContext().getApplicationContext();
         ImageFiles.withFile(app, creation.getImageUrl(), file -> {
             try (InputStream in = new FileInputStream(file)) {
                 WallpaperManager.getInstance(app).setStream(in, null, true, which);
             }
-        }, success -> showMessage(success ? R.string.wallpaper_set : R.string.wallpaper_failed));
+        }, success -> {
+            loading.hide();
+            showMessage(success ? R.string.wallpaper_set : R.string.wallpaper_failed);
+        });
     }
 
     private void showMessage(@StringRes int message) {
