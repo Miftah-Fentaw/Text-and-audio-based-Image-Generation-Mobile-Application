@@ -11,6 +11,7 @@ from auth import current_user
 from database import get_db
 from models import COMPLETED, Favorite, Generation, SavedIdea, User
 from schemas import FavoriteOut, IdsOut
+from services.content import idea_is_offered
 
 router = APIRouter(prefix="/api", tags=["library"])
 
@@ -83,6 +84,8 @@ def _key(idea_key: str) -> str:
 @router.put("/saved-ideas/{idea_key}", status_code=status.HTTP_204_NO_CONTENT)
 def save_idea(idea_key: str = Path(...), user: User = Depends(current_user), db: Session = Depends(get_db)) -> None:
     key = _key(idea_key)
+    if not idea_is_offered(db, key):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "That idea isn't there any more.")
     if db.get(SavedIdea, (user.id, key)) is None:
         db.add(SavedIdea(user_id=user.id, idea_key=key))
         try:
