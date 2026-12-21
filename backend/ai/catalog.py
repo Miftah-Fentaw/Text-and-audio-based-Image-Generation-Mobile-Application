@@ -1,7 +1,8 @@
 """Every model the server knows. On start they are copied into the ai_models table.
 
-A model is offered to the app only when its provider is set up (see ai/providers.py) and its
-row in ai_models is enabled. Add a model by adding an entry here and restarting the server.
+The app lists every model whose row in ai_models is enabled. Only those whose provider is set up
+in .env (see ai/providers.py) can be chosen; the others are shown greyed out with the setting they
+need. Add a model by adding an entry here and restarting the server.
 """
 from dataclasses import dataclass, field
 
@@ -52,17 +53,15 @@ CATALOG: list[ModelSpec] = [
     ModelSpec("stable-image-ultra", "stability", "ultra", "Stable Image Ultra",
               "Stability AI's most detailed model.", speed="slow", supports_negative_prompt=True),
     # Together AI
-    ModelSpec("together-flux-schnell", "together", "black-forest-labs/FLUX.1-schnell", "FLUX.1 schnell (Together)",
-              "FLUX schnell served by Together AI.", speed="fast"),
+    ModelSpec("together-flux-schnell", "together", "black-forest-labs/FLUX.1-schnell", "FLUX.1 schnell",
+              "The very fast FLUX model, run by Together AI.", speed="fast"),
     # Hugging Face Inference
     ModelSpec("sdxl", "huggingface", "stabilityai/stable-diffusion-xl-base-1.0", "Stable Diffusion XL",
               "The classic open model, on Hugging Face.", supports_negative_prompt=True),
     # Free, no key
-    ModelSpec("pollinations-flux", "pollinations", "flux", "FLUX (Pollinations)",
-              "Free FLUX images from pollinations.ai. Prompts are sent to that service.", speed="fast"),
-    # Drawn on the server itself, for testing
-    ModelSpec("demo", "demo", "demo", "Demo",
-              "Plain test pictures made on the server. Not AI.", speed="fast", supports_negative_prompt=True),
+    ModelSpec("pollinations-flux", "pollinations", "flux", "FLUX.1 schnell, free",
+              "Free FLUX images with no key, from pollinations.ai. Prompts are sent to that service, "
+              "and free images carry a small pollinations.ai mark.", speed="fast"),
 ]
 
 
