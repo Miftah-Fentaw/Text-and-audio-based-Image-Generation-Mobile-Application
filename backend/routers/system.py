@@ -1,11 +1,11 @@
-"""The health check, and the models the app can offer."""
+"""The health check, and the models: every one, with whether it can be chosen."""
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 import storage
 from ai import transcription
-from ai.providers import provider_label
+from ai.providers import is_available, provider_label, setting_for
 from auth import current_user
 from database import get_db
 from models import User
@@ -31,15 +31,21 @@ def read_root(db: Session = Depends(get_db)) -> dict:
 
 @router.get("/api/models", response_model=ModelsOut)
 def list_models(_: User = Depends(current_user), db: Session = Depends(get_db)) -> ModelsOut:
-    models = model_service.available(db)
-    chosen = model_service.default(models)
+    listed = model_service.listed(db)
+    chosen = model_service.default(model_service.available(db))
+    items = []
+    for row in listed:
+        ready = is_available(row.provider)
+        items.append(ModelOut(
+            id=row.id, name=row.name, description=row.description, provider=provider_label(row.provider),
+            speed=row.speed, aspect_ratios=list(row.aspect_ratios or []),
+            supports_negative_prompt=row.supports_negative_prompt,
+            available=ready, needs=None if ready else setting_for(row.provider),
+        ))
+    # The ones that can be chosen first, each group in catalog order
+    items.sort(key=lambda item: not item.available)
     return ModelsOut(
-        items=[
-            ModelOut(id=row.id, name=row.name, description=row.description, provider=provider_label(row.provider),
-                     speed=row.speed, aspect_ratios=list(row.aspect_ratios or []),
-                     supports_negative_prompt=row.supports_negative_prompt)
-            for row in models
-        ],
+        items=items,
         default=chosen.id if chosen else None,
         voice=transcription.service() is not None,
     )
