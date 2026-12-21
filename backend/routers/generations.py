@@ -24,7 +24,8 @@ from schemas import (
 )
 from services import generations as jobs
 from services.models import resolve
-from styles import ASPECT_RATIOS, normalize_style
+from services.content import normalize_style
+from styles import ASPECT_RATIOS
 
 router = APIRouter(prefix="/api", tags=["generations"])
 
@@ -73,7 +74,7 @@ def generate_from_text(
         input_type=payload.input_type,
         prompt=payload.prompt,
         negative_prompt=payload.negative_prompt,
-        style=payload.style,
+        style=normalize_style(db, payload.style),
         aspect_ratio=payload.aspect_ratio,
         visibility=payload.visibility or user.default_visibility,
         status=PENDING,
@@ -119,7 +120,7 @@ async def generate_from_audio(
         input_type="audio",
         prompt="",
         negative_prompt=(negative_prompt or "").strip()[:500] or None,
-        style=normalize_style(style),
+        style=normalize_style(db, style),
         aspect_ratio=aspect_ratio,
         visibility=visibility or user.default_visibility,
         status=PENDING,
