@@ -4,7 +4,6 @@ import android.app.UiModeManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
-import android.util.Base64;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -13,7 +12,6 @@ import media.mint.app.BuildConfig;
 import media.mint.app.domain.model.AspectRatio;
 import media.mint.app.domain.model.ImageStyle;
 
-import java.security.SecureRandom;
 
 /** Settings of the app, the same for every account on the phone. */
 public class AppPreferences {
@@ -39,7 +37,6 @@ public class AppPreferences {
     private static final String ASKED_NOTIFICATIONS = "asked_notifications";
     private static final String MODEL = "model";
     private static final String MODELS_CACHE = "models_cache";
-    private static final String TEST_USER_KEY = "test_user_key";
     private static final String ACTIVITY_SEEN = "activity_seen_";
 
     private final SharedPreferences preferences;
@@ -114,21 +111,6 @@ public class AppPreferences {
         preferences.edit().putLong(ACTIVITY_SEEN + userId, time).apply();
     }
 
-    /**
-     * Debug builds: the random key that signs in as this phone's test user. Made the first time;
-     * signing out keeps it, so signing in again finds the same images.
-     */
-    public synchronized String getTestUserKey() {
-        String key = preferences.getString(TEST_USER_KEY, null);
-        if (key == null) {
-            byte[] bytes = new byte[32];
-            new SecureRandom().nextBytes(bytes);
-            key = Base64.encodeToString(bytes, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
-            preferences.edit().putString(TEST_USER_KEY, key).apply();
-        }
-        return key;
-    }
-
     // Creating
 
     public ImageStyle getDefaultStyle() {
@@ -136,7 +118,7 @@ public class AppPreferences {
     }
 
     public void setDefaultStyle(ImageStyle style) {
-        preferences.edit().putString(DEFAULT_STYLE, style.id).apply();
+        preferences.edit().putString(DEFAULT_STYLE, style.getId()).apply();
     }
 
     public AspectRatio getDefaultRatio() {

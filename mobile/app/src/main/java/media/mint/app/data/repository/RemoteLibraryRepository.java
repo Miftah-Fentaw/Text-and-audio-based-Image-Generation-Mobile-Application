@@ -18,7 +18,7 @@ import media.mint.app.data.api.Mappers;
 import media.mint.app.data.model.ApiDtos;
 import media.mint.app.domain.model.HistoryItem;
 import media.mint.app.domain.model.Idea;
-import media.mint.app.domain.repository.IdeaRepository;
+import media.mint.app.domain.repository.ContentRepository;
 import media.mint.app.domain.repository.LibraryRepository;
 import media.mint.app.util.Dates;
 
@@ -52,7 +52,7 @@ public class RemoteLibraryRepository implements LibraryRepository {
     private static final int MAX_PAGES = 50;
 
     private final Context context;
-    private final IdeaRepository ideas;
+    private final ContentRepository content;
     private final Gson gson = new Gson();
 
     @Nullable
@@ -72,9 +72,11 @@ public class RemoteLibraryRepository implements LibraryRepository {
     private final MutableLiveData<Set<String>> favorites = new MutableLiveData<>(new LinkedHashSet<>());
     private final MutableLiveData<String> problem = new MutableLiveData<>();
 
-    public RemoteLibraryRepository(Context context, IdeaRepository ideas) {
+    public RemoteLibraryRepository(Context context, ContentRepository content) {
         this.context = context.getApplicationContext();
-        this.ideas = ideas;
+        this.content = content;
+        // Saved ideas are shown from the content, so they follow it when it changes
+        content.observe().observeForever(newContent -> publishSavedIdeas());
     }
 
     @Override
@@ -524,7 +526,7 @@ public class RemoteLibraryRepository implements LibraryRepository {
     private void publishSavedIdeas() {
         List<Idea> saved = new ArrayList<>();
         for (String id : savedIdeaIds) {
-            Idea idea = ideas.findById(id);
+            Idea idea = content.getContent().findIdea(id);
             if (idea != null) {
                 saved.add(idea);
             }

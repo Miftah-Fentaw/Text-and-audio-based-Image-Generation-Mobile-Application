@@ -35,6 +35,7 @@ import media.mint.app.data.local.AppPreferences;
 import media.mint.app.databinding.ActivityMainBinding;
 import media.mint.app.databinding.ViewDrawerHeaderBinding;
 import media.mint.app.domain.model.HistoryItem;
+import media.mint.app.domain.model.Idea;
 import media.mint.app.domain.model.ImageStyle;
 import media.mint.app.domain.model.User;
 import media.mint.app.domain.repository.AuthRepository;
@@ -446,6 +447,12 @@ public class MainActivity extends AppCompatActivity implements Navigator {
     }
 
     @Override
+    public void openIdea(Idea idea) {
+        generation.setRatio(idea.getAspectRatio());
+        openTyping(idea.getPrompt(), idea.getStyle());
+    }
+
+    @Override
     public void openSpeaking() {
         showTab(Tab.CREATE, CreateFragment.newInstance(CreateFragment.START_SPEAKING));
     }
@@ -489,12 +496,9 @@ public class MainActivity extends AppCompatActivity implements Navigator {
 
     @Override
     public void confirmSignOut() {
-        User user = ServiceLocator.auth().getCurrentUser();
-        // A test user has no account to come back to
-        boolean test = user != null && user.isAnonymous();
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.sign_out_question)
-                .setMessage(test ? R.string.sign_out_test_message : R.string.sign_out_message)
+                .setMessage(R.string.sign_out_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.sign_out, (dialog, which) -> {
                     generation.cancel();

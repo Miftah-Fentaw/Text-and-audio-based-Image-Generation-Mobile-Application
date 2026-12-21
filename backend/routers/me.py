@@ -35,7 +35,6 @@ def me_out(db: Session, user: User) -> MeOut:
         name=user.name,
         email=user.email,
         avatar_url=user.avatar_url,
-        is_anonymous=user.is_anonymous,
         default_visibility=user.default_visibility,
         created_at=user.created_at,
         stats=StatsOut(

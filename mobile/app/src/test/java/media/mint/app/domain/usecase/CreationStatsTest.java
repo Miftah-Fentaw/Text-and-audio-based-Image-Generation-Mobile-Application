@@ -39,7 +39,7 @@ public class CreationStatsTest {
         assertEquals(4, stats.activeDays);
         assertEquals(3, stats.streak);
         assertArrayEquals(new int[]{0, 0, 0, 0, 1, 1, 2}, stats.week);
-        assertEquals(ImageStyle.PHOTO, stats.styles.get(0).value);
+        assertEquals(ImageStyle.from("photo"), stats.styles.get(0).value);
         assertEquals(3, stats.styles.get(0).count);
         assertEquals(AspectRatio.SQUARE, stats.shapes.get(0).value);
         assertEquals("fox", stats.words.get(0).value);

@@ -8,4 +8,11 @@
     <declare-styleable name="RatioFrameLayout">
         <attr name="frameRatio" format="float" />
     </declare-styleable>
+
+    <declare-styleable name="LoadingOverlay">
+        <!-- What is happening, under the animation -->
+        <attr name="loadingMessage" format="string" />
+        <!-- A second, smaller line -->
+        <attr name="loadingDetail" format="string" />
+    </declare-styleable>
 </resources>

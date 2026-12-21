@@ -16,6 +16,7 @@ from ai import providers, transcription
 from ai.images import image_info
 from ai.providers import GenerationError, ImageRequest
 from models import CANCELLED, COMPLETED, FAILED, PENDING, PROCESSING, PUBLIC, UNFINISHED, Generation, now
+from services.content import style_words
 from services.models import spec_of
 from styles import apply_style, closest_ratio
 
@@ -63,7 +64,7 @@ def _run(db: Session, generation_id: uuid.UUID, audio: bytes | None, filename: s
     model = generation.model
     if model is None:
         raise GenerationError("The model of this image isn't available any more. Pick another one.")
-    final_prompt = apply_style(generation.prompt, generation.style)
+    final_prompt = apply_style(generation.prompt, style_words(db, generation.style))
     generation.final_prompt = final_prompt
     db.commit()
 

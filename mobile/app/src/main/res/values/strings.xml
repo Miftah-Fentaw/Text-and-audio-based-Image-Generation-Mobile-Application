@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="app_name">Mint</string>
 
     <!-- Shared -->
@@ -97,14 +97,6 @@
     <string name="negative_hint">Things you don’t want, like text, blur or people</string>
     <string name="generate">Generate</string>
     <string name="error_prompt_empty">Describe what you want to see first</string>
-    <string name="style_any">Auto</string>
-    <string name="style_photo">Photo</string>
-    <string name="style_illustration">Illustration</string>
-    <string name="style_3d">3D</string>
-    <string name="style_watercolor">Watercolor</string>
-    <string name="style_sketch">Sketch</string>
-    <string name="style_comic">Comic</string>
-    <string name="style_pixel">Pixel art</string>
     <!-- Style, then shape -->
     <string name="style_and_ratio">%1$s · %2$s</string>
 
@@ -206,19 +198,14 @@
     <string name="explore_subtitle">What people make, with their prompts</string>
     <string name="search_hint">Search ideas</string>
     <string name="theme_all">All</string>
-    <string name="theme_nature">Nature</string>
-    <string name="theme_animals">Animals</string>
-    <string name="theme_places">Places</string>
-    <string name="theme_space">Space</string>
-    <string name="theme_fantasy">Fantasy</string>
-    <string name="theme_food">Food</string>
     <string name="explore_empty_title">No idea like that yet</string>
     <string name="explore_empty_message">Make it yourself: use your words as the prompt.</string>
     <string name="create_it">Create it</string>
 
     <!-- Idea -->
     <string name="idea">Idea</string>
-    <string name="idea_picture_note">An illustration of the idea. Yours will be made by AI.</string>
+    <string name="content_not_loaded">The ideas and styles haven’t loaded yet. Check the connection and try again.</string>
+    <string name="idea_picture_note">Made by AI from this prompt. Yours will come out a little different.</string>
     <string name="use_prompt">Use this prompt</string>
     <string name="save_idea">Save idea</string>
     <string name="unsave_idea">Remove from saved ideas</string>
@@ -226,32 +213,6 @@
     <string name="saved_ideas_empty_title">No saved ideas yet</string>
     <string name="saved_ideas_empty_message">Tap the heart on an idea to keep it here.</string>
     <string name="see_ideas">See ideas</string>
-
-    <!-- Prompt ideas -->
-    <string name="idea_garden">Rooftop garden</string>
-    <string name="idea_garden_prompt">A friendly yellow robot watering flowers in a rooftop garden at sunset, with the city behind it</string>
-    <string name="idea_moon">Moon fishing</string>
-    <string name="idea_moon_prompt">An astronaut sitting on a crescent moon, fishing for a glowing star above the clouds</string>
-    <string name="idea_coffee">Highland coffee</string>
-    <string name="idea_coffee_prompt">A traditional coffee ceremony at sunrise in the highlands, a black clay pot steaming next to small white cups</string>
-    <string name="idea_fox">Reading fox</string>
-    <string name="idea_fox_prompt">A fox with round glasses reading an old book by candlelight, with stars outside the window</string>
-    <string name="idea_skycity">Sky city</string>
-    <string name="idea_skycity_prompt">A small city with red roofs on an island floating above the clouds, a waterfall falling off its edge</string>
-    <string name="idea_neon">Neon rain</string>
-    <string name="idea_neon_prompt">A person in a yellow raincoat with a red umbrella on a rainy street at night, lit by neon signs</string>
-    <string name="idea_whale">Star whale</string>
-    <string name="idea_whale_prompt">A giant blue whale swimming through a starry night sky above pink clouds</string>
-    <string name="idea_lighthouse">Lighthouse</string>
-    <string name="idea_lighthouse_prompt">A red and white lighthouse on a rock in a storm, its beam cutting through dark clouds, big waves below</string>
-    <string name="idea_treehouse">Treehouse</string>
-    <string name="idea_treehouse_prompt">A cozy wooden treehouse in a huge old tree at dusk, with warm windows and glowing lanterns</string>
-    <string name="idea_balloons">Hot air balloons</string>
-    <string name="idea_balloons_prompt">Colorful hot air balloons drifting over green hills on a clear morning, soft golden light</string>
-    <string name="idea_planet">Ringed planet</string>
-    <string name="idea_planet_prompt">A tiny explorer with a flag on red dunes, looking up at a huge ringed planet in a purple sky</string>
-    <string name="idea_ramen">Midnight ramen</string>
-    <string name="idea_ramen_prompt">A steaming bowl of ramen with a soft egg and seaweed, seen up close in a warm late night kitchen</string>
 
     <!-- Profile -->
     <string name="profile">Profile</string>
@@ -264,7 +225,6 @@
     <string name="sign_out">Sign out</string>
     <string name="sign_out_question">Sign out of Mint?</string>
     <string name="sign_out_message">Your images, hearts and saved ideas stay in your account, ready when you sign in again.</string>
-    <string name="sign_out_test_message">You’re signed in as this phone’s test user. Continue as test user brings its images back, as long as the app stays installed.</string>
 
     <!-- Edit profile -->
     <string name="edit_profile">Edit profile</string>
@@ -363,7 +323,6 @@
         <item quantity="one">%d image deleted</item>
         <item quantity="other">%d images deleted</item>
     </plurals>
-    <string name="images_preparing">Getting your images ready…</string>
 
     <!-- Wallpaper -->
     <string name="wallpaper">Wallpaper</string>
@@ -381,12 +340,6 @@
     <string name="builder_intro">Say what’s in it, then pick a few words. We put them together for you.</string>
     <string name="builder_subject">What’s in it?</string>
     <string name="builder_subject_hint">A red fox reading a book</string>
-    <string name="builder_place">Where</string>
-    <string name="builder_light">Light</string>
-    <string name="builder_mood">Mood</string>
-    <string name="builder_colors">Colors</string>
-    <string name="builder_view">View</string>
-    <string name="builder_detail">Detail</string>
     <string name="builder_preview">Your prompt</string>
     <string name="builder_preview_empty">Start with what’s in it, or pick some words below.</string>
     <string name="builder_use">Use this prompt</string>
@@ -409,26 +362,18 @@
     <string name="styles_title">Styles</string>
     <string name="styles_intro">A style sets the look of your image. Tap one to try it.</string>
     <string name="style_current">Chosen</string>
-    <string name="style_desc_any">Let the AI choose the look that suits your words.</string>
-    <string name="style_desc_photo">Lifelike, like a picture taken with a camera.</string>
-    <string name="style_desc_illustration">Clean shapes and flat colors, like a picture book.</string>
-    <string name="style_desc_3d">Soft, rounded 3D, like an animated film.</string>
-    <string name="style_desc_watercolor">Gentle washes of paint that blend into each other.</string>
-    <string name="style_desc_sketch">Pencil lines and shading on paper.</string>
-    <string name="style_desc_comic">Bold outlines and bright colors, like a comic book.</string>
-    <string name="style_desc_pixel">Chunky pixels, like a retro video game.</string>
 
     <!-- Signing in with Google -->
     <string name="auth_title">Turn words into images</string>
     <string name="auth_message">Type it or say it, and AI paints it. Sign in to keep your gallery.</string>
     <string name="continue_google">Continue with Google</string>
-    <string name="continue_test_user">Continue as test user</string>
-    <string name="test_sign_in_off">This server has test sign-in turned off. Set TEST_SIGN_IN_ENABLED=true in backend/.env and restart it.</string>
-    <string name="test_sign_in_no_server" tools:ignore="TypographyDashes">Can’t reach the server at %1$s. Start it on your computer with uvicorn main:app --host 0.0.0.0 --port 8000, on the same network as this phone.</string>
     <string name="auth_terms">By continuing, you agree to the</string>
-    <string name="google_not_set_up">Sign in with Google isn’t set up in this build. Add the Web client ID to local.properties.</string>
+    <string name="google_not_set_up">Sign in with Google isn’t set up in this build. Add GOOGLE_WEB_CLIENT_ID to mobile/.env and build again.</string>
     <string name="google_no_account">There’s no Google account on this phone. Add one in your phone’s settings, then try again.</string>
     <string name="google_failed">Couldn’t sign in with Google. Try again.</string>
+    <!-- Debug builds only: for the developer -->
+    <string name="google_failed_reason">Couldn’t sign in with Google: %1$s</string>
+    <string name="google_console_not_set_up">Google doesn’t recognize this build (error 28444). In Google Cloud, add an Android OAuth client for %1$s with SHA-1 %2$s, in the same project as the Web client ID. Then try again in a few minutes.</string>
     <string name="signed_in_with_google">Signed in with Google</string>
     <string name="delete_account_google">This deletes your Mint account with its images and saved ideas. Your Google account isn’t touched. This can’t be undone.</string>
 
@@ -491,46 +436,6 @@
     <string name="tip_instead">Instead of</string>
     <string name="tip_try">Try</string>
     <string name="tip_use">Try this prompt</string>
-    <string-array name="tip_titles">
-        <item>Say what’s in it</item>
-        <item>Say where it is</item>
-        <item>Describe the light</item>
-        <item>Pick a mood</item>
-        <item>Choose a style</item>
-        <item>Add the details that matter</item>
-        <item>Say what to leave out</item>
-        <item>Talk like you would to a friend</item>
-    </string-array>
-    <string-array name="tip_bodies">
-        <item>Name the main thing first, and say one or two things about it.</item>
-        <item>A place gives the picture a background and a story.</item>
-        <item>Light changes everything: morning sun, sunset, neon signs or candles.</item>
-        <item>Words like calm, cosy or epic tell the AI how the picture should feel.</item>
-        <item>Pick a style under the prompt, or name one: watercolor, pixel art, a 3D render.</item>
-        <item>Colours, clothes and materials make it yours. Two or three are enough.</item>
-        <item>Describe what you want rather than what you don’t. For the rest, use Leave out under More options.</item>
-        <item>When you speak a prompt, describe the picture in a sentence. You don’t need lists of keywords.</item>
-    </string-array>
-    <string-array name="tip_before">
-        <item>a dog</item>
-        <item>a castle</item>
-        <item>a city street</item>
-        <item>a forest</item>
-        <item>a fox</item>
-        <item>a house</item>
-        <item>a beach with no people</item>
-        <item>dragon, mountain, fire, 4k, best quality</item>
-    </string-array>
-    <string-array name="tip_after">
-        <item>A golden retriever puppy wearing a red scarf</item>
-        <item>A castle on a cliff above a stormy sea</item>
-        <item>A rainy city street at night, lit by neon signs</item>
-        <item>A calm, misty forest at dawn</item>
-        <item>A fox in the snow, watercolor painting</item>
-        <item>A small wooden house with a green door and flowers in the windows</item>
-        <item>An empty beach at sunrise with soft pink clouds</item>
-        <item>A dragon asleep on a snowy mountain, breathing a little fire</item>
-    </string-array>
 
     <!-- Shapes guide -->
     <string name="shapes_intro">The shape of an image changes what fits in it. Pick one here, or under the prompt when you make an image.</string>
@@ -568,17 +473,38 @@
     </plurals>
 
     <!-- Accounts on Supabase -->
-    <string name="supabase_not_set_up">Sign in isn’t set up in this build. Add the Supabase address and key to local.properties.</string>
+    <string name="supabase_not_set_up">Sign in isn’t set up in this build. Add SUPABASE_URL and SUPABASE_ANON_KEY to mobile/.env and build again.</string>
     <string name="supabase_refused">Sign in didn’t work: %1$s</string>
     <string name="supabase_where">Accounts: Supabase at %1$s</string>
     <string name="error_server_sign_in">You signed in, but the server didn’t accept it: %1$s Check that the server uses the same Supabase project.</string>
     <string name="guest">Guest</string>
-    <string name="test_user">Test user</string>
     <string name="account_google">Signed in with Google</string>
-    <string name="account_test">Test user, without an account</string>
     <string name="wait_for_image">Wait for the image you’re making to finish.</string>
     <string name="loading">Loading</string>
     <string name="loading_more">Loading more images</string>
+    <!-- Under the loading animation -->
+    <string name="signing_in">Signing in with Google…</string>
+    <string name="loading_saving_profile">Saving your profile…</string>
+    <string name="loading_deleting_account">Deleting your account…</string>
+    <string name="loading_image">Loading the image…</string>
+    <string name="loading_preparing_image">Getting the image ready…</string>
+    <plurals name="loading_preparing_images">
+        <item quantity="one">Getting %d image ready…</item>
+        <item quantity="other">Getting %d images ready…</item>
+    </plurals>
+    <string name="loading_models">Loading the models…</string>
+    <string name="loading_activity">Loading your activity…</string>
+    <string name="loading_reported">Loading your reports…</string>
+    <string name="loading_creator">Loading their images…</string>
+    <string name="loading_gallery">Loading your images…</string>
+    <string name="loading_feed">Loading Explore…</string>
+    <string name="loading_search">Searching for “%1$s”…</string>
+    <string name="loading_ideas">Loading ideas…</string>
+    <string name="loading_daily">Loading today’s idea…</string>
+    <string name="loading_tips">Loading tips…</string>
+    <string name="loading_words">Loading words…</string>
+    <string name="loading_styles">Loading styles…</string>
+    <string name="content_failed">The ideas, styles and tips couldn’t load. Check the connection.</string>
     <string name="chosen">Chosen</string>
 
     <!-- Models -->
@@ -586,9 +512,16 @@
     <string name="model_default">The server’s choice</string>
     <string name="model_meta">%1$s · %2$s</string>
     <string name="models_title">Choose a model</string>
-    <string name="models_subtitle">Each one draws in its own way. The next image is made with the one you pick.</string>
+    <string name="models_subtitle">Each one draws in its own way. The next image is made with the one you pick. Greyed out ones need a key on the server first.</string>
+    <plurals name="models_ready">
+        <item quantity="one">%1$d of %2$d model is ready on your server. The one you pick makes your next images; greyed out ones need a key in the server’s .env first.</item>
+        <item quantity="other">%1$d of %2$d models are ready on your server. The one you pick makes your next images; greyed out ones need a key in the server’s .env first.</item>
+    </plurals>
+    <string name="models_none_ready">None of these models is set up on your server yet. Add a model’s key to the server’s .env, then pull to refresh.</string>
+    <string name="model_not_set_up">Not set up on the server</string>
+    <string name="model_needs">Not set up · add %1$s to the server’s .env</string>
     <string name="models_offline">Showing the last list. %1$s</string>
-    <string name="models_none">The server has no models turned on. Add a model’s key on the server, or turn on the demo model.</string>
+    <string name="models_none">The server has no models turned on. Add a model’s key to the server’s .env, or POLLINATIONS_ENABLED=true for free images.</string>
     <string name="models_unreachable">The server couldn’t be reached, so there’s no list of models yet.</string>
     <string name="speed_fast">Fast</string>
     <string name="speed_standard">Standard speed</string>
@@ -678,10 +611,6 @@
 
     <!-- AI models -->
     <string name="models_screen_title">AI models</string>
-    <plurals name="models_on_server">
-        <item quantity="one">%d model on your server. The one you pick makes your next images.</item>
-        <item quantity="other">%d models on your server. The one you pick makes your next images.</item>
-    </plurals>
     <plurals name="model_shapes">
         <item quantity="one">%d shape</item>
         <item quantity="other">%d shapes</item>

@@ -57,7 +57,7 @@ public class ImageRepositoryImpl implements ImageRepository {
         ApiDtos.GenerationRequest body = new ApiDtos.GenerationRequest(
                 request.getPrompt(),
                 request.getNegativePrompt(),
-                request.getStyle().id,
+                request.getStyle().getId(),
                 request.getRatio().value,
                 request.getModelId(),
                 visibilityOf(request),
@@ -70,7 +70,7 @@ public class ImageRepositoryImpl implements ImageRepository {
         RequestBody file = RequestBody.create(MediaType.parse("audio/mp4"), audioFile);
         MultipartBody.Part audio = MultipartBody.Part.createFormData("audio_file", audioFile.getName(), file);
         Map<String, RequestBody> fields = new HashMap<>();
-        fields.put("style", RequestBody.create(TEXT, options.getStyle().id));
+        fields.put("style", RequestBody.create(TEXT, options.getStyle().getId()));
         fields.put("aspect_ratio", RequestBody.create(TEXT, options.getRatio().value));
         if (options.getNegativePrompt() != null) {
             fields.put("negative_prompt", RequestBody.create(TEXT, options.getNegativePrompt()));

@@ -1,0 +1,12 @@
+[
+  {"id": "nature", "name": "Nature", "description": "Forests, mountains, oceans and weather at its most dramatic."},
+  {"id": "animals", "name": "Animals", "description": "Wild animals, pets and creatures with personality."},
+  {"id": "places", "name": "Places", "description": "Streets, towns and landmarks, near and far."},
+  {"id": "space", "name": "Space", "description": "Planets, stars and the people who travel between them."},
+  {"id": "fantasy", "name": "Fantasy", "description": "Dragons, magic and worlds that couldn't exist."},
+  {"id": "food", "name": "Food", "description": "Dishes and drinks that look good enough to eat."},
+  {"id": "people", "name": "People", "description": "Portraits and small moments from everyday life."},
+  {"id": "sci_fi", "name": "Sci-fi", "description": "Robots, future cities and the machines of tomorrow."},
+  {"id": "cozy", "name": "Cozy", "description": "Warm rooms, rainy days and quiet corners."},
+  {"id": "abstract", "name": "Abstract", "description": "Shape, color and texture for their own sake."}
+]

@@ -3,6 +3,8 @@
     <!-- Dark theme: black and white, with greys only to separate. The lime brand and black on it
          are the same as in the light theme, so they aren't repeated here. -->
     <color name="background">#000000</color>
+    <color name="loading_scrim">#B3000000</color>
+    <color name="loading_scrim_solid">#E6000000</color>
     <color name="surface">#111111</color>
     <color name="surface_raised">#1A1A1A</color>
     <color name="surface_sunken">#1F1F1F</color>

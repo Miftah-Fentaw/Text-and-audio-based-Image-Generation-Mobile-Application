@@ -8,7 +8,7 @@ import media.mint.app.R;
 import java.util.ArrayList;
 import java.util.List;
 
-/** An image model the server offers, such as FLUX or Imagen. */
+/** An image model the server knows, such as FLUX or Imagen. Only available ones can be chosen. */
 public class AiModel {
 
     private final String id;
@@ -20,9 +20,22 @@ public class AiModel {
     private final String speed;
     private final List<String> aspectRatios;
     private final boolean supportsNegativePrompt;
+    private final boolean available;
+    @Nullable
+    private final String needs;
 
     public AiModel(String id, String name, String description, String provider, String speed,
                    @Nullable List<String> aspectRatios, boolean supportsNegativePrompt) {
+        this(id, name, description, provider, speed, aspectRatios, supportsNegativePrompt, true, null);
+    }
+
+    /**
+     * @param available whether the server has it set up, so it can be chosen
+     * @param needs     what the server's .env needs for it, such as "OPENAI_API_KEY"
+     */
+    public AiModel(String id, String name, String description, String provider, String speed,
+                   @Nullable List<String> aspectRatios, boolean supportsNegativePrompt, boolean available,
+                   @Nullable String needs) {
         this.id = id;
         this.name = name;
         this.description = description != null ? description : "";
@@ -30,6 +43,19 @@ public class AiModel {
         this.speed = speed != null ? speed : "standard";
         this.aspectRatios = aspectRatios != null ? new ArrayList<>(aspectRatios) : new ArrayList<>();
         this.supportsNegativePrompt = supportsNegativePrompt;
+        this.available = available;
+        this.needs = needs != null && !needs.trim().isEmpty() ? needs.trim() : null;
+    }
+
+    /** Whether the server can make images with it now. The others are shown but can't be chosen. */
+    public boolean isAvailable() {
+        return available;
+    }
+
+    /** What the server's .env needs before it can be used, such as "OPENAI_API_KEY", or null */
+    @Nullable
+    public String getNeeds() {
+        return needs;
     }
 
     public String getId() {

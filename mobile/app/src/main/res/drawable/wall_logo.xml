@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Mint logo as a tile of the sign-in picture wall: the mark on lime. The wall crops the
+     tile to its shape; the mark keeps its size in the middle. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/brand" />
+            <size
+                android:width="120dp"
+                android:height="160dp" />
+        </shape>
+    </item>
+    <item
+        android:width="60dp"
+        android:height="50dp"
+        android:drawable="@drawable/mint_mark"
+        android:gravity="center" />
+</layer-list>

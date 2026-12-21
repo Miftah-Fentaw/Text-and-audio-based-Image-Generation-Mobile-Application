@@ -83,7 +83,7 @@ Three pages that can be swiped or stepped through with **Next**, with page dots:
 
 1. **Turn words into art**: a moving wall of example pictures.
 2. **Just say it**: the voice orb and a spoken prompt appearing word by word.
-3. **Make it yours**: four style tiles, one lighting up after another.
+3. **Make it yours**: four style tiles with their pictures (Photo, Watercolor, 3D and Pixel art, from the server), one lighting up after another. Before the styles have loaded the first time, photos stand in.
 
 **Skip** and the last page lead to signing in. The pages can be opened again from the side menu, Profile, and About & help.
 
@@ -91,9 +91,7 @@ Three pages that can be swiped or stepped through with **Next**, with page dots:
 
 The only way in is **Continue with Google**. Google's own sheet shows the accounts on the phone; after one is picked, the app hands Google's token to Supabase, which makes or finds the account, and the server gets the name, email and profile picture from it. There are no passwords in the app.
 
-The screen has example pictures drifting by at the top, the name of the app, the button, and links to the privacy policy and the terms. If the user closes Google's sheet, nothing is said. If the phone has no Google account, or the build has no Supabase address or Web client ID yet, a message says so.
-
-Debug builds also show **Continue as test user**, which needs nothing set up: no Supabase, no Google, no server address. The server signs in this phone's test user itself, and the same phone always gets the same one back (see [development.md](development.md#the-test-user)). Release builds never show it.
+The screen has photos drifting by at the top, in columns that lean a little to the right, with the Mint logo among them. Below are the logo and name of the app, the button, and links to the privacy policy and the terms. While signing in, the loading animation shows over the screen, which blurs behind it, with "Signing in with Google…". If the user closes Google's sheet, nothing is said. If the phone has no Google account, or the build has no Supabase address or Web client ID yet, a message says so. Any other failure says "Couldn't sign in with Google. Try again." in release builds; debug builds name Google's reason instead, and when Google Cloud doesn't know the app (error 28444) they give the package name and SHA-1 to register. The message can be selected and copied.
 
 Accounts live on the server. Images, hearts and saved ideas follow the user to any phone they sign in on. The app keeps a copy of the gallery on the phone, so it opens at once and still shows images while the server can't be reached.
 
@@ -101,7 +99,7 @@ Accounts live on the server. Images, hearts and saved ideas follow the user to a
 | --- | --- |
 | Edit profile | Changes the name shown in the app. The email comes from Google and can't be changed. **Delete account** asks once more, then removes the account on the server with its images, hearts and saved ideas. The Google account isn't touched. |
 
-**Sign out** is in the side menu and in Profile, and asks first. It also lets Google offer the account picker again next time, and forgets the gallery copy on this phone. Everything stays in the account. The test user is told that Continue as test user brings its images back, as long as the app stays installed.
+**Sign out** is in the side menu and in Profile, and asks first. It also lets Google offer the account picker again next time, and forgets the gallery copy on this phone. Everything stays in the account.
 
 ## Home
 
@@ -111,13 +109,15 @@ From top to bottom:
 - **"What will you create today?"** and the **prompt bar**: tapping it opens Create to type, and the lime microphone button starts listening. While the bar waits, it shows example prompts one after another.
 - **Four quick actions:** **Type**, **Speak**, **Build** (Build a prompt) and **Surprise me** (a random idea in Create).
 - **Prompt of the day**: today's idea with its picture. Tapping it opens the Prompt of the day screen.
-- **Styles.** Eight tiles; tapping one opens Create with that style. **See all** opens the Styles screen.
+- **Styles.** A tile with a picture for every style the server offers; tapping one opens Create with that style. **See all** opens the Styles screen.
 - **Your recent creations.** The newest images in a row. Tapping one grows it into Your image. **See all** opens the gallery.
 - **Inspiration.** The first ideas, with **See all** to Explore.
 
+The daily idea, styles and ideas come from the server. Until the app has reached it once, those parts are hidden.
+
 ## Styles
 
-Every style as a card with a picture of the look and one line about it. The style that is chosen now has a **Chosen** badge. Tapping a card opens Create with that style.
+Every style the server offers as a card with a picture of the look and one line about it. Every picture shows the same scene, a red fox on a mossy rock, so the looks are easy to compare. The style that is chosen now has a **Chosen** badge. Tapping a card opens Create with that style.
 
 ## Tools
 
@@ -130,10 +130,10 @@ The fifth tab: everything that helps write a prompt, plus the library. At the to
 | Get inspired | Prompt of the day, Surprise me, Explore, Speak |
 
 ### Prompt of the day
-One idea a day, the same all day, never the same two days running; every idea comes up once before any comes back. A large picture with the date, the title, the prompt, its theme and style, then **Use this prompt** (Create with the prompt and style), **Change it** (Build a prompt, starting from it) and **Copy**. Below, the ideas of the past six days; tapping one opens it.
+One idea a day, the same all day, never the same two days running; every idea comes up once before any comes back. A large picture with the date, the title, the prompt, its theme and style, then **Use this prompt** (Create with the prompt, style and shape), **Change it** (Build a prompt, starting from it) and **Copy**. Below, the ideas of the past six days; tapping one opens it.
 
 ### Prompt tips
-Eight tips, each with a number, what to do, a weak prompt ("Instead of") and a better one ("Try"), and **Try this prompt**, which opens Create with the better one.
+The tips the server offers (12 to start with), each with a number, what to do, a weak prompt ("Instead of") and a better one ("Try"), and **Try this prompt**, which opens Create with the better one.
 
 ### Shapes guide
 The five shapes, each drawn to scale, with its name, ratio and what it suits: profile pictures, people, rooms, phone wallpapers, landscapes. The shape that is chosen now has a **Chosen** badge. Tapping one chooses it and opens Create.
@@ -159,10 +159,10 @@ Images people chose to share, each with the prompt that made it, in two staggere
 | **Latest** | The newest shared images first |
 | **Top** | The most hearted first |
 | **Liked** | Images the user put a heart on |
-| **Ideas** | The twelve prompt ideas built into the app, with themes |
+| **Ideas** | The prompt ideas from the server, with a chip for each theme and **All** |
 
-- **Search** looks through the prompts on the server after a short pause, or filters the ideas while typing in Ideas. Every word has to appear.
-- **Pull down** to load again. More images load while scrolling.
+- **Search** looks through the prompts on the server after a short pause, or filters the ideas (title, prompt and tags) while typing in Ideas. Every word has to appear.
+- **Pull down** to load again: the Mint animation comes down with the pull, and letting go past the line loads again. More images load while scrolling.
 - Each card shows the image, the start of the prompt, who shared it and its hearts. Tapping it opens the public image.
 - When nothing matches, **Create it** opens Create with the searched words.
 - **The bookmark** at the top opens Saved ideas.
@@ -189,62 +189,70 @@ From the side menu. Who gave the user's images a heart, newest first: their pict
 From the side menu. The shared images the user reported, which Explore hides from them: the image, its prompt, the reason, who shared it and when it was reported. **Show again** takes the report back, and the image shows in Explore for the user again. An image that enough people reported stays out of Explore for everyone else. Images their owner made private since aren't listed.
 
 ### Idea
-A drawing, the full prompt, the theme and the suggested style. The drawing is not a generated image, and the screen says so. **Use this prompt** opens Create with the prompt and style, **Copy prompt** copies it, and **the heart** saves the idea.
+The idea's picture, made by AI from its prompt (the screen says yours will come out a little different), the full prompt, and its theme, style and shape. **Use this prompt** opens Create with the prompt, style and shape, **Copy prompt** copies it, and **the heart** saves the idea.
 
 ### Saved ideas
-The ideas with a heart. Also opened from Profile.
+The ideas with a heart. Also opened from Profile. An idea the server stops offering leaves the list.
 
 ### The ideas
 
-| Idea | Theme | Suggested style | Prompt |
-| --- | --- | --- | --- |
-| Rooftop garden | Nature | 3D | A friendly yellow robot watering flowers in a rooftop garden at sunset, with the city behind it |
-| Moon fishing | Space | Illustration | An astronaut sitting on a crescent moon, fishing for a glowing star above the clouds |
-| Highland coffee | Food | Photo | A traditional coffee ceremony at sunrise in the highlands, a black clay pot steaming next to small white cups |
-| Reading fox | Animals | Illustration | A fox with round glasses reading an old book by candlelight, with stars outside the window |
-| Sky city | Fantasy | Watercolor | A small city with red roofs on an island floating above the clouds, a waterfall falling off its edge |
-| Neon rain | Places | Comic | A person in a yellow raincoat with a red umbrella on a rainy street at night, lit by neon signs |
-| Star whale | Animals | Watercolor | A giant blue whale swimming through a starry night sky above pink clouds |
-| Lighthouse | Places | Photo | A red and white lighthouse on a rock in a storm, its beam cutting through dark clouds, big waves below |
-| Treehouse | Fantasy | 3D | A cozy wooden treehouse in a huge old tree at dusk, with warm windows and glowing lanterns |
-| Hot air balloons | Nature | Photo | Colorful hot air balloons drifting over green hills on a clear morning, soft golden light |
-| Ringed planet | Space | Pixel art | A tiny explorer with a flag on red dunes, looking up at a huge ringed planet in a purple sky |
-| Midnight ramen | Food | Comic | A steaming bowl of ramen with a soft egg and seaweed, seen up close in a warm late night kitchen |
+60 ideas in 10 themes come from the server's database, each with a picture made by AI from its own prompt. These are the ones the server starts with ([`backend/seed/ideas.json`](../../backend/seed/ideas.json)); changes on the server show in the app the next time it opens, with no new build.
+
+| Theme | Ideas |
+| --- | --- |
+| Nature | Northern lights, Jungle falls, Hot air balloons, Desert dunes, Supercell, Cherry blossom path |
+| Animals | Reading fox, Snowy owl, Elephant family, Treasure octopus, Raincoat cat, Hummingbird |
+| Places | Neon rain, Lighthouse, Santorini evening, Venice at dawn, Night market, Alpine village |
+| Space | Moon fishing, Ringed planet, Orbital station, Star nursery, Garden on Mars, Ice moon rover |
+| Fantasy | Sky city, Star whale, Treehouse, Sleeping dragon, Magic library, Mushroom village |
+| Food | Midnight ramen, Highland coffee, Pancake stack, Sushi board, Wood-fired pizza, Bakery window |
+| People | Old fisherman, Spotlight dancer, Baking together, Kickflip, Painter on the bridge, Flower seller |
+| Sci-fi | Rooftop garden, Neon megacity, Gentle giant, Robot workshop, Maglev bridge, Porcelain android |
+| Cozy | Rainy reading nook, Snowy cabin, Corner café, Fireside, Greenhouse tea, Attic studio |
+| Abstract | Liquid gold, Floating shapes, Prism light, Ink in water, Paper waves, Stained glass peacock |
 
 ## Create
 
 - **Prompt** card, up to 500 characters with a counter. The text, style and shape are kept while the user visits other tabs. The card gets a border while typing: black, or lime in the dark theme. **×** clears it.
 - **Help me write** opens Build a prompt with what is written so far.
 - **Speak** opens the voice sheet.
-- **Idea chips** below the card replace the text with an idea.
-- **Model**: opens the model picker, the models the server offers with their maker, speed and a line about each. The choice is remembered. **Leave out** says when a model doesn't use it.
+- **Idea chips** below the card, five ideas picked at random, replace the text, style and shape with an idea's.
+- **Model**: opens the model picker: every model the server knows, with its maker, speed and a line about each. Models the server has no key for are greyed out with a block sign and the setting they need (for example "add OPENAI_API_KEY to the server's .env"), and can't be picked. The choice is remembered. **Leave out** says when a model doesn't use it.
 - **Share in Explore**: whether this image will be public. It starts as the user's choice in Settings.
-- **Style**: eight tiles with pictures. **Shape**: Square 1:1, Portrait 3:4, Landscape 4:3, Story 9:16, Wide 16:9.
+- **Style**: a tile with a picture for each style the server offers. **Shape**: Square 1:1, Portrait 3:4, Landscape 4:3, Story 9:16, Wide 16:9.
 - **More options**: **Leave out**, things the image shouldn't have, sent as `negative_prompt`.
 - **Generate**, with a line under it that sums up the model, style and shape, and "Public" when it will be shared. An empty prompt is refused.
-- At the top: **Your prompts** (the clock) and **Surprise me** (shuffle).
+- At the top: **Your prompts** (the clock) and **Surprise me** (shuffle: a random idea's prompt, style and shape).
 
 The server adds a few words for the style to the end of the prompt before sending it to the model. The gallery and Explore show the prompt as the user wrote it.
 
 | Style | Words added |
 | --- | --- |
 | Auto | none |
-| Photo | `, realistic photo` |
-| Illustration | `, flat illustration` |
-| 3D | `, soft 3D render` |
-| Watercolor | `, watercolor painting` |
-| Sketch | `, pencil sketch` |
-| Comic | `, comic book art` |
-| Pixel art | `, pixel art` |
+| Photo | `, realistic photo, natural light, sharp focus, rich detail` |
+| Cinematic | `, cinematic film still, dramatic lighting, shallow depth of field, color graded` |
+| Illustration | `, flat illustration, clean shapes, bold flat colors` |
+| 3D | `, soft 3D render, rounded shapes, gentle lighting, animated film look` |
+| Anime | `, anime style, cel shading, expressive characters, painted background` |
+| Watercolor | `, watercolor painting, soft washes, visible paper texture` |
+| Oil painting | `, oil painting on canvas, visible brush strokes, rich color` |
+| Sketch | `, pencil sketch, graphite shading on textured paper` |
+| Comic | `, comic book art, bold ink outlines, halftone shading, vivid colors` |
+| Pixel art | `, pixel art, 16-bit retro game style, limited palette` |
+| Isometric | `, isometric 3D diorama, miniature scene, clean edges, soft shadows` |
+| Paper cut | `, layered paper cut art, soft shadows between the paper layers, craft texture` |
+| Clay | `, claymation, handmade plasticine figures, stop-motion look` |
+
+The styles, their words and pictures come from the server ([`backend/seed/styles.json`](../../backend/seed/styles.json)), so new ones show up without a new build.
 
 ### Build a prompt
-For people who don't know what to write. "What's in it?" takes the subject; below it are groups of words to tap: **Where**, **Light**, **Mood**, **Colors**, **View** and **Detail**, one word per group. "Your prompt" at the bottom updates as the user goes, for example *A whale made of stars in a misty forest, moonlight, epic mood*. The shuffle icon in the field mixes up a random subject with a few words. **Start over** clears everything, and **Use this prompt** puts it into Create.
+For people who don't know what to write. "What's in it?" takes the subject; below it are groups of words to tap: **Where**, **Light**, **Mood**, **Colors**, **View** and **Detail**, one word per group. The groups and words come from the server. "Your prompt" at the bottom updates as the user goes, for example *A whale made of stars in a misty forest, moonlight, epic mood*. The shuffle icon in the field mixes up a random subject with a few words. **Start over** clears everything, and **Use this prompt** puts it into Create.
 
 ### Your prompts
 Every prompt used before, newest first, with the last image made from it, how often it was used, its style and when. The same words used twice are one entry. Search filters while typing. Tapping one opens Create with the prompt and its style; the copy icon copies it. Also opened from Profile.
 
 ### AI models
-From the side menu. Every model the server offers, with the whole description, who runs it, how fast it is, how many shapes it makes, and whether it takes **Leave out**. The top line says how many there are. Tapping one makes it the model for the next images, the same choice as the model picker, with **Create** to go there. Pull down to ask the server again.
+From the side menu. Every model the server knows, with the whole description, who runs it, how fast it is, how many shapes it makes, and whether it takes **Leave out**. The top line says how many are ready. Ones that aren't set up are greyed out with the setting the server needs, and can't be picked. Tapping one makes it the model for the next images, the same choice as the model picker, with **Create** to go there. Pull down to ask the server again.
 
 ### The voice sheet
 1. The first time, Android asks for the microphone. If it was refused, a message offers a shortcut to the phone's settings.
@@ -254,7 +262,7 @@ From the side menu. Every model the server offers, with the whole description, w
 In Settings, **Voice prompts** can instead be set to **Send the recording to the server**. Then the sheet records up to 60 seconds and sends the recording with the chosen style and shape. Phones without speech recognition always do this. **Voice language** picks the language for speech recognition.
 
 ### While the image is being made
-A mosaic of lime tiles shimmers in the shape of the image, with twinkling stars and the prompt on it. Steps such as "Reading your prompt…" change every few seconds, and a timer counts up. The user can:
+The loading animation shows over the Create screen, which blurs behind it, with "Creating your image", steps such as "Reading your prompt…" that change every few seconds, the prompt, and a timer that counts up. The user can:
 
 - **wait**, and the finished image opens by itself with a short reveal
 - **Keep exploring**: a message, and a notification if that's turned on, says when it's ready
@@ -268,7 +276,7 @@ Every image the user has made, newest first, in two staggered columns, each card
 
 - **Filters**: All, Favorites, Spoken, Typed. **Search** looks through the prompts.
 - **Pull down** to ask the server again. If it can't be reached, a notice says the copy on the phone is shown.
-- While an image is made, a placeholder card is first in the grid.
+- While an image is made, a card with the loading animation is first in the grid.
 - **Tapping** an image grows it out of its card into Your image, and it shrinks back on the way out.
 
 ### Choosing several images
@@ -300,7 +308,7 @@ Opens after an image is made, or from the gallery or Home.
 
 ## Profile
 
-Opened from the avatar on Home or the account card in the side menu, with a back button and a settings button at the top. Avatar, name and email, "Signed in with Google" or "Test user, without an account", **Edit profile**, and three counters (images, spoken, favourites) that open the gallery with that filter. Then rows for Gallery, Favorites, Saved ideas, Your prompts, Styles, **Your stats**, Settings, How it works, and About & help. **Sign out** is at the bottom.
+Opened from the avatar on Home or the account card in the side menu, with a back button and a settings button at the top. Avatar, name and email, "Signed in with Google", **Edit profile**, and three counters (images, spoken, favourites) that open the gallery with that filter. Then rows for Gallery, Favorites, Saved ideas, Your prompts, Styles, **Your stats**, Settings, How it works, and About & help. **Sign out** is at the bottom.
 
 ## Settings
 
@@ -327,6 +335,7 @@ The Mint logo and name, the version, what the app is, **How it works**, and six 
 ## On every screen
 
 - **Light and dark.** Every screen is designed for both. See [design.md](design.md).
+- **Loading.** Wherever the app waits (signing in, a list's first page, pulling to refresh, a search, saving or sharing an image, making one), the Mint loading animation shows in the middle of the screen, over a blurred, see-through cover, with a line saying what is happening. A list that is loading more shows a small copy of it at the bottom instead, so scrolling isn't blocked.
 - **Rotation.** The app works in portrait and landscape.
 - **Screen readers.** Buttons with only an icon have a spoken description, headings are marked as headings, and images are described by their prompt.
 - **Language.** English only. See [development.md](development.md#translate-the-app).

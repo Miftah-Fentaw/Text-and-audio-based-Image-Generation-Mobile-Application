@@ -13,6 +13,9 @@
 
     <!-- Light theme: white and black, with greys only to separate. values-night has the dark ones. -->
     <color name="background">#FFFFFF</color>
+    <!-- Behind the loading animation: over a blurred screen, and without the blur (before Android 12) -->
+    <color name="loading_scrim">#B3FFFFFF</color>
+    <color name="loading_scrim_solid">#E6FFFFFF</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_raised">#FFFFFF</color>
     <color name="surface_sunken">#F2F2F2</color>

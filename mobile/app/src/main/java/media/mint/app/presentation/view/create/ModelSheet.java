@@ -21,6 +21,7 @@ import media.mint.app.presentation.adapter.ModelAdapter;
 import media.mint.app.presentation.state.UiState;
 import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.viewmodel.ImageGenerationViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 
 /** Picks the model that makes the next image, from the ones the server offers right now. */
 public class ModelSheet extends BottomSheetDialogFragment {
@@ -54,18 +55,20 @@ public class ModelSheet extends BottomSheetDialogFragment {
         Ui.padBottom(binding.sheet);
         binding.list.setAdapter(adapter);
         binding.btnRetry.setOnClickListener(v -> generation.loadModels());
+        LoadingOverlay overlay = LoadingOverlay.attach(this);
 
         generation.getModels().observe(getViewLifecycleOwner(), this::show);
         generation.getModelsState().observe(getViewLifecycleOwner(), state -> {
             boolean loading = state.getStatus() == UiState.Status.LOADING;
-            Ui.show(binding.progress, loading);
             ModelCatalog catalog = generation.getModels().getValue();
             boolean none = catalog == null || catalog.isEmpty();
+            overlay.setLoading(loading, none, R.string.loading_models);
             if (state.getStatus() == UiState.Status.ERROR) {
                 binding.subtitle.setText(none ? state.getErrorMessage()
                         : getString(R.string.models_offline, state.getErrorMessage()));
             } else {
-                binding.subtitle.setText(R.string.models_subtitle);
+                binding.subtitle.setText(catalog != null && !catalog.isEmpty() && !catalog.hasAvailable()
+                        ? R.string.models_none_ready : R.string.models_subtitle);
             }
             Ui.show(binding.empty, none && !loading);
             binding.emptyText.setText(state.getStatus() == UiState.Status.ERROR

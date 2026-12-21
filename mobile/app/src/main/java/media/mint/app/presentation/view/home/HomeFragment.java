@@ -18,6 +18,7 @@ import media.mint.app.R;
 import media.mint.app.databinding.FragmentHomeBinding;
 import media.mint.app.databinding.ViewQuickActionBinding;
 import media.mint.app.databinding.ViewSectionBinding;
+import media.mint.app.domain.model.AppContent;
 import media.mint.app.domain.model.HistoryItem;
 import media.mint.app.domain.model.Idea;
 import media.mint.app.domain.model.User;
@@ -48,6 +49,8 @@ public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
     private Navigator navigator;
+    private StyleAdapter styleAdapter;
+    private IdeaAdapter ideaAdapter;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int hint;
 
@@ -58,7 +61,11 @@ public class HomeFragment extends Fragment {
             if (binding == null) {
                 return;
             }
-            List<Idea> ideas = ServiceLocator.ideas().getIdeas();
+            List<Idea> ideas = ServiceLocator.content().getContent().getIdeas();
+            if (ideas.isEmpty()) {
+                handler.postDelayed(this, HINT_MILLIS);
+                return;
+            }
             hint = (hint + 1) % ideas.size();
             String text = ideas.get(hint).getPrompt();
             binding.promptHint.animate().alpha(0f).translationY(-Ui.dp(requireContext(), 6)).setDuration(180)
@@ -95,6 +102,25 @@ public class HomeFragment extends Fragment {
         // Coming back from an image, wait for the cards so it can shrink back into its own
         Motion.waitForList(this, binding.recent);
         setUpIdeas();
+        ServiceLocator.content().observe().observe(getViewLifecycleOwner(), this::showContent);
+    }
+
+    /** The daily idea, the styles and the ideas, from the server's content. */
+    private void showContent(AppContent content) {
+        List<Idea> ideas = content.getIdeas();
+        boolean hasIdeas = !ideas.isEmpty();
+        Ui.show(binding.daily, hasIdeas);
+        if (hasIdeas) {
+            Idea idea = DailyIdeas.today(ideas);
+            Ui.loadPicture(binding.dailyPicture, idea.getPictureUrl());
+            binding.dailyPrompt.setText(idea.getPrompt());
+        }
+        styleAdapter.setStyles(content.getStyles());
+        Ui.show(binding.stylesSection.getRoot(), !content.getStyles().isEmpty());
+        Ui.show(binding.styles, !content.getStyles().isEmpty());
+        ideaAdapter.setIdeas(ideas.subList(0, Math.min(IDEA_COUNT, ideas.size())));
+        Ui.show(binding.ideasSection.getRoot(), hasIdeas);
+        Ui.show(binding.ideas, hasIdeas);
     }
 
     @Override
@@ -132,9 +158,12 @@ public class HomeFragment extends Fragment {
         quickAction(binding.actionBuild, R.drawable.ic_magic, R.string.quick_build,
                 () -> navigator.open(PromptBuilderFragment.newInstance(null)));
         quickAction(binding.actionSurprise, R.drawable.ic_shuffle, R.string.surprise_me, () -> {
-            List<Idea> ideas = ServiceLocator.ideas().getIdeas();
-            Idea idea = ideas.get(new Random().nextInt(ideas.size()));
-            navigator.openTyping(idea.getPrompt(), idea.getStyle());
+            List<Idea> ideas = ServiceLocator.content().getContent().getIdeas();
+            if (ideas.isEmpty()) {
+                navigator.openTyping(null, null);
+            } else {
+                navigator.openIdea(ideas.get(new Random().nextInt(ideas.size())));
+            }
         });
     }
 
@@ -150,15 +179,13 @@ public class HomeFragment extends Fragment {
     }
 
     private void setUpDaily() {
-        Idea idea = DailyIdeas.today(ServiceLocator.ideas().getIdeas());
-        binding.dailyPicture.setImageResource(idea.getPicture());
-        binding.dailyPrompt.setText(idea.getPrompt());
         binding.daily.setOnClickListener(v -> navigator.open(new DailyPromptFragment()));
     }
 
     private void setUpStyles() {
         section(binding.stylesSection, R.string.styles, () -> navigator.open(new StylesFragment()));
-        binding.styles.setAdapter(new StyleAdapter(style -> navigator.openTyping(null, style)));
+        styleAdapter = new StyleAdapter(style -> navigator.openTyping(null, style));
+        binding.styles.setAdapter(styleAdapter);
     }
 
     private void setUpRecent() {
@@ -180,11 +207,9 @@ public class HomeFragment extends Fragment {
 
     private void setUpIdeas() {
         section(binding.ideasSection, R.string.inspiration, () -> navigator.selectTab(Navigator.Tab.EXPLORE));
-        IdeaAdapter adapter = new IdeaAdapter(idea -> navigator.open(IdeaFragment.newInstance(idea.getId())));
+        ideaAdapter = new IdeaAdapter(idea -> navigator.open(IdeaFragment.newInstance(idea.getId())));
         binding.ideas.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        binding.ideas.setAdapter(adapter);
-        List<Idea> ideas = ServiceLocator.ideas().getIdeas();
-        adapter.setIdeas(ideas.subList(0, Math.min(IDEA_COUNT, ideas.size())));
+        binding.ideas.setAdapter(ideaAdapter);
     }
 
     private static void section(ViewSectionBinding section, @StringRes int title, @Nullable Runnable onSeeAll) {

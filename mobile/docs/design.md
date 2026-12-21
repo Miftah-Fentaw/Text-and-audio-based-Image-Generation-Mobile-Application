@@ -63,12 +63,13 @@ Headings in **Poppins**, everything else in **DM Sans**, both from Google Fonts.
 | Charts | Bars in `accent` (black, or lime in the dark theme) on a sunken track, with rounded ends. |
 | Avatar | The Google picture in a lime ring, or initials on a lime tint when there is none. |
 | Explore cards | The image in its own shape with 18 dp corners, the heart count in a dark pill in the corner, then two lines of the prompt and the creator's avatar and name. Two staggered columns. |
-| Model picker | A bottom sheet of rows: name, a line about the model, maker and speed, and a check on the chosen one. The chosen row has a lime tint and an `accent` outline (`bg_option`). |
+| Model picker | A bottom sheet of rows: name, a line about the model, maker and speed, and a check on the chosen one. The chosen row has a lime tint and an `accent` outline (`bg_option`). A model the server isn't set up for is faded to 45%, with a block icon in place of the check and "Not set up · add … to the server's .env" in its last line. |
+| Loading | The Mint animation (four diamonds turning, two in ink, two in lime), 112 dp, in the middle of the screen that is loading, with a title line and an optional smaller line under it. Behind it the screen is blurred (Android 12 and newer) and covered by `loading_scrim`: white at 70% in light mode, black at 70% in dark. Without the blur, the cover is 90%. |
 | Badges | Small round badges on gallery cards: microphone for spoken, heart for favourites, globe for shared in Explore. |
 
 ## Motion
 
-Short and quiet; nothing loops except the prompt bar's examples and the progress ring. With animations turned off in the phone's settings, the splash shows the finished logo instead of its animation.
+Short and quiet; nothing loops except the prompt bar's examples and the loading animation. With animations turned off in the phone's settings, the splash shows the finished logo instead of its animation.
 
 | Where | What moves |
 | --- | --- |
@@ -82,7 +83,9 @@ Short and quiet; nothing loops except the prompt bar's examples and the progress
 | Shapes guide | Each frame grows into its shape |
 | Your stats | Bars grow from zero, one after another |
 | Prompt of the day | The picture settles into place |
-| Sign in | Example pictures drift past at the top |
+| Sign in | Photos and the Mint logo drift past at the top, in columns that lean 8° to the right. Each column shows the logo every third or fourth tile. Edge columns fill the corners. |
+| Pull to refresh | The Mint animation comes down from the top of the list in a round badge, growing and turning with the pull. Past the line it starts to play and the phone ticks; letting go sends it back up and the loading overlay takes over. |
+| Loading | The overlay waits 150 ms, so quick loads don't flash, then fades in over 200 ms while the screen behind blurs; it fades out the same way. The animation loops while it shows. |
 
 ## Pictures
 
@@ -92,13 +95,39 @@ Short and quiet; nothing loops except the prompt bar's examples and the progress
 | `raw/mint_splash.gif` | The splash animation, 414 × 896. The file loops and holds its last frame; the app plays it once. |
 | `drawable-nodpi/mint_mark.png` | The mark alone, black on transparent, so it can be tinted |
 | `drawable/mint_tile.xml` | The mark on a lime rounded square |
-| `drawable/idea_*.xml` | Twelve drawings, one per idea. Also used for the styles and the sign-in screen. |
+| `raw/loading.json` | The loading animation, a Lottie file, 500 × 500, about one second per loop. Its navy squares are drawn in `text_primary` and its lime ones in `brand`, so it fits both themes. |
+| `drawable-nodpi/wall_*.jpg` | Fourteen photos for the sign-in picture wall, cropped to portrait, 480 × 640. Credits below. |
+| `drawable/wall_logo.xml` | The Mint mark on lime, as a tile of the picture wall. |
+| `drawable/bg_loading_badge.xml` | The round badge behind the small loading animation on the Create button and in pull to refresh |
 | `drawable/ic_*.xml`, `nav_*.xml` | Interface icons |
 | `drawable/ic_google.xml` | The Google G, only for the sign-in button |
 | `drawable/image_error.xml` | Shown when an image can't be loaded |
 | `drawable-*dpi/ic_launcher_foreground.png`, `mipmap-*/` | Launcher icons: the mark for the adaptive icon in five densities, and lime rounded and round pictures for Android 7 |
 
-The `idea_*` drawings were made for this app. They are vectors, so they stay sharp at any size. Many interface icons use shapes from Google's Material Icons (Apache License 2.0). No stock photos are used.
+The pictures of the ideas and styles are not in the app. The server keeps them, in Cloudinary when it is set up, and the app loads them with Glide. They were made by AI (FLUX.1 schnell through Pollinations) from each idea's own prompt, style and shape, and for the styles from one shared scene. Pictures from Pollinations' free tier carry a small "pollinations.ai" mark in a corner; [backend/README.md](../../backend/README.md#content-pictures) says how to make them again with another model.
+
+The source of the loading animation, `loading.json`, was supplied for this app. Many interface icons use shapes from Google's Material Icons (Apache License 2.0).
+
+### Photo credits
+
+The sign-in screen's photos are from [Unsplash](https://unsplash.com), under the [Unsplash License](https://unsplash.com/license): free to use in apps, no permission needed, credit not required but given here. They were fetched through [Lorem Picsum](https://picsum.photos), which serves Unsplash photos, and cropped and resized for the app.
+
+| File | Photo | By |
+| --- | --- | --- |
+| `wall_neon.jpg` | Times Square at night | [Wojtek Witkowski](https://unsplash.com/photos/h7rOzTmGxWE) |
+| `wall_leopard.jpg` | Leopard on a dirt road | [Martyn Seddon](https://unsplash.com/photos/7iB4OZDlRok) |
+| `wall_balloon.jpg` | Hot air balloon over palms | [Linh Nguyen](https://unsplash.com/photos/YYegjUYIVeg) |
+| `wall_boat.jpg` | Boat on turquoise water | [Anton Sulsky](https://unsplash.com/photos/fj0tFloTPGQ) |
+| `wall_peak.jpg` | Snowy mountain over a lake | [Paul E. Harrer](https://unsplash.com/photos/TI-B-TNYJMU) |
+| `wall_coffee.jpg` | Coffee on red | [Justin Leibow](https://unsplash.com/photos/ZJsseAxEcqM) |
+| `wall_blossom.jpg` | Cherry blossom | [Rula Sibai](https://unsplash.com/photos/-vq7mi4oF0s) |
+| `wall_santorini.jpg` | Santorini | [Margaret Barley](https://unsplash.com/photos/Qo51KwK1dKg) |
+| `wall_rock.jpg` | Red rock in the outback | [Georgia Dixon](https://unsplash.com/photos/wuHPFRWtDLI) |
+| `wall_vegetables.jpg` | Onions and herbs | [Webvilla](https://unsplash.com/photos/hv1MrBzGGNY) |
+| `wall_cafe.jpg` | Street under string lights | [Matthew Skinner](https://unsplash.com/photos/t05kfHeygbE) |
+| `wall_cow.jpg` | Highland cow | [Elias Carlsson](https://unsplash.com/photos/wSb8d-ke5-4) |
+| `wall_lily.jpg` | Water lily | [Schicka](https://unsplash.com/photos/6T7kfc3VitU) |
+| `wall_bridge.jpg` | Bridge and skyline at night | [Anders Jildén](https://unsplash.com/photos/nrLtvA05jk8) |
 
 ## Dark mode
 

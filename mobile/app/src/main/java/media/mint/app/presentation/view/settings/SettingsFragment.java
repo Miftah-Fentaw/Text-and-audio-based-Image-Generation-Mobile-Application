@@ -40,6 +40,7 @@ import media.mint.app.presentation.view.about.AboutFragment;
 import media.mint.app.presentation.view.legal.LegalActivity;
 import media.mint.app.util.ServiceLocator;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 
@@ -131,7 +132,7 @@ public class SettingsFragment extends Fragment {
 
     private void setUpCreating() {
         Rows.link(binding.rowStyle, R.drawable.ic_palette, R.string.default_style,
-                getString(preferences.getDefaultStyle().label), this::chooseStyle);
+                preferences.getDefaultStyle().getName(), this::chooseStyle);
         Rows.link(binding.rowRatio, R.drawable.ic_aspect, R.string.default_ratio,
                 ratioName(preferences.getDefaultRatio()), this::chooseRatio);
         Rows.link(binding.rowVoiceMode, R.drawable.ic_mic, R.string.voice_mode,
@@ -148,15 +149,21 @@ public class SettingsFragment extends Fragment {
     }
 
     private void chooseStyle() {
-        ImageStyle[] styles = ImageStyle.values();
-        String[] names = new String[styles.length];
-        for (int i = 0; i < styles.length; i++) {
-            names[i] = getString(styles[i].label);
+        List<ImageStyle> styles = ServiceLocator.content().getContent().getStyles();
+        if (styles.isEmpty()) {
+            // Not loaded from the server yet
+            ServiceLocator.content().refresh();
+            Ui.message(binding.getRoot(), R.string.content_not_loaded, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        String[] names = new String[styles.size()];
+        for (int i = 0; i < styles.size(); i++) {
+            names[i] = styles.get(i).getName();
         }
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.default_style)
-                .setSingleChoiceItems(names, preferences.getDefaultStyle().ordinal(), (dialog, which) -> {
-                    preferences.setDefaultStyle(styles[which]);
+                .setSingleChoiceItems(names, styles.indexOf(preferences.getDefaultStyle()), (dialog, which) -> {
+                    preferences.setDefaultStyle(styles.get(which));
                     Rows.setValue(binding.rowStyle, names[which]);
                     dialog.dismiss();
                 })

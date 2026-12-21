@@ -42,12 +42,17 @@ def test_first_request_adds_the_user_from_the_token(client):
     assert me["limits"] == {"daily": 50, "used_today": 0}
 
 
-def test_anonymous_test_users_get_a_plain_name(client):
-    user = uuid.uuid4()
-    me = client.get("/api/me", headers=bearer(make_token(user, email=None, name="", anonymous=True))).json()
-    assert me["is_anonymous"] is True
+def test_supabase_guest_sessions_are_refused(client):
+    response = client.get("/api/me", headers=bearer(make_token(uuid.uuid4(), anonymous=True)))
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Sign in with Google to continue."
+
+
+def test_accounts_without_a_name_get_a_plain_one(client):
+    me = client.get("/api/me", headers=bearer(make_token(uuid.uuid4(), email=None, name=""))).json()
     assert me["name"] == "Guest"
     assert me["email"] is None
+    assert "is_anonymous" not in me
 
 
 def test_name_and_default_visibility_can_change(ada):

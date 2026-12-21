@@ -107,9 +107,12 @@ public class ToolsFragment extends Fragment {
     }
 
     private void surprise() {
-        List<Idea> ideas = ServiceLocator.ideas().getIdeas();
-        Idea idea = ideas.get(new Random().nextInt(ideas.size()));
-        navigator.openTyping(idea.getPrompt(), idea.getStyle());
+        List<Idea> ideas = ServiceLocator.content().getContent().getIdeas();
+        if (ideas.isEmpty()) {
+            navigator.openTyping(null, null);
+        } else {
+            navigator.openIdea(ideas.get(new Random().nextInt(ideas.size())));
+        }
     }
 
     @Override

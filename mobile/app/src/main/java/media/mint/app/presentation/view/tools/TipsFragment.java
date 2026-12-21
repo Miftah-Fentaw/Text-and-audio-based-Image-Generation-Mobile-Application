@@ -1,6 +1,5 @@
 package media.mint.app.presentation.view.tools;
 
-import android.content.res.Resources;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,8 +13,12 @@ import androidx.fragment.app.Fragment;
 import media.mint.app.R;
 import media.mint.app.databinding.FragmentTipsBinding;
 import media.mint.app.databinding.ItemTipBinding;
+import media.mint.app.domain.model.PromptTip;
 import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
+import media.mint.app.util.ServiceLocator;
+
+import java.util.List;
 
 /** Small changes that make better images, each with a weak prompt, a better one, and a way to try it. */
 public class TipsFragment extends Fragment {
@@ -31,26 +34,31 @@ public class TipsFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Navigator navigator = Navigator.from(this);
         Ui.setUpHeader(this, binding.header, R.string.tips_title);
+        Ui.coverWhileContentLoads(this, R.string.loading_tips);
 
-        Resources resources = getResources();
-        String[] titles = resources.getStringArray(R.array.tip_titles);
-        String[] bodies = resources.getStringArray(R.array.tip_bodies);
-        String[] before = resources.getStringArray(R.array.tip_before);
-        String[] after = resources.getStringArray(R.array.tip_after);
-        for (int i = 0; i < titles.length; i++) {
+        ServiceLocator.content().observe().observe(getViewLifecycleOwner(),
+                content -> showTips(content.getTips(), savedInstanceState == null));
+    }
+
+    /** One card per tip from the server, with its example before and after. */
+    private void showTips(List<PromptTip> tips, boolean animate) {
+        Navigator navigator = Navigator.from(this);
+        boolean first = binding.list.getChildCount() == 0;
+        binding.list.removeAllViews();
+        for (int i = 0; i < tips.size(); i++) {
+            PromptTip item = tips.get(i);
             ItemTipBinding tip = ItemTipBinding.inflate(getLayoutInflater(), binding.list, false);
             tip.number.setText(String.valueOf(i + 1));
-            tip.title.setText(titles[i]);
-            tip.body.setText(bodies[i]);
-            tip.before.setText(before[i]);
-            tip.after.setText(after[i]);
-            String prompt = after[i];
+            tip.title.setText(item.getTitle());
+            tip.body.setText(item.getBody());
+            tip.before.setText(item.getBefore());
+            tip.after.setText(item.getAfter());
+            String prompt = item.getAfter();
             tip.btnTry.setOnClickListener(v -> navigator.openTyping(prompt, null));
             binding.list.addView(tip.getRoot());
 
-            if (savedInstanceState == null && i < 4) {
+            if (animate && first && i < 4) {
                 View card = tip.getRoot();
                 card.setAlpha(0f);
                 card.setTranslationY(Ui.dp(requireContext(), 20));

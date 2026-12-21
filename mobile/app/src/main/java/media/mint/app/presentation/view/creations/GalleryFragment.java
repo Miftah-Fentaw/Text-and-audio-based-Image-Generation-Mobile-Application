@@ -37,6 +37,7 @@ import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.viewmodel.HistoryViewModel;
 import media.mint.app.presentation.viewmodel.ImageGenerationViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 import media.mint.app.util.ServiceLocator;
 
 import java.util.ArrayList;
@@ -62,6 +63,7 @@ public class GalleryFragment extends Fragment {
             R.string.filter_voice, R.string.filter_typed};
 
     private FragmentGalleryBinding binding;
+    private LoadingOverlay loading;
     private HistoryViewModel viewModel;
     private ImageGenerationViewModel generation;
     private Navigator navigator;
@@ -94,6 +96,7 @@ public class GalleryFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         navigator = Navigator.from(this);
+        loading = LoadingOverlay.attach(this);
         viewModel = new ViewModelProvider(this).get(HistoryViewModel.class);
         generation = new ViewModelProvider(requireActivity()).get(ImageGenerationViewModel.class);
         Bundle args = getArguments();
@@ -115,13 +118,13 @@ public class GalleryFragment extends Fragment {
         // Coming back from an image, wait for the cards so it can shrink back into its own
         Motion.waitForList(this, binding.grid);
 
-        binding.refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.accent));
-        binding.refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(requireContext(), R.color.surface_raised));
-        binding.refresh.setOnRefreshListener(viewModel::refresh);
+        Ui.setUpRefresh(binding.refresh, binding.grid, loading, viewModel::refresh);
         viewModel.getRefreshState().observe(getViewLifecycleOwner(), state -> {
-            // The first refresh is quiet; a pull shows its own spinner
+            // Quiet over images already here; a pull, or an empty gallery, shows the overlay
+            List<HistoryItem> here = viewModel.getCreations().getValue();
+            loading.setLoading(state.getStatus() == UiState.Status.LOADING, here == null || here.isEmpty(),
+                    R.string.loading_gallery);
             if (state.getStatus() != UiState.Status.LOADING) {
-                binding.refresh.setRefreshing(false);
                 Ui.fade(binding.offline, state.getStatus() == UiState.Status.ERROR);
             }
         });
@@ -414,7 +417,8 @@ public class GalleryFragment extends Fragment {
         Context app = requireContext().getApplicationContext();
         ArrayList<Uri> uris = new ArrayList<>();
         int[] left = {items.size()};
-        Ui.message(binding.getRoot(), R.string.images_preparing, Snackbar.LENGTH_SHORT).show();
+        loading.show(getResources().getQuantityString(R.plurals.loading_preparing_images, items.size(), items.size()),
+                null);
         for (int i = 0; i < items.size(); i++) {
             Uri[] one = new Uri[1];
             String name = "mint_" + (i + 1);
@@ -435,6 +439,7 @@ public class GalleryFragment extends Fragment {
         if (binding == null) {
             return;
         }
+        loading.hide();
         if (uris.isEmpty()) {
             Ui.message(binding.getRoot(), R.string.image_failed, Snackbar.LENGTH_LONG).show();
             return;

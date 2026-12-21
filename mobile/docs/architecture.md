@@ -14,7 +14,7 @@ flowchart TD
     subgraph data
         IR[ImageRepositoryImpl]
         SA[SupabaseAuthRepository]
-        LI[LocalIdeaRepository]
+        RC[RemoteContentRepository]
         RL[RemoteLibraryRepository]
         RF[RemoteFeedRepository]
     end
@@ -22,7 +22,7 @@ flowchart TD
     VM --> RI
     IR -.implements.-> RI
     SA -.implements.-> RI
-    LI -.implements.-> RI
+    RC -.implements.-> RI
     RL -.implements.-> RI
     RF -.implements.-> RI
     SA --> SB[Supabase Auth]
@@ -30,8 +30,10 @@ flowchart TD
     IR --> API
     RL --> API
     RF --> API
+    RC --> API
     SA --> SP[(SharedPreferences)]
     RL --> SP
+    RC --> CF[(content.json)]
 ```
 
 | Layer | Package | Job |
@@ -45,14 +47,14 @@ All paths below start at `mobile/app/src/main/java/media/mint/app/`. [files.md](
 
 ## Where things are put together
 
-`MintApp` is the first code that runs. It calls `ServiceLocator.init()` and applies dark mode.
+`MintApp` is the first code that runs. It calls `ServiceLocator.init()`, applies dark mode, and asks for the app's content. It asks again each time the app comes back to the front.
 
 `ServiceLocator` is the only place that decides which class is behind each repository interface:
 
 | Call | Interface | Class today |
 | --- | --- | --- |
 | `auth()` | `AuthRepository` | `SupabaseAuthRepository`: signs in with Supabase, then reads `/api/me` |
-| `ideas()` | `IdeaRepository` | `LocalIdeaRepository`: the twelve ideas built into the app |
+| `content()` | `ContentRepository` | `RemoteContentRepository`: the ideas, styles, themes, prompt tips and prompt-builder words from `/api/content`, kept on the phone |
 | `library()` | `LibraryRepository` | `RemoteLibraryRepository`: the user's images, hearts and saved ideas |
 | `images()` | `ImageRepository` | `ImageRepositoryImpl`: making images, the model list, the health check |
 | `feed()` | `FeedRepository` | `RemoteFeedRepository`: Explore, public images, creators, reports |
@@ -68,7 +70,7 @@ All paths below start at `mobile/app/src/main/java/media/mint/app/`. [files.md](
 
 Refreshing is done under one lock, so two requests that find an old token at the same time refresh once.
 
-The test user of debug builds has a session from the server itself, through `data/auth/TestSignIn`. `TokenStore` marks it as a test session, and `ApiClient` renews it by signing in again with the phone's key instead of asking Supabase. Before that sign-in, and when the app starts, `data/api/DevServer` checks that the server address answers, and otherwise tries the computer's addresses from build time.
+In debug builds, when the app starts, `data/api/DevServer` checks that the server address answers, and otherwise tries the computer's addresses from build time.
 
 ## Activities
 
@@ -76,7 +78,7 @@ The test user of debug builds has a session from the server itself, through `dat
 | --- | --- |
 | `SplashActivity` | The only one that can be started from outside the app. Plays the Mint animation once with Glide, then decides where to go next. |
 | `OnboardingActivity` | How it works: three pages on the first start, and again from the side menu, Profile or About. |
-| `AuthActivity` | Sign in with Google, through `data/auth/GoogleSignIn` (Android's Credential Manager) and Supabase. Debug builds also offer a test user, signed in by the server alone. |
+| `AuthActivity` | Sign in with Google, the only way in, through `data/auth/GoogleSignIn` (Android's Credential Manager) and Supabase. |
 | `MainActivity` | Hosts everything after signing in: the five tabs, the screens opened on top of them, and the side menu (a `DrawerLayout` with a `NavigationView`). |
 | `LegalActivity` | Privacy policy or terms. An activity because it can be opened before signing in. |
 
@@ -90,6 +92,7 @@ The test user of debug builds has a session from the server itself, through `dat
 | --- | --- |
 | `selectTab(tab)` | Shows a tab and closes everything that was on top |
 | `openTyping(prompt, style)` | Opens Create in typing mode. Null keeps what is already there. The keyboard opens if the prompt is empty. |
+| `openIdea(idea)` | Opens Create with an idea's prompt, style and shape |
 | `openSpeaking()` | Opens Create in speaking mode |
 | `open(fragment)` | Puts a screen on top of the current tab |
 | `openCreation(id, card)` | Shows one image, growing it out of the card that was tapped |
@@ -111,7 +114,7 @@ View models hand out `LiveData`, usually of a `UiState`, which is `IDLE`, `LOADI
 | --- | --- | --- |
 | `ImageGenerationViewModel` | `MainActivity` | The prompt, style, mode, recording, and the image being made |
 | `HistoryViewModel` | The gallery fragment | The refresh from the server |
-| `IdeasViewModel` | The explore fragment | Search text, theme and results |
+| `IdeasViewModel` | The explore fragment | Search text, theme and results, again whenever newer content arrives |
 | `AuthViewModel` | Each account screen | The running account action |
 
 `ImageGenerationViewModel` belongs to the activity so that an image keeps generating, and the prompt and recording are kept, while the user looks around.
@@ -168,6 +171,32 @@ The server has the user's images, hearts and saved ideas. `RemoteLibraryReposito
 - Only finished images are kept.
 - Signing out forgets that user's copy.
 
+## The content
+
+Ideas, styles, themes, prompt tips and the prompt builder's words are rows in the server's database, not part of the app. `RemoteContentRepository` reads them from `GET /api/content`:
+
+- The last answer is kept in `content.json` in the app's files, with its ETag. Screens show it at once, and it still works without a connection.
+- The app sends the ETag back. When nothing changed, the server answers 304 with no body, so most checks cost almost nothing.
+- It asks when the app starts and each time it comes back to the front, at most once a minute.
+- The styles also go to `ImageStyle.offer()`, so `ImageStyle.from(id)` finds a style's name, words and picture anywhere. A style the server stopped offering still gets a name made from its ID, for images made with it earlier.
+- Saved ideas are kept as IDs. `RemoteLibraryRepository` looks them up in the content, so an idea the server takes away drops out of Saved ideas.
+
+Screens observe `ServiceLocator.content().observe()` and fill themselves again when it changes. The first time, before anything is on the phone, `Ui.coverWhileContentLoads()` shows the loading overlay on the screens that are built only from the content (Tips, Prompt of the day, Prompt builder, Styles), and Explore does the same for its ideas.
+
+## Loading
+
+`presentation/widget/LoadingOverlay` is the app's one loading state: the Mint animation (`res/raw/loading.json`, played by Lottie) in the middle, with what is happening written under it.
+
+- It covers exactly the screen that is loading, so the tab bar stays usable. `LoadingOverlay.attach(fragment)` puts one over a fragment's view and removes it with the view; `attach(activity)` covers a whole activity. In a sheet it goes inside the sheet, so it moves with it.
+- What is behind is blurred with a `RenderEffect` on Android 12 and newer, and dimmed by a see-through scrim (`loading_scrim`, white or black with the theme). Older phones get a more solid scrim instead of the blur. It takes every tap, so nothing behind it can be pressed.
+- It waits 150 ms before showing, so a quick load doesn't flash, and fades in and out. With animations turned off it appears and goes at once.
+- Children it is given in XML go under the text. Create's `creating` overlay uses that for the steps, the prompt, the time, and the Cancel and Keep exploring buttons.
+- For lists, `setLoading(loading, nothingShown, message)` shows it while the first page loads, after the user pulls to refresh, and for a new search. A quiet refresh of a list that is already on screen doesn't cover it.
+- Pull to refresh is `presentation/widget/PullRefreshLayout`, in place of AndroidX's SwipeRefreshLayout. Pulling a list down at its top brings the animation down in a round badge (`bg_loading_badge`), turning with the pull; past 88 dp it plays and the phone ticks, and letting go there calls the listener. `Ui.setUpRefresh` connects it to the screen's overlay. It takes the pull from the list through nested scrolling (and passes what it doesn't use on to its own parents), or from the touches themselves over a view that doesn't scroll, such as an empty view.
+- `LoadingAnimation` is the same animation on its own, for small places where covering the screen would get in the way: the row under a list that is loading more, the card of the image being made in the gallery, and the badge on the Create button while an image is made in the background.
+
+The animation file has dark navy and lime squares. `LoadingAnimation` recolours them with a Lottie value callback: navy becomes `text_primary` (black, or white in dark mode) and lime becomes the brand lime, so it fits both themes.
+
 ## Explore
 
 `RemoteFeedRepository` reads `/api/feed` a page at a time. It keeps the last 300 images it loaded, so a public image opens at once from its card while the server is asked again. It also reads Activity (`/api/me/activity`) and Reported images (`/api/reports`), and takes reports back.
@@ -179,6 +208,7 @@ The server has the user's images, hearts and saved ideas. `RemoteLibraryReposito
 | Network | OkHttp's threads, with callbacks on the main thread |
 | Signing in | Google's sheet and Retrofit answer on the main thread; token refreshes on OkHttp's threads |
 | Saving and sharing images | One background thread in `CreationFragment` |
+| Reading and writing `content.json` | Read once at start; written on one background thread |
 | Loading images | Glide |
 | Library and view models | Main thread only |
 
@@ -199,9 +229,9 @@ Views are reached with view binding. Fragments set `binding` to null in `onDestr
 | Lifecycle (ViewModel, LiveData) | 2.8.7 | State |
 | Retrofit with the Gson converter | 2.11.0 | Server requests, and Gson for storage |
 | OkHttp logging interceptor | 4.12.0 | One log line per request in debug builds |
-| Glide | 4.16.0 | Images and the splash animation |
+| Glide | 4.16.0 | Images, the pictures of ideas and styles, and the splash animation |
+| Lottie | 6.7.1 | The loading animation |
 | Credential Manager, Google ID | 1.3.0, 1.1.1 | Sign in with Google |
-| SwipeRefreshLayout | 1.1.0 | Pull to refresh in the gallery and Explore |
 | JUnit | 4.13.2 | Unit tests |
 | AndroidX Test, Espresso | 1.3.0, 3.7.0 | Device tests (only the template test exists) |
 

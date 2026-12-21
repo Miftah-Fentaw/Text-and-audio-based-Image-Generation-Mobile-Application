@@ -4,14 +4,10 @@
 
 The token is checked here, without asking Supabase each time: with the project's public keys
 (JWKS) for projects with JWT signing keys, or with the legacy JWT secret for older projects.
-The first request of a new user adds them to the users table.
-
-Debug builds can also sign in as a test user, without Supabase: POST /api/test-sign-in gives
-a token this server signs itself. Only while TEST_SIGN_IN_ENABLED is on.
+The first request of a new user adds them to the users table. Only Google accounts get in:
+Supabase's anonymous sessions are refused.
 """
 import logging
-import secrets
-import time
 import uuid
 from datetime import timedelta, timezone
 
@@ -32,12 +28,6 @@ ASYMMETRIC = ("RS256", "ES256", "EdDSA")
 _bearer = HTTPBearer(auto_error=False)
 _jwks_client: jwt.PyJWKClient | None = None
 
-# Test sessions: issued and checked by this server only
-TEST_ISSUER = "mint-test"
-TEST_SESSION_SECONDS = 24 * 60 * 60
-_TEST_USERS = uuid.UUID("5d1c2b7e-8f0a-4c3e-9b6d-2a4f7e1c9d38")
-_test_secret = settings.TEST_SIGN_IN_SECRET or secrets.token_urlsafe(48)
-
 
 class AuthError(Exception):
     pass
@@ -52,54 +42,12 @@ def _jwks() -> jwt.PyJWKClient:
     return _jwks_client
 
 
-def tester_id(key: str) -> uuid.UUID:
-    """The test user a key signs in as. The key can't be worked out from the id."""
-    return uuid.uuid5(_TEST_USERS, key)
-
-
-def tester_token(user_id: uuid.UUID) -> str:
-    issued = int(time.time())
-    claims = {
-        "sub": str(user_id),
-        "iss": TEST_ISSUER,
-        "aud": TEST_ISSUER,
-        "iat": issued,
-        "exp": issued + TEST_SESSION_SECONDS,
-        "is_anonymous": True,
-    }
-    return jwt.encode(claims, _test_secret, algorithm="HS256")
-
-
-def _verify_test_token(token: str) -> dict:
-    if not settings.TEST_SIGN_IN_ENABLED:
-        raise AuthError("Test sign-in is turned off on this server. Sign in with Google.")
-    try:
-        return jwt.decode(
-            token,
-            _test_secret,
-            algorithms=["HS256"],
-            audience=TEST_ISSUER,
-            issuer=TEST_ISSUER,
-            options={"require": ["exp", "sub"]},
-            leeway=30,
-        )
-    except jwt.ExpiredSignatureError as e:
-        raise AuthError("Your session has ended. Sign in again.") from e
-    except jwt.PyJWTError as e:
-        # Also when the server restarted with a new TEST_SIGN_IN_SECRET: the app signs in again
-        raise AuthError("The sign-in couldn't be checked. Sign in again.") from e
-
-
 def verify_token(token: str) -> dict:
-    """The claims of a valid Supabase access token, or test token. Raises AuthError otherwise."""
+    """The claims of a valid Supabase access token of a signed in account. Raises AuthError otherwise."""
     try:
         algorithm = jwt.get_unverified_header(token).get("alg")
-        issuer = jwt.decode(token, options={"verify_signature": False}).get("iss")
     except jwt.PyJWTError as e:
         raise AuthError("The sign-in token can't be read. Sign in again.") from e
-
-    if issuer == TEST_ISSUER:
-        return _verify_test_token(token)
 
     if algorithm == "HS256":
         if not settings.SUPABASE_JWT_SECRET:
@@ -116,7 +64,7 @@ def verify_token(token: str) -> dict:
         raise AuthError("This sign-in token isn't from Supabase.")
 
     try:
-        return jwt.decode(
+        claims = jwt.decode(
             token,
             key,
             algorithms=[algorithm],
@@ -129,6 +77,10 @@ def verify_token(token: str) -> dict:
         raise AuthError("Your session has ended. Sign in again.") from e
     except jwt.PyJWTError as e:
         raise AuthError("The sign-in couldn't be checked. Sign in again.") from e
+    if claims.get("is_anonymous"):
+        # A Supabase guest session: the app signs in with Google only
+        raise AuthError("Sign in with Google to continue.")
+    return claims
 
 
 def _name_from(claims: dict) -> str:
@@ -165,7 +117,6 @@ def current_user(
             email=claims.get("email") or None,
             name=_name_from(claims),
             avatar_url=_avatar_from(claims),
-            is_anonymous=bool(claims.get("is_anonymous")),
         )
         db.add(user)
         try:
@@ -186,9 +137,6 @@ def current_user(
     email = claims.get("email") or None
     if email and email != user.email:
         user.email = email
-        changed = True
-    if user.is_anonymous and not claims.get("is_anonymous"):
-        user.is_anonymous = False
         changed = True
     if not user.avatar_url and _avatar_from(claims):
         user.avatar_url = _avatar_from(claims)

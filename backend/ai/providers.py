@@ -12,7 +12,6 @@ from urllib.parse import quote
 import httpx
 
 from ai.catalog import ModelSpec
-from ai.images import draw_test_picture
 from config import settings
 from styles import closest_ratio, size_for
 
@@ -255,30 +254,24 @@ def _pollinations(spec: ModelSpec, request: ImageRequest) -> bytes:
     return response.content
 
 
-# Made on this computer, for tests and for trying the app
-
-
-def _demo(spec: ModelSpec, request: ImageRequest) -> bytes:
-    width, height = size_for(request.aspect_ratio, long_side=512, multiple=16)
-    return draw_test_picture(request.prompt, width, height)
-
-
 @dataclass(frozen=True)
 class Provider:
     label: str
     is_set_up: Callable[[], bool]
     generate: Callable[[ModelSpec, ImageRequest], bytes]
+    # What to put in backend/.env to use it, shown in the app next to models that aren't set up
+    setting: str
 
 
 PROVIDERS: dict[str, Provider] = {
-    "openai": Provider("OpenAI", lambda: bool(settings.OPENAI_API_KEY), _openai),
-    "gemini": Provider("Google", lambda: bool(settings.GEMINI_API_KEY), _gemini),
-    "replicate": Provider("Replicate", lambda: bool(settings.REPLICATE_API_TOKEN), _replicate),
-    "stability": Provider("Stability AI", lambda: bool(settings.STABILITY_API_KEY), _stability),
-    "together": Provider("Together AI", lambda: bool(settings.TOGETHER_API_KEY), _together),
-    "huggingface": Provider("Hugging Face", lambda: bool(settings.HF_TOKEN), _huggingface),
-    "pollinations": Provider("Pollinations", lambda: settings.POLLINATIONS_ENABLED, _pollinations),
-    "demo": Provider("Mint", lambda: settings.DEMO_MODEL_ENABLED, _demo),
+    "openai": Provider("OpenAI", lambda: bool(settings.OPENAI_API_KEY), _openai, "OPENAI_API_KEY"),
+    "gemini": Provider("Google", lambda: bool(settings.GEMINI_API_KEY), _gemini, "GEMINI_API_KEY"),
+    "replicate": Provider("Replicate", lambda: bool(settings.REPLICATE_API_TOKEN), _replicate, "REPLICATE_API_TOKEN"),
+    "stability": Provider("Stability AI", lambda: bool(settings.STABILITY_API_KEY), _stability, "STABILITY_API_KEY"),
+    "together": Provider("Together AI", lambda: bool(settings.TOGETHER_API_KEY), _together, "TOGETHER_API_KEY"),
+    "huggingface": Provider("Hugging Face", lambda: bool(settings.HF_TOKEN), _huggingface, "HF_TOKEN"),
+    "pollinations": Provider("Pollinations", lambda: settings.POLLINATIONS_ENABLED, _pollinations,
+                             "POLLINATIONS_ENABLED=true"),
 }
 
 
@@ -288,6 +281,11 @@ def provider_label(provider: str) -> str:
 
 def is_available(provider: str) -> bool:
     return provider in PROVIDERS and PROVIDERS[provider].is_set_up()
+
+
+def setting_for(provider: str) -> str | None:
+    """What backend/.env needs for this provider, such as "OPENAI_API_KEY"."""
+    return PROVIDERS[provider].setting if provider in PROVIDERS else None
 
 
 def generate(spec: ModelSpec, request: ImageRequest) -> bytes:

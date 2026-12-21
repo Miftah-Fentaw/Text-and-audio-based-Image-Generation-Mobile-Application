@@ -1,37 +1,57 @@
 package media.mint.app.domain.model;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import java.util.Arrays;
+import java.util.Collections;
+
 public class IdeaTest {
 
     private final Idea fox = new Idea("fox", "Reading fox", "A fox with round glasses reading by candlelight",
-            Theme.ANIMALS, ImageStyle.ILLUSTRATION, 0);
+            "animals", "illustration", "3:4", Arrays.asList("cozy", "books"), null);
 
     @Test
     public void emptySearchMatchesEverythingInTheTheme() {
-        assertTrue(fox.matches("", Theme.ALL));
-        assertTrue(fox.matches("   ", Theme.ANIMALS));
-        assertFalse(fox.matches("", Theme.SPACE));
+        assertTrue(fox.matches("", null));
+        assertTrue(fox.matches("   ", "animals"));
+        assertFalse(fox.matches("", "space"));
     }
 
     @Test
-    public void searchLooksAtTitleAndPromptInAnyCase() {
-        assertTrue(fox.matches("READING", Theme.ALL));
-        assertTrue(fox.matches("candle", Theme.ALL));
-        assertFalse(fox.matches("whale", Theme.ALL));
+    public void searchLooksAtTitlePromptAndTagsInAnyCase() {
+        assertTrue(fox.matches("READING", null));
+        assertTrue(fox.matches("candle", null));
+        assertTrue(fox.matches("books", null));
+        assertFalse(fox.matches("whale", null));
     }
 
     @Test
     public void everyWordHasToMatch() {
-        assertTrue(fox.matches(" glasses  fox ", Theme.ALL));
-        assertFalse(fox.matches("fox whale", Theme.ALL));
+        assertTrue(fox.matches(" glasses  fox ", null));
+        assertFalse(fox.matches("fox whale", null));
     }
 
     @Test
     public void searchStaysInsideTheTheme() {
-        assertFalse(fox.matches("fox", Theme.FOOD));
+        assertFalse(fox.matches("fox", "food"));
+    }
+
+    @Test
+    public void itKeepsItsShapeAndStyle() {
+        assertEquals(AspectRatio.from("3:4"), fox.getAspectRatio());
+        assertEquals("illustration", fox.getStyle().getId());
+    }
+
+    @Test
+    public void missingStyleAndShapeFallBack() {
+        Idea plain = new Idea("plain", "Plain", "A plain prompt", null, null, null, null, null);
+        assertTrue(plain.getStyle().isAuto());
+        assertEquals(AspectRatio.from(null), plain.getAspectRatio());
+        assertEquals(Collections.emptyList(), plain.getTags());
+        assertTrue(plain.matches("plain", null));
     }
 }

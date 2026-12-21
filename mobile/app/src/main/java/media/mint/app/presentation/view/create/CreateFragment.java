@@ -92,9 +92,9 @@ public class CreateFragment extends Fragment {
         Ui.padTop(binding.creating);
 
         setUpPrompt();
-        setUpIdeas();
         setUpStyles();
         setUpRatios();
+        setUpIdeas();
         setUpMoreOptions();
         setUpModelAndSharing();
         setUpButtons();
@@ -195,7 +195,18 @@ public class CreateFragment extends Fragment {
     // Ideas, style, shape and more
 
     private void setUpIdeas() {
-        List<Idea> ideas = new ArrayList<>(ServiceLocator.ideas().getIdeas());
+        ServiceLocator.content().observe().observe(getViewLifecycleOwner(), content -> {
+            showIdeaChips(content.getIdeas());
+            styleAdapter.setStyles(content.getStyles());
+            styleAdapter.setSelected(generation.getStyle());
+        });
+    }
+
+    /** A few ideas from the server, picked at random, to start from. */
+    private void showIdeaChips(List<Idea> all) {
+        binding.ideaChips.removeAllViews();
+        Ui.show(binding.ideaChips, !all.isEmpty());
+        List<Idea> ideas = new ArrayList<>(all);
         Collections.shuffle(ideas);
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (Idea idea : ideas.subList(0, Math.min(IDEA_CHIPS, ideas.size()))) {
@@ -207,24 +218,47 @@ public class CreateFragment extends Fragment {
             chip.setChipIconSize(Ui.dp(requireContext(), 16));
             chip.setOnClickListener(v -> {
                 Ui.haptic(v);
-                setPrompt(idea.getPrompt(), idea.getStyle());
+                useIdea(idea);
             });
             binding.ideaChips.addView(chip);
         }
     }
 
+    /** The prompt, style and shape of an idea. */
+    private void useIdea(Idea idea) {
+        setPrompt(idea.getPrompt(), idea.getStyle());
+        chooseRatio(idea.getAspectRatio());
+    }
+
     private void setUpStyles() {
         styleAdapter = new StyleAdapter(this::chooseStyle);
         binding.styles.setAdapter(styleAdapter);
+        styleAdapter.setStyles(ServiceLocator.content().getContent().getStyles());
         styleAdapter.setSelected(generation.getStyle());
-        binding.styles.scrollToPosition(generation.getStyle().ordinal());
+        int position = ServiceLocator.content().getContent().getStyles().indexOf(generation.getStyle());
+        if (position >= 0) {
+            binding.styles.scrollToPosition(position);
+        }
     }
 
     private void chooseStyle(ImageStyle style) {
         generation.setStyle(style);
         styleAdapter.setSelected(style);
-        binding.styles.smoothScrollToPosition(style.ordinal());
+        int position = ServiceLocator.content().getContent().getStyles().indexOf(style);
+        if (position >= 0) {
+            binding.styles.smoothScrollToPosition(position);
+        }
         updateSummary();
+    }
+
+    /** Checks the shape's chip, which sets the shape. */
+    private void chooseRatio(AspectRatio ratio) {
+        AspectRatio[] ratios = AspectRatio.values();
+        for (int i = 0; i < ratios.length && i < binding.ratioChips.getChildCount(); i++) {
+            if (ratios[i] == ratio) {
+                ((Chip) binding.ratioChips.getChildAt(i)).setChecked(true);
+            }
+        }
     }
 
     private void setUpRatios() {
@@ -302,8 +336,8 @@ public class CreateFragment extends Fragment {
     }
 
     private void updateSummary() {
-        binding.styleName.setText(generation.getStyle().label);
-        String look = getString(R.string.style_and_ratio, getString(generation.getStyle().label),
+        binding.styleName.setText(generation.getStyle().getName());
+        String look = getString(R.string.style_and_ratio, generation.getStyle().getName(),
                 getString(R.string.ratio_chip, getString(generation.getRatio().label), generation.getRatio().value));
         AiModel model = generation.getModel();
         String summary = model != null ? getString(R.string.style_and_ratio, model.getName(), look) : look;
@@ -320,10 +354,14 @@ public class CreateFragment extends Fragment {
             navigator.open(new PromptsFragment());
         });
         binding.btnSurprise.setOnClickListener(v -> {
-            List<Idea> ideas = ServiceLocator.ideas().getIdeas();
-            Idea idea = ideas.get(new Random().nextInt(ideas.size()));
+            List<Idea> ideas = ServiceLocator.content().getContent().getIdeas();
+            if (ideas.isEmpty()) {
+                ServiceLocator.content().refresh();
+                Ui.message(binding.getRoot(), R.string.content_not_loaded, Snackbar.LENGTH_LONG).show();
+                return;
+            }
             Ui.haptic(v);
-            setPrompt(idea.getPrompt(), idea.getStyle());
+            useIdea(ideas.get(new Random().nextInt(ideas.size())));
         });
         binding.btnRetry.setOnClickListener(v -> {
             generation.reset();
@@ -368,13 +406,13 @@ public class CreateFragment extends Fragment {
         handler.removeCallbacks(ticker);
         if (show) {
             GenerationRequest running = generation.getRunning();
-            AspectRatio ratio = running != null ? running.getRatio() : generation.getRatio();
-            binding.loaderFrame.setRatio(ratio.ratio);
             binding.creatingPrompt.setText(running != null ? running.getPrompt() : generation.getDraft());
             shownStep = -1;
             ticker.run();
+            binding.creating.showNow();
+        } else {
+            binding.creating.hide();
         }
-        Ui.fade(binding.creating, show);
     }
 
     /** Updates the time and the step while the image is made. */

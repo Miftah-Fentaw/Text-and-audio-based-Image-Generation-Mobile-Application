@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Signing in. Google is the only way in; debug builds also offer a test user. -->
+<!-- Signing in. Google is the only way in. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -86,39 +86,16 @@
             android:id="@+id/message"
             style="@style/Text.Mint.Message"
             android:layout_marginTop="20dp"
+            android:textIsSelectable="true"
             android:visibility="gone" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_google"
-                style="@style/Widget.Mint.Button.Google"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/continue_google" />
-
-            <com.google.android.material.progressindicator.CircularProgressIndicator
-                android:id="@+id/progress"
-                style="@style/Widget.Mint.Progress"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:visibility="gone"
-                app:indicatorColor="@color/google_button_text"
-                app:indicatorSize="22dp" />
-        </FrameLayout>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_test_user"
-            style="@style/Widget.Mint.Button.Text"
+            android:id="@+id/btn_google"
+            style="@style/Widget.Mint.Button.Google"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/continue_test_user"
-            android:visibility="gone" />
+            android:layout_marginTop="28dp"
+            android:text="@string/continue_google" />
 
         <TextView
             android:id="@+id/terms"

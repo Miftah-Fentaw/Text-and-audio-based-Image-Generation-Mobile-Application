@@ -1,15 +1,31 @@
 package media.mint.app.presentation.view.prompts;
 
 import media.mint.app.domain.model.HistoryItem;
+import media.mint.app.domain.model.ImageStyle;
 import media.mint.app.presentation.adapter.PromptAdapter;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class PromptsGroupTest {
+
+    @Before
+    public void offerStyles() {
+        // As the server's content would
+        ImageStyle.offer(Arrays.asList(ImageStyle.auto(),
+                new ImageStyle("photo", "Photo", null, "realistic photo", false, null)));
+    }
+
+    @After
+    public void forgetStyles() {
+        ImageStyle.offer(Collections.emptyList());
+    }
 
     private static HistoryItem item(String id, String prompt, String style) {
         return new HistoryItem(id, prompt, "http://x/" + id + ".png", "2026-12-15T10:00:00", false,

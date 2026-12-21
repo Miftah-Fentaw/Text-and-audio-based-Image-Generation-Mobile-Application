@@ -91,22 +91,13 @@
                 android:text="@string/signed_in_with_google"
                 app:drawableStartCompat="@drawable/ic_google" />
 
-            <FrameLayout
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_save"
+                style="@style/Widget.Mint.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="26dp">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_save"
-                    style="@style/Widget.Mint.Button"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/save_changes" />
-
-                <com.google.android.material.progressindicator.CircularProgressIndicator
-                    android:id="@+id/progress"
-                    style="@style/Widget.Mint.Progress.OnButton" />
-            </FrameLayout>
+                android:layout_marginTop="26dp"
+                android:text="@string/save_changes" />
 
             <!-- Deleting the account -->
             <LinearLayout

@@ -4,7 +4,10 @@ import com.google.gson.Gson;
 import media.mint.app.data.model.ApiDtos;
 import media.mint.app.domain.model.Activity;
 import media.mint.app.domain.model.ActivityPage;
+import media.mint.app.domain.model.AppContent;
 import media.mint.app.domain.model.HistoryItem;
+import media.mint.app.domain.model.Idea;
+import media.mint.app.domain.model.ImageStyle;
 import media.mint.app.domain.model.ModelCatalog;
 import media.mint.app.domain.model.PublicImage;
 import media.mint.app.domain.model.ReportedImage;
@@ -112,14 +115,14 @@ public class MappersTest {
         ModelCatalog catalog = Mappers.toCatalog(gson.fromJson("{\"items\": ["
                 + "{\"id\": \"imagen-4\", \"name\": \"Imagen 4\", \"description\": \"Google\", \"provider\": \"Google\","
                 + " \"speed\": \"standard\", \"aspect_ratios\": [\"1:1\", \"16:9\"], \"supports_negative_prompt\": false},"
-                + "{\"id\": \"demo\", \"name\": null}"
+                + "{\"id\": \"sdxl\", \"name\": null}"
                 + "], \"default\": \"imagen-4\", \"voice\": true}", ApiDtos.Models.class));
 
         assertEquals(2, catalog.getModels().size());
         assertEquals("imagen-4", catalog.pick(null).getId());
         assertFalse(catalog.find("imagen-4").supportsNegativePrompt());
         // A model without a name goes by its id
-        assertEquals("demo", catalog.find("demo").getName());
+        assertEquals("sdxl", catalog.find("sdxl").getName());
         assertTrue(catalog.isVoiceOnServer());
         assertTrue(Mappers.toCatalog(null).isEmpty());
     }
@@ -127,10 +130,9 @@ public class MappersTest {
     @Test
     public void readsTheSignedInUser() {
         User user = Mappers.toUser(gson.fromJson("{\"id\": \"u\", \"name\": \"Ada Lovelace\", \"email\": null,"
-                + " \"avatar_url\": null, \"is_anonymous\": true, \"default_visibility\": \"public\"}", ApiDtos.Me.class));
+                + " \"avatar_url\": null, \"default_visibility\": \"public\"}", ApiDtos.Me.class));
         assertEquals("Ada", user.getFirstName());
         assertEquals("", user.getEmail());
-        assertTrue(user.isAnonymous());
         assertTrue(user.isDefaultPublic());
     }
 
@@ -139,5 +141,45 @@ public class MappersTest {
         assertEquals("{\"visibility\":\"public\"}", gson.toJson(new ApiDtos.Visibility(true)));
         assertEquals("{\"default_visibility\":\"private\"}", gson.toJson(new ApiDtos.MeUpdate(null, false)));
         assertEquals("{\"name\":\"Ada\"}", gson.toJson(new ApiDtos.MeUpdate("Ada", null)));
+    }
+
+    @Test
+    public void readsTheContentAndSkipsBrokenRows() {
+        ApiDtos.Content dto = gson.fromJson("{"
+                + "\"themes\": [{\"id\": \"animals\", \"name\": \"Animals\", \"description\": \"Pets and wild ones\"}],"
+                + "\"styles\": [{\"id\": \"auto\", \"name\": \"Auto\", \"prompt_words\": null, \"monochrome\": false,"
+                + " \"picture_url\": null},"
+                + " {\"id\": \"sketch\", \"name\": \"Sketch\", \"description\": \"Pencil on paper\","
+                + " \"prompt_words\": \"pencil sketch\", \"monochrome\": true, \"picture_url\": \"https://img/sketch\"}],"
+                + "\"ideas\": [{\"id\": \"fox\", \"title\": \"Reading fox\", \"prompt\": \"A fox reading\","
+                + " \"theme\": \"animals\", \"style\": \"sketch\", \"aspect_ratio\": \"3:4\", \"tags\": [\"cozy\"],"
+                + " \"picture_url\": \"https://img/fox\"},"
+                + " {\"id\": \"broken\", \"title\": \"No prompt\"}],"
+                + "\"tips\": [{\"id\": \"light\", \"title\": \"Name the light\", \"body\": \"Light sets the mood.\","
+                + " \"before\": \"a fox\", \"after\": \"a fox at golden hour\"}],"
+                + "\"prompt_words\": [{\"id\": \"subjects\", \"name\": \"Subjects\", \"kind\": \"subject\","
+                + " \"words\": [\"a red fox\"]},"
+                + " {\"id\": \"places\", \"name\": \"Place\", \"kind\": \"place\", \"words\": [\"in a forest\"]},"
+                + " {\"id\": \"empty\", \"name\": \"Empty\", \"kind\": \"words\", \"words\": []}]"
+                + "}", ApiDtos.Content.class);
+
+        AppContent content = Mappers.toContent(dto);
+        assertEquals(1, content.getThemes().size());
+        assertEquals("Animals", content.findTheme("animals").getName());
+        assertEquals(2, content.getStyles().size());
+        ImageStyle sketch = content.getStyles().get(1);
+        assertEquals("Sketch", sketch.getName());
+        assertTrue(sketch.isMonochrome());
+        assertEquals("a fox, pencil sketch", sketch.applyTo("a fox"));
+        assertEquals(1, content.getIdeas().size());
+        Idea fox = content.findIdea("fox");
+        assertEquals("https://img/fox", fox.getPictureUrl());
+        assertEquals("animals", fox.getThemeId());
+        assertNull(content.findIdea("broken"));
+        assertEquals("a fox at golden hour", content.getTips().get(0).getAfter());
+        assertEquals(2, content.getPromptWords().size());
+        assertTrue(content.getPromptWords().get(0).isSubjects());
+        assertTrue(content.getPromptWords().get(1).isPlace());
+        assertTrue(Mappers.toContent(null).isEmpty());
     }
 }

@@ -23,8 +23,11 @@ public class MintApp extends Application {
         Notifications.createChannel(this);
         registerActivityLifecycleCallbacks(new VisibilityTracker());
         if (BuildConfig.DEBUG) {
-            // The computer running the server may have another address on this network
-            DevServer.find(ServiceLocator.preferences(), null);
+            // The computer running the server may have another address on this network. The
+            // content is loaded once it's known.
+            DevServer.find(ServiceLocator.preferences(), () -> ServiceLocator.content().refresh());
+        } else {
+            ServiceLocator.content().refresh();
         }
     }
 
@@ -36,7 +39,10 @@ public class MintApp extends Application {
     private static class VisibilityTracker implements ActivityLifecycleCallbacks {
         @Override
         public void onActivityStarted(@NonNull Activity activity) {
-            startedActivities++;
+            if (startedActivities++ == 0) {
+                // Back in the app: the ideas, styles and tips may have changed on the server
+                ServiceLocator.content().refresh();
+            }
         }
 
         @Override

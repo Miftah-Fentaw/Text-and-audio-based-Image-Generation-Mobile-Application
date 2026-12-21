@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -27,14 +28,20 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 import media.mint.app.R;
 import media.mint.app.databinding.ViewEmptyBinding;
 import media.mint.app.databinding.ViewHeaderBinding;
+import media.mint.app.domain.repository.ContentRepository;
+import media.mint.app.presentation.widget.LoadingOverlay;
+import media.mint.app.presentation.widget.PullRefreshLayout;
+import media.mint.app.util.Constants;
+import media.mint.app.util.ServiceLocator;
 
 import java.util.Calendar;
 
@@ -171,16 +178,17 @@ public final class Ui {
     }
 
     /**
-     * Pull to refresh in the app's colours. {@code scrolling} is the list inside: only when it is at
-     * the top does pulling down refresh, even when it sits in a frame with its empty view.
+     * Pull to refresh with the Mint animation. {@code scrolling} is the list inside: only when it is
+     * at the top does pulling down refresh, even when it sits in a frame with its empty view. After
+     * letting go, {@code loading} shows over the screen while it loads.
      */
-    public static void setUpRefresh(SwipeRefreshLayout refresh, View scrolling, Runnable onRefresh) {
-        Context context = refresh.getContext();
-        refresh.setColorSchemeColors(ContextCompat.getColor(context, R.color.accent));
-        refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(context, R.color.surface_raised));
-        refresh.setOnChildScrollUpCallback((parent, child) ->
-                scrolling.getVisibility() == View.VISIBLE && scrolling.canScrollVertically(-1));
-        refresh.setOnRefreshListener(onRefresh::run);
+    public static void setUpRefresh(PullRefreshLayout refresh, View scrolling, LoadingOverlay loading,
+                                    Runnable onRefresh) {
+        refresh.setScrollingView(scrolling);
+        refresh.setOnRefreshListener(() -> {
+            loading.asked();
+            onRefresh.run();
+        });
     }
 
     /** The empty view saying a list couldn't load, with Try again. */
@@ -192,6 +200,49 @@ public final class Ui {
 
     public static void show(View view, boolean visible) {
         view.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * Covers a screen made from the server's content (ideas, styles, tips, prompt words) while that
+     * loads for the first time. If it can't load, a message offers to try again.
+     */
+    public static LoadingOverlay coverWhileContentLoads(Fragment fragment, @StringRes int message) {
+        LoadingOverlay loading = LoadingOverlay.attach(fragment);
+        ContentRepository content = ServiceLocator.content();
+        boolean[] told = {false};
+        Runnable update = () -> {
+            ContentRepository.Status status = content.getStatus().getValue();
+            boolean empty = content.getContent().isEmpty();
+            loading.setLoading(status == ContentRepository.Status.LOADING, empty, message);
+            if (status == ContentRepository.Status.FAILED && empty && !told[0] && fragment.getView() != null) {
+                told[0] = true;
+                message(fragment.requireView(), R.string.content_failed, Snackbar.LENGTH_INDEFINITE)
+                        .setAction(R.string.retry, v -> {
+                            told[0] = false;
+                            content.refresh();
+                        })
+                        .show();
+            }
+        };
+        content.getStatus().observe(fragment.getViewLifecycleOwner(), status -> update.run());
+        content.observe().observe(fragment.getViewLifecycleOwner(), value -> update.run());
+        return loading;
+    }
+
+    /** Loads the picture of an idea or a style. Without one, a plain tile stands in. */
+    public static void loadPicture(ImageView view, @Nullable String url) {
+        if (url == null || url.isEmpty()) {
+            Glide.with(view).clear(view);
+            view.setImageResource(R.color.image_placeholder);
+            return;
+        }
+        Glide.with(view)
+                .load(url)
+                .timeout(Constants.IMAGE_TIMEOUT_MS)
+                .placeholder(R.color.image_placeholder)
+                .error(R.drawable.image_error)
+                .transition(DrawableTransitionOptions.withCrossFade(200))
+                .into(view);
     }
 
     /** Shows or hides with a short fade. */
@@ -233,26 +284,6 @@ public final class Ui {
     public static void haptic(View view) {
         view.performHapticFeedback(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
-    }
-
-    /** Puts a spinner in place of the button's text while something is sent. */
-    public static void busy(MaterialButton button, View progress, boolean busy) {
-        if (busy == (progress.getVisibility() == View.VISIBLE)) {
-            return;
-        }
-        if (busy) {
-            button.setTag(R.id.tag_text_colors, button.getTextColors());
-            button.setTextColor(Color.TRANSPARENT);
-            button.setIconTint(ColorStateList.valueOf(Color.TRANSPARENT));
-        } else {
-            Object colors = button.getTag(R.id.tag_text_colors);
-            if (colors instanceof ColorStateList) {
-                button.setTextColor((ColorStateList) colors);
-                button.setIconTint((ColorStateList) colors);
-            }
-        }
-        button.setClickable(!busy);
-        show(progress, busy);
     }
 
     /** A line above a form: a problem in red, or news in the accent colour. Null hides it. */

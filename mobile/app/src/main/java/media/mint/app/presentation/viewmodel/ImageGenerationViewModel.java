@@ -158,7 +158,7 @@ public class ImageGenerationViewModel extends ViewModel {
         ratio = request.getRatio();
         negativePrompt = request.getNegativePrompt() != null ? request.getNegativePrompt() : "";
         ModelCatalog catalog = models.getValue();
-        if (request.getModelId() != null && catalog != null && catalog.find(request.getModelId()) != null) {
+        if (request.getModelId() != null && catalog != null && catalog.findAvailable(request.getModelId()) != null) {
             modelId = request.getModelId();
             publishModel();
         }
@@ -166,7 +166,7 @@ public class ImageGenerationViewModel extends ViewModel {
 
     // Models
 
-    /** The models the server offers. The last list it gave comes first. */
+    /** Every model the server knows, set up or not. The last list it gave comes first. */
     public LiveData<ModelCatalog> getModels() {
         return models;
     }
@@ -211,7 +211,11 @@ public class ImageGenerationViewModel extends ViewModel {
         return catalog != null ? catalog.pick(modelId) : null;
     }
 
+    /** Only a model the server has set up can be chosen; others are ignored. */
     public void setModel(AiModel model) {
+        if (!model.isAvailable()) {
+            return;
+        }
         modelId = model.getId();
         preferences.setModelId(modelId);
         publishModel();
@@ -279,7 +283,7 @@ public class ImageGenerationViewModel extends ViewModel {
         negativePrompt = request.getNegativePrompt() != null ? request.getNegativePrompt() : "";
         // The same model when the server still offers it; shared only if the user shares now
         ModelCatalog catalog = models.getValue();
-        String model = request.getModelId() != null && catalog != null && catalog.find(request.getModelId()) != null
+        String model = request.getModelId() != null && catalog != null && catalog.findAvailable(request.getModelId()) != null
                 ? request.getModelId() : modelIdToSend();
         start(request.with(model, isShared()), null);
     }

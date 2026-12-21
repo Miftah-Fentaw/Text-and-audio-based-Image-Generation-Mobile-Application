@@ -22,6 +22,7 @@ import media.mint.app.domain.model.User;
 import media.mint.app.presentation.state.UiState;
 import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
+import media.mint.app.presentation.widget.LoadingOverlay;
 import media.mint.app.presentation.viewmodel.AuthViewModel;
 import media.mint.app.util.ServiceLocator;
 
@@ -70,10 +71,12 @@ public class EditProfileFragment extends Fragment {
             }
         });
 
+        LoadingOverlay loading = LoadingOverlay.attach(this);
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         viewModel.getState().observe(getViewLifecycleOwner(), state -> {
             boolean busy = state.getStatus() == UiState.Status.LOADING;
-            Ui.busy(binding.btnSave, binding.progress, busy && !deleting);
+            loading.setShowing(busy, deleting ? R.string.loading_deleting_account : R.string.loading_saving_profile);
+            binding.btnSave.setEnabled(!busy);
             binding.btnDelete.setEnabled(!busy);
             if (state.getStatus() == UiState.Status.SUCCESS) {
                 if (deleting) {

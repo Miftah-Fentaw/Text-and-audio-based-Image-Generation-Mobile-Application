@@ -1,26 +1,10 @@
-"""The looks the app offers. Keep the ids in step with ImageStyle.java in the Android app."""
-
-STYLE_WORDS: dict[str, str | None] = {
-    "auto": None,
-    "photo": "realistic photo",
-    "illustration": "flat illustration",
-    "3d": "soft 3D render",
-    "watercolor": "watercolor painting",
-    "sketch": "pencil sketch",
-    "comic": "comic book art",
-    "pixel_art": "pixel art",
-}
+"""Shapes, and how a style's words join the prompt. The styles themselves are in the styles table."""
 
 ASPECT_RATIOS = ("1:1", "3:4", "4:3", "9:16", "16:9")
 
 
-def normalize_style(style: str | None) -> str:
-    return style if style in STYLE_WORDS else "auto"
-
-
-def apply_style(prompt: str, style: str) -> str:
-    """The prompt the model receives: the user's words with the words of the look."""
-    words = STYLE_WORDS.get(style)
+def apply_style(prompt: str, words: str | None) -> str:
+    """The prompt the model receives: the user's words with the words of the look (styles.prompt_words)."""
     prompt = prompt.strip()
     if not words or prompt.lower().endswith(", " + words.lower()):
         return prompt

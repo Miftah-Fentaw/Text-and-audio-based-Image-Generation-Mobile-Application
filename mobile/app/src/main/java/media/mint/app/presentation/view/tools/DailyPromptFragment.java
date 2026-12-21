@@ -21,7 +21,9 @@ import com.google.android.material.chip.Chip;
 import media.mint.app.R;
 import media.mint.app.databinding.FragmentDailyBinding;
 import media.mint.app.databinding.ItemDailyBinding;
+import media.mint.app.domain.model.AppContent;
 import media.mint.app.domain.model.Idea;
+import media.mint.app.domain.model.Theme;
 import media.mint.app.domain.usecase.DailyIdeas;
 import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
@@ -51,29 +53,46 @@ public class DailyPromptFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Navigator navigator = Navigator.from(this);
         Ui.setUpHeader(this, binding.header, R.string.daily_title);
+        Ui.coverWhileContentLoads(this, R.string.loading_daily);
 
-        List<Idea> ideas = ServiceLocator.ideas().getIdeas();
+        ServiceLocator.content().observe().observe(getViewLifecycleOwner(),
+                content -> show(content, savedInstanceState == null));
+    }
+
+    /** Today's idea and the ones of the last days, from the ideas the server offers. */
+    private void show(AppContent content, boolean animate) {
+        Navigator navigator = Navigator.from(this);
+        List<Idea> ideas = content.getIdeas();
+        Ui.show(binding.content, !ideas.isEmpty());
+        if (ideas.isEmpty()) {
+            return;
+        }
         long now = System.currentTimeMillis();
         long today = DailyIdeas.dayNumber(now, TimeZone.getDefault());
         Idea idea = DailyIdeas.forDay(ideas, today);
+        boolean first = binding.ideaTitle.getText().length() == 0;
 
-        binding.picture.setImageResource(idea.getPicture());
+        Ui.loadPicture(binding.picture, idea.getPictureUrl());
         binding.date.setText(dayLabel(now, R.string.daily_today, "EEEEdMMMM"));
         binding.ideaTitle.setText(idea.getTitle());
         binding.prompt.setText(idea.getPrompt());
-        detail(idea.getTheme().label, R.drawable.ic_explore);
-        detail(idea.getStyle().label, R.drawable.ic_palette);
+        binding.details.removeAllViews();
+        Theme theme = content.findTheme(idea.getThemeId());
+        if (theme != null) {
+            detail(theme.getName(), R.drawable.ic_explore);
+        }
+        detail(idea.getStyle().getName(), R.drawable.ic_palette);
 
-        binding.btnUse.setOnClickListener(v -> navigator.openTyping(idea.getPrompt(), idea.getStyle()));
+        binding.btnUse.setOnClickListener(v -> navigator.openIdea(idea));
         binding.btnBuild.setOnClickListener(v -> navigator.open(PromptBuilderFragment.newInstance(idea.getPrompt())));
         binding.btnCopy.setOnClickListener(v -> copy(idea.getPrompt()));
 
+        binding.earlier.removeAllViews();
         for (int daysAgo = 1; daysAgo <= EARLIER_DAYS; daysAgo++) {
             Idea earlier = DailyIdeas.forDay(ideas, today - daysAgo);
             ItemDailyBinding row = ItemDailyBinding.inflate(getLayoutInflater(), binding.earlier, false);
-            row.thumb.setImageResource(earlier.getPicture());
+            Ui.loadPicture(row.thumb, earlier.getPictureUrl());
             row.day.setText(daysAgo == 1 ? getString(R.string.yesterday)
                     : dayLabel(now - daysAgo * DailyIdeas.DAY_MILLIS, 0, "EEEE"));
             row.prompt.setText(earlier.getPrompt());
@@ -81,7 +100,7 @@ public class DailyPromptFragment extends Fragment {
             binding.earlier.addView(row.getRoot());
         }
 
-        if (savedInstanceState == null) {
+        if (animate && first) {
             // The picture settles into place
             binding.picture.setScaleX(1.06f);
             binding.picture.setScaleY(1.06f);
@@ -98,7 +117,7 @@ public class DailyPromptFragment extends Fragment {
         return prefix == 0 ? date : getString(R.string.daily_date, getString(prefix), date);
     }
 
-    private void detail(@StringRes int text, @DrawableRes int icon) {
+    private void detail(String text, @DrawableRes int icon) {
         Chip chip = (Chip) getLayoutInflater().inflate(R.layout.view_detail_chip, binding.details, false);
         chip.setText(text);
         chip.setChipIconResource(icon);

@@ -17,6 +17,7 @@ import media.mint.app.presentation.adapter.StyleCardAdapter;
 import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.viewmodel.ImageGenerationViewModel;
+import media.mint.app.util.ServiceLocator;
 
 /** Every style with a picture and a line about the look. Tapping one opens create with it. */
 public class StylesFragment extends Fragment {
@@ -34,6 +35,7 @@ public class StylesFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         Navigator navigator = Navigator.from(this);
         Ui.setUpHeader(this, binding.header, R.string.styles_title);
+        Ui.coverWhileContentLoads(this, R.string.loading_styles);
         ImageGenerationViewModel generation = new ViewModelProvider(requireActivity()).get(ImageGenerationViewModel.class);
 
         StyleCardAdapter adapter = new StyleCardAdapter(generation.getStyle(), style -> {
@@ -43,6 +45,7 @@ public class StylesFragment extends Fragment {
         GridLayoutManager layout = new GridLayoutManager(requireContext(), 2);
         binding.grid.setLayoutManager(layout);
         binding.grid.setAdapter(adapter);
+        ServiceLocator.content().observe().observe(getViewLifecycleOwner(), content -> adapter.setStyles(content.getStyles()));
     }
 
     @Override

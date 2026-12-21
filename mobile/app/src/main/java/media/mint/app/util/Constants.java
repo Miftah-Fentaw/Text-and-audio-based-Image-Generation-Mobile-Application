@@ -1,6 +1,6 @@
 package media.mint.app.util;
 
-/** The addresses of the server and of Supabase are build settings, read from local.properties. */
+/** The addresses of the server and of Supabase are build settings, read from mobile/.env. */
 public final class Constants {
     public static final int CONNECT_TIMEOUT_SECONDS = 30;
     public static final int READ_TIMEOUT_SECONDS = 120;

@@ -1,10 +1,16 @@
 package media.mint.app.data.auth;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.pm.SigningInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.CancellationSignal;
 import android.util.Base64;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -48,6 +54,10 @@ public final class GoogleSignIn {
         void onError(String message);
     }
 
+    private static final String TAG = "GoogleSignIn";
+    /** Google's error when no Android OAuth client matches this app's package and signing key. */
+    static final String CONSOLE_NOT_SET_UP = "28444";
+
     private GoogleSignIn() {
     }
 
@@ -83,15 +93,82 @@ public final class GoogleSignIn {
                         } else if (e instanceof NoCredentialException) {
                             result.onError(activity.getString(R.string.google_no_account));
                         } else {
-                            result.onError(activity.getString(R.string.google_failed));
+                            result.onError(describe(activity, e));
                         }
                     }
                 });
     }
 
+    /**
+     * What to tell the user. Google's own reason is logged. Release builds just ask to try again;
+     * debug builds name the reason, and for a Google Cloud setup problem say what to register.
+     */
+    private static String describe(Context context, GetCredentialException e) {
+        String kind = e.getClass().getSimpleName();
+        String reason = e.getMessage() != null && !e.getMessage().trim().isEmpty() ? e.getMessage().trim() : kind;
+        Log.w(TAG, "Sign in with Google failed: " + kind + ": " + reason);
+        if (!BuildConfig.DEBUG) {
+            return context.getString(R.string.google_failed);
+        }
+        if (isConsoleNotSetUp(reason)) {
+            String sha1 = signingSha1(context);
+            Log.w(TAG, "Google Cloud needs an Android OAuth client for " + context.getPackageName() + " with SHA-1 " + sha1
+                    + ", in the same project as the Web client ID.");
+            return context.getString(R.string.google_console_not_set_up, context.getPackageName(), sha1);
+        }
+        return context.getString(R.string.google_failed_reason, reason);
+    }
+
+    /** Whether Google's message is the one for a missing or mismatched Android OAuth client. */
+    static boolean isConsoleNotSetUp(String reason) {
+        return reason != null && (reason.contains(CONSOLE_NOT_SET_UP) || reason.contains("Developer console is not set up"));
+    }
+
+    /**
+     * The SHA-1 of the key this build is signed with, written as Google Cloud asks for it, or "?" if
+     * it can't be read. Only shown to the developer; nothing is decided by it.
+     */
+    @SuppressLint("PackageManagerGetSignatures")
+    @SuppressWarnings("deprecation")
+    private static String signingSha1(Context context) {
+        try {
+            PackageManager packages = context.getPackageManager();
+            Signature signature;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                SigningInfo info = packages.getPackageInfo(context.getPackageName(),
+                        PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+                if (info == null) {
+                    return "?";
+                }
+                Signature[] signers = info.hasMultipleSigners()
+                        ? info.getApkContentsSigners() : info.getSigningCertificateHistory();
+                // The history ends with the key in use now
+                signature = info.hasMultipleSigners() ? signers[0] : signers[signers.length - 1];
+            } else {
+                signature = packages.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNATURES).signatures[0];
+            }
+            return fingerprint(MessageDigest.getInstance("SHA-1").digest(signature.toByteArray()));
+        } catch (PackageManager.NameNotFoundException | NoSuchAlgorithmException | RuntimeException e) {
+            return "?";
+        }
+    }
+
+    /** Bytes as upper-case hex pairs with colons, like {@code EA:E8:C0}. */
+    static String fingerprint(byte[] bytes) {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : bytes) {
+            if (hex.length() > 0) {
+                hex.append(':');
+            }
+            hex.append(String.format(Locale.ROOT, "%02X", b));
+        }
+        return hex.toString();
+    }
+
     private static void read(Context context, Credential credential, String nonce, Result result) {
         if (!(credential instanceof CustomCredential)
                 || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+            Log.w(TAG, "Sign in with Google answered with another kind of credential: " + credential.getType());
             result.onError(context.getString(R.string.google_failed));
             return;
         }
@@ -103,6 +180,7 @@ public final class GoogleSignIn {
                     photo != null ? photo.toString() : null));
         } catch (Exception e) {
             // The answer was not a Google ID token after all
+            Log.w(TAG, "Sign in with Google answered with a token that couldn't be read", e);
             result.onError(context.getString(R.string.google_failed));
         }
     }

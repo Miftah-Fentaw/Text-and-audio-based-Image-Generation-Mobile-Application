@@ -17,7 +17,7 @@ public class ModelCatalogTest {
     }
 
     private final ModelCatalog catalog = new ModelCatalog(
-            Arrays.asList(model("flux", "1:1", "16:9"), model("imagen"), model("demo")), "imagen", true);
+            Arrays.asList(model("flux", "1:1", "16:9"), model("imagen"), model("sdxl")), "imagen", true);
 
     @Test
     public void picksTheChosenModelWhileTheServerOffersIt() {
@@ -28,7 +28,7 @@ public class ModelCatalogTest {
     public void fallsBackToTheServersDefaultThenTheFirst() {
         assertEquals("imagen", catalog.pick("gone").getId());
         assertEquals("imagen", catalog.pick(null).getId());
-        ModelCatalog noDefault = new ModelCatalog(Arrays.asList(model("flux"), model("demo")), null, false);
+        ModelCatalog noDefault = new ModelCatalog(Arrays.asList(model("flux"), model("sdxl")), null, false);
         assertEquals("flux", noDefault.pick("gone").getId());
     }
 

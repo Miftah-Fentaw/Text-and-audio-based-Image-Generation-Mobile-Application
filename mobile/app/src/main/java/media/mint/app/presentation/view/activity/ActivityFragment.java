@@ -23,6 +23,7 @@ import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.view.explore.CreatorFragment;
 import media.mint.app.presentation.view.explore.PublicImageFragment;
 import media.mint.app.presentation.viewmodel.ActivityViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 
 import java.util.List;
 
@@ -33,6 +34,7 @@ public class ActivityFragment extends Fragment {
     private static final int LOAD_AHEAD = 6;
 
     private FragmentActivityBinding binding;
+    private LoadingOverlay loading;
     private ActivityViewModel activity;
     private ActivityAdapter adapter;
 
@@ -65,15 +67,17 @@ public class ActivityFragment extends Fragment {
                 }
             }
         });
-        Ui.setUpRefresh(binding.refresh, binding.list, activity::refresh);
+        loading = LoadingOverlay.attach(this);
+        Ui.setUpRefresh(binding.refresh, binding.list, loading, activity::refresh);
 
         activity.getItems().observe(getViewLifecycleOwner(), items -> {
             adapter.submitList(items);
             update();
         });
         activity.getState().observe(getViewLifecycleOwner(), state -> {
-            binding.refresh.setRefreshing(state.getStatus() == UiState.Status.LOADING);
             List<Activity> shown = activity.getItems().getValue();
+            loading.setLoading(state.getStatus() == UiState.Status.LOADING, shown == null || shown.isEmpty(),
+                    R.string.loading_activity);
             if (state.getStatus() == UiState.Status.ERROR && shown != null && !shown.isEmpty()) {
                 Ui.message(binding.getRoot(), state.getErrorMessage(), Snackbar.LENGTH_LONG).show();
                 activity.errorShown();

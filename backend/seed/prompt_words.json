@@ -1,0 +1,28 @@
+[
+  {"id": "subjects", "name": "What's in it", "kind": "subject", "words": [
+    "a red fox reading a book", "a tiny robot watering plants", "an old lighthouse on a cliff",
+    "a whale made of stars", "a cat wearing a raincoat", "a treehouse with lanterns",
+    "a hot air balloon festival", "a bowl of steaming ramen", "an astronaut on a swing",
+    "a dragon guarding a library", "a vintage red bicycle with a basket of flowers",
+    "a polar bear drinking hot cocoa", "a castle built on a giant turtle", "a koi fish swimming through clouds",
+    "a cozy bookshop on a rainy corner", "a samurai standing in a field of sunflowers"]},
+  {"id": "places", "name": "Where", "kind": "place", "words": [
+    "in a misty forest", "in a busy city at night", "by the sea", "in outer space", "in a cozy room",
+    "on a mountain top", "under the water", "in a flower field", "in a desert at dusk", "on a snowy rooftop",
+    "in an old library", "on a floating island"]},
+  {"id": "lights", "name": "Light", "kind": "words", "words": [
+    "golden hour light", "soft morning light", "neon lights", "moonlight", "studio lighting", "candlelight",
+    "dramatic backlight", "light through stained glass", "fairy lights", "stormy light"]},
+  {"id": "moods", "name": "Mood", "kind": "words", "words": [
+    "calm mood", "dreamy mood", "playful mood", "mysterious mood", "epic mood", "cozy mood",
+    "nostalgic mood", "eerie mood", "joyful mood", "lonely mood"]},
+  {"id": "colors", "name": "Colors", "kind": "words", "words": [
+    "warm colors", "cool blue tones", "pastel colors", "black and white", "vivid colors", "earthy tones",
+    "teal and orange", "muted vintage colors", "gold and deep green", "pink and purple"]},
+  {"id": "views", "name": "View", "kind": "words", "words": [
+    "close-up", "wide view", "seen from above", "at eye level", "centered composition", "low angle looking up",
+    "through a window", "reflected in water"]},
+  {"id": "details", "name": "Detail", "kind": "words", "words": [
+    "highly detailed", "simple and minimal", "soft focus background", "sharp focus", "rich textures",
+    "tiny hidden details", "lots of empty space", "film grain"]}
+]

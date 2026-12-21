@@ -3,16 +3,12 @@ package media.mint.app.data.repository;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import media.mint.app.BuildConfig;
 import media.mint.app.R;
 import media.mint.app.data.api.ApiClient;
 import media.mint.app.data.api.ApiErrors;
-import media.mint.app.data.api.DevServer;
 import media.mint.app.data.api.Mappers;
 import media.mint.app.data.api.SessionEvents;
 import media.mint.app.data.auth.SupabaseClient;
-import media.mint.app.data.auth.TestSignIn;
-import media.mint.app.data.local.AppPreferences;
 import media.mint.app.data.local.TokenStore;
 import media.mint.app.data.model.ApiDtos;
 import media.mint.app.data.model.SupabaseDtos;
@@ -20,24 +16,19 @@ import media.mint.app.domain.model.GoogleAccount;
 import media.mint.app.domain.model.User;
 import media.mint.app.domain.repository.AuthRepository;
 
-import java.io.IOException;
-
 import retrofit2.Call;
 import retrofit2.Response;
 
 /**
  * Accounts are Supabase Auth users. Signing in gets a Supabase session; the server checks its
  * access token on every request and keeps the profile (name, sharing default) in its database.
- * Debug builds can also sign in as a test user, which the server signs in itself (see TestSignIn).
  */
 public class SupabaseAuthRepository implements AuthRepository {
 
     private final TokenStore tokens;
-    private final AppPreferences preferences;
 
-    public SupabaseAuthRepository(TokenStore tokens, AppPreferences preferences) {
+    public SupabaseAuthRepository(TokenStore tokens) {
         this.tokens = tokens;
-        this.preferences = preferences;
     }
 
     @Nullable
@@ -60,18 +51,6 @@ public class SupabaseAuthRepository implements AuthRepository {
         SupabaseClient.service()
                 .signInWithIdToken(new SupabaseDtos.IdTokenGrant(account.idToken, account.nonce))
                 .enqueue(new SessionAnswer(callback, account));
-    }
-
-    @Override
-    public void signInAsTestUser(Callback callback) {
-        if (!BuildConfig.DEBUG) {
-            callback.onError(ApiErrors.text(R.string.test_sign_in_off));
-            return;
-        }
-        // The computer may be on another address than when the app was built: look for it first
-        DevServer.find(preferences, () -> TestSignIn.service(preferences.getServerUrl())
-                .signIn(TestSignIn.request(preferences))
-                .enqueue(new TestSessionAnswer(callback)));
     }
 
     @Override
@@ -116,9 +95,8 @@ public class SupabaseAuthRepository implements AuthRepository {
     @Override
     public void signOut() {
         String token = tokens.getToken();
-        boolean test = tokens.isTestSession();
         tokens.clear();
-        if (token != null && !test && isSetUp()) {
+        if (token != null && isSetUp()) {
             // Ends the session at Supabase too. Nothing to do if it fails: the phone has forgotten it.
             SupabaseClient.service().logout("Bearer " + token).enqueue(new retrofit2.Callback<Void>() {
                 @Override
@@ -147,7 +125,7 @@ public class SupabaseAuthRepository implements AuthRepository {
         if (photo == null && google != null) {
             photo = google.photoUrl;
         }
-        return new User(user.id, name, email, photo, false, user.isAnonymous);
+        return new User(user.id, name, email, photo, false);
     }
 
     /** Keeps a new Supabase session, then asks the server for the profile it keeps. */
@@ -206,42 +184,6 @@ public class SupabaseAuthRepository implements AuthRepository {
         @Override
         public void onFailure(@NonNull Call<SupabaseDtos.Session> call, @NonNull Throwable t) {
             callback.onError(ApiErrors.describe(t));
-        }
-    }
-
-    /** Keeps a new test session. The server answers with the profile too. */
-    private class TestSessionAnswer implements retrofit2.Callback<ApiDtos.TesterSession> {
-
-        private final Callback callback;
-
-        TestSessionAnswer(Callback callback) {
-            this.callback = callback;
-        }
-
-        @Override
-        public void onResponse(@NonNull Call<ApiDtos.TesterSession> call,
-                               @NonNull Response<ApiDtos.TesterSession> response) {
-            ApiDtos.TesterSession session = response.body();
-            if (response.code() == 404) {
-                callback.onError(ApiErrors.text(R.string.test_sign_in_off));
-                return;
-            }
-            if (!response.isSuccessful() || session == null || session.accessToken == null
-                    || session.user == null || session.user.id == null) {
-                callback.onError(ApiErrors.describe(response));
-                return;
-            }
-            User user = Mappers.toUser(session.user);
-            tokens.saveTestSession(session.accessToken, TestSignIn.expiryOf(session), user);
-            SessionEvents.handled();
-            callback.onSuccess(user);
-        }
-
-        @Override
-        public void onFailure(@NonNull Call<ApiDtos.TesterSession> call, @NonNull Throwable t) {
-            callback.onError(t instanceof IOException
-                    ? ApiErrors.format(R.string.test_sign_in_no_server, preferences.getServerUrl())
-                    : ApiErrors.describe(t));
         }
     }
 

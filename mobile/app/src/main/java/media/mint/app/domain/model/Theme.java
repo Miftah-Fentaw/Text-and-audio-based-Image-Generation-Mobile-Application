@@ -1,23 +1,26 @@
 package media.mint.app.domain.model;
 
-import androidx.annotation.StringRes;
+/** What an idea is about, such as Nature or Food, from the server's themes table. */
+public final class Theme {
+    private final String id;
+    private final String name;
+    private final String description;
 
-import media.mint.app.R;
+    public Theme(String id, String name, String description) {
+        this.id = id;
+        this.name = name;
+        this.description = description != null ? description : "";
+    }
 
-/** What an idea is about. */
-public enum Theme {
-    ALL(R.string.theme_all),
-    NATURE(R.string.theme_nature),
-    ANIMALS(R.string.theme_animals),
-    PLACES(R.string.theme_places),
-    SPACE(R.string.theme_space),
-    FANTASY(R.string.theme_fantasy),
-    FOOD(R.string.theme_food);
+    public String getId() {
+        return id;
+    }
 
-    @StringRes
-    public final int label;
+    public String getName() {
+        return name;
+    }
 
-    Theme(@StringRes int label) {
-        this.label = label;
+    public String getDescription() {
+        return description;
     }
 }

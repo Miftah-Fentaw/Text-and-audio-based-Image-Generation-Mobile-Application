@@ -1,5 +1,6 @@
 package media.mint.app.presentation.adapter;
 
+import android.annotation.SuppressLint;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -11,16 +12,26 @@ import media.mint.app.databinding.ItemStyleCardBinding;
 import media.mint.app.domain.model.ImageStyle;
 import media.mint.app.presentation.view.Ui;
 
-/** Every style as a card with a picture of the look and a line about it. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Every style the server offers as a card with a picture of the look and a line about it. */
 public class StyleCardAdapter extends RecyclerView.Adapter<StyleCardAdapter.Holder> {
 
-    private final ImageStyle[] styles = ImageStyle.values();
+    private final List<ImageStyle> styles = new ArrayList<>();
     private final Consumer<ImageStyle> onClick;
     private final ImageStyle current;
 
     public StyleCardAdapter(ImageStyle current, Consumer<ImageStyle> onClick) {
         this.current = current;
         this.onClick = onClick;
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    public void setStyles(List<ImageStyle> newStyles) {
+        styles.clear();
+        styles.addAll(newStyles);
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -31,20 +42,21 @@ public class StyleCardAdapter extends RecyclerView.Adapter<StyleCardAdapter.Hold
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
-        ImageStyle style = styles[position];
+        ImageStyle style = styles.get(position);
         ItemStyleCardBinding binding = holder.binding;
         binding.preview.setRatio(1f);
-        binding.preview.setImageResource(style.preview);
-        binding.name.setText(style.label);
-        binding.description.setText(style.description);
-        Ui.show(binding.current, style == current);
-        binding.card.setSelected(style == current);
+        Ui.loadPicture(binding.preview, style.getPictureUrl());
+        binding.name.setText(style.getName());
+        binding.description.setText(style.getDescription());
+        Ui.show(binding.description, !style.getDescription().isEmpty());
+        Ui.show(binding.current, style.equals(current));
+        binding.card.setSelected(style.equals(current));
         binding.card.setOnClickListener(v -> onClick.accept(style));
     }
 
     @Override
     public int getItemCount() {
-        return styles.length;
+        return styles.size();
     }
 
     static class Holder extends RecyclerView.ViewHolder {

@@ -1,10 +1,7 @@
 package media.mint.app.presentation.view.auth;
 
-import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.text.SpannableStringBuilder;
@@ -14,16 +11,11 @@ import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.view.View;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.content.res.AppCompatResources;
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
-import media.mint.app.BuildConfig;
 import media.mint.app.R;
 import media.mint.app.data.auth.GoogleSignIn;
 import media.mint.app.databinding.ActivityAuthBinding;
@@ -31,21 +23,21 @@ import media.mint.app.domain.model.GoogleAccount;
 import media.mint.app.presentation.state.UiState;
 import media.mint.app.presentation.view.MainActivity;
 import media.mint.app.presentation.view.Ui;
+import media.mint.app.presentation.widget.LoadingOverlay;
 import media.mint.app.presentation.view.legal.LegalActivity;
 import media.mint.app.presentation.viewmodel.AuthViewModel;
 import media.mint.app.util.ServiceLocator;
 
-/** Sign in with Google, the only way into the app. Debug builds also offer a test user. */
+/** Sign in with Google, the only way into the app. */
 public class AuthActivity extends AppCompatActivity {
 
     private static final String EXTRA_SESSION_ENDED = "session_ended";
+    /** Degrees the picture columns lean to the right */
+    private static final float WALL_TILT = 8f;
 
     private ActivityAuthBinding binding;
     private AuthViewModel viewModel;
     private CancellationSignal cancel;
-    /** Tries either way: when it is refused, the sign-in says it can't reach the server. */
-    private final ActivityResultLauncher<String> localNetworkPermission = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), granted -> viewModel.signInAsTestUser());
 
     /** @param sessionEnded whether to tell the user that the server signed them out */
     public static void open(Context context, boolean sessionEnded) {
@@ -62,20 +54,27 @@ public class AuthActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         Ui.padBottom(binding.content);
 
-        binding.wall.setPictures(R.drawable.idea_skycity, R.drawable.idea_fox, R.drawable.idea_whale,
-                R.drawable.idea_neon, R.drawable.idea_treehouse, R.drawable.idea_balloons,
-                R.drawable.idea_planet, R.drawable.idea_lighthouse, R.drawable.idea_garden,
-                R.drawable.idea_moon, R.drawable.idea_ramen, R.drawable.idea_coffee);
+        // Photos from Unsplash (see docs/design.md) and the logo. Every third picture goes to the
+        // same column, so each column shows the logo twice in a round, with two or three photos
+        // between: left P L P P L P P, middle P P L P P L P, right L P P L P P.
+        int logo = R.drawable.wall_logo;
+        binding.wall.setPictures(R.drawable.wall_neon, R.drawable.wall_leopard, logo,
+                logo, R.drawable.wall_bridge, R.drawable.wall_santorini,
+                R.drawable.wall_peak, logo, R.drawable.wall_cafe,
+                R.drawable.wall_coffee, R.drawable.wall_blossom, logo,
+                logo, R.drawable.wall_rock, R.drawable.wall_balloon,
+                R.drawable.wall_boat, logo, R.drawable.wall_vegetables,
+                R.drawable.wall_cow, R.drawable.wall_lily);
+        binding.wall.setTilt(WALL_TILT);
         setUpTerms();
 
+        LoadingOverlay loading = LoadingOverlay.attach(this);
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         viewModel.getState().observe(this, state -> {
             boolean busy = state.getStatus() == UiState.Status.LOADING;
-            binding.btnGoogle.setEnabled(!busy);
-            binding.btnGoogle.setTextScaleX(busy ? 0f : 1f);
-            binding.btnGoogle.setIcon(busy ? null : AppCompatResources.getDrawable(this, R.drawable.ic_google));
-            Ui.show(binding.progress, busy);
-            binding.btnTestUser.setEnabled(!busy);
+            // The screen stays as it is under the overlay; the button only stops taking taps
+            binding.btnGoogle.setClickable(!busy);
+            loading.setShowing(busy, R.string.signing_in);
             if (state.getStatus() == UiState.Status.SUCCESS) {
                 openApp();
             } else if (state.getStatus() == UiState.Status.ERROR) {
@@ -85,26 +84,9 @@ public class AuthActivity extends AppCompatActivity {
         });
 
         binding.btnGoogle.setOnClickListener(v -> signInWithGoogle());
-        // Only debug builds can be tried before Sign in with Google is set up
-        Ui.show(binding.btnTestUser, BuildConfig.DEBUG);
-        binding.btnTestUser.setOnClickListener(v -> {
-            Ui.showMessage(binding.message, null, true);
-            signInAsTestUser();
-        });
 
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SESSION_ENDED, false)) {
             Ui.showMessage(binding.message, getString(R.string.session_ended), true);
-        }
-    }
-
-    /** The test user signs in through the development server, which Android 17 keeps apps away from until the user agrees. */
-    private void signInAsTestUser() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
-                && ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_LOCAL_NETWORK)
-                != PackageManager.PERMISSION_GRANTED) {
-            localNetworkPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK);
-        } else {
-            viewModel.signInAsTestUser();
         }
     }
 

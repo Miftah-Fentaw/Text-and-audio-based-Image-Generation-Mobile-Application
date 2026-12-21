@@ -1,5 +1,6 @@
 package media.mint.app.presentation.adapter;
 
+import android.annotation.SuppressLint;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.view.LayoutInflater;
@@ -14,7 +15,10 @@ import media.mint.app.databinding.ItemStyleBinding;
 import media.mint.app.domain.model.ImageStyle;
 import media.mint.app.presentation.view.Ui;
 
-/** The styles side by side. One can be marked as chosen. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** The styles the server offers, side by side, each with a picture. One can be marked as chosen. */
 public class StyleAdapter extends RecyclerView.Adapter<StyleAdapter.Holder> {
 
     private static final ColorMatrixColorFilter GREY;
@@ -25,7 +29,7 @@ public class StyleAdapter extends RecyclerView.Adapter<StyleAdapter.Holder> {
         GREY = new ColorMatrixColorFilter(matrix);
     }
 
-    private final ImageStyle[] styles = ImageStyle.values();
+    private final List<ImageStyle> styles = new ArrayList<>();
     private final Consumer<ImageStyle> onClick;
     @Nullable
     private ImageStyle selected;
@@ -34,15 +38,23 @@ public class StyleAdapter extends RecyclerView.Adapter<StyleAdapter.Holder> {
         this.onClick = onClick;
     }
 
+    /** A short list, replaced whole when the server's styles change */
+    @SuppressLint("NotifyDataSetChanged")
+    public void setStyles(List<ImageStyle> newStyles) {
+        styles.clear();
+        styles.addAll(newStyles);
+        notifyDataSetChanged();
+    }
+
     /** Null marks none. */
     public void setSelected(@Nullable ImageStyle style) {
         ImageStyle before = selected;
         selected = style;
-        if (before != null) {
-            notifyItemChanged(before.ordinal());
+        if (before != null && styles.contains(before)) {
+            notifyItemChanged(styles.indexOf(before));
         }
-        if (style != null) {
-            notifyItemChanged(style.ordinal());
+        if (style != null && styles.contains(style)) {
+            notifyItemChanged(styles.indexOf(style));
         }
     }
 
@@ -54,11 +66,11 @@ public class StyleAdapter extends RecyclerView.Adapter<StyleAdapter.Holder> {
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
-        ImageStyle style = styles[position];
-        boolean chosen = style == selected;
-        holder.binding.picture.setImageResource(style.preview);
+        ImageStyle style = styles.get(position);
+        boolean chosen = style.equals(selected);
+        Ui.loadPicture(holder.binding.picture, style.getPictureUrl());
         holder.binding.picture.setColorFilter(style.isMonochrome() ? GREY : null);
-        holder.binding.label.setText(style.label);
+        holder.binding.label.setText(style.getName());
         holder.binding.frame.setSelected(chosen);
         holder.binding.item.setSelected(chosen);
         Ui.show(holder.binding.check, chosen);
@@ -67,7 +79,7 @@ public class StyleAdapter extends RecyclerView.Adapter<StyleAdapter.Holder> {
 
     @Override
     public int getItemCount() {
-        return styles.length;
+        return styles.size();
     }
 
     static class Holder extends RecyclerView.ViewHolder {

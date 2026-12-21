@@ -39,42 +39,55 @@ In `backend/`:
 | [`README.md`](../../backend/README.md) | Setup, settings, database tables, routes and tests |
 | [`ai/__init__.py`](../../backend/ai/__init__.py) | Marks the folder as a package |
 | [`ai/catalog.py`](../../backend/ai/catalog.py) | Every model the server knows, with name, provider, speed and shapes |
-| [`ai/images.py`](../../backend/ai/images.py) | Reads what providers return, finds the size and format, draws the demo pictures |
-| [`ai/providers.py`](../../backend/ai/providers.py) | One function per provider: OpenAI, Google, Replicate, Stability, Together, Hugging Face, Pollinations, and the demo |
+| [`ai/images.py`](../../backend/ai/images.py) | Reads what providers return and finds the size and format |
+| [`ai/providers.py`](../../backend/ai/providers.py) | One function per provider: OpenAI, Google, Replicate, Stability, Together, Hugging Face and Pollinations, and the setting each needs |
 | [`ai/transcription.py`](../../backend/ai/transcription.py) | Speech to text with OpenAI or Groq |
 | [`alembic.ini`](../../backend/alembic.ini) | Alembic's settings. The database address comes from `.env`. |
 | [`alembic/README`](../../backend/alembic/README) | Alembic's own note |
 | [`alembic/env.py`](../../backend/alembic/env.py) | Connects Alembic to the settings and the tables |
 | [`alembic/script.py.mako`](../../backend/alembic/script.py.mako) | Template for new database changes |
 | [`alembic/versions/7b1e2f9a4c10_mint_schema.py`](../../backend/alembic/versions/7b1e2f9a4c10_mint_schema.py) | Database change: Mint schema: Supabase users, AI models, public and private images, favorites, reports |
+| [`alembic/versions/9c3f1a6d2b84_drop_test_users.py`](../../backend/alembic/versions/9c3f1a6d2b84_drop_test_users.py) | Database change: Drop users.is_anonymous: there are no test users any more, only Google accounts |
 | [`alembic/versions/c4d7605713a8_initial_schema.py`](../../backend/alembic/versions/c4d7605713a8_initial_schema.py) | Database change: initial schema |
-| [`auth.py`](../../backend/auth.py) | Checks Supabase tokens and test tokens, and finds or makes the user |
+| [`alembic/versions/e5a2c8f1b7d3_content_tables.py`](../../backend/alembic/versions/e5a2c8f1b7d3_content_tables.py) | Database change: Content tables: themes, styles, ideas, prompt tips and prompt words, so the app reads them from here |
+| [`auth.py`](../../backend/auth.py) | Checks Supabase tokens, refuses anonymous ones, and finds or makes the user |
 | [`config.py`](../../backend/config.py) | Reads `.env` into `settings` |
 | [`database.py`](../../backend/database.py) | The database engine and sessions |
-| [`main.py`](../../backend/main.py) | Creates the FastAPI app, copies the model list into the database, mounts `/media` |
-| [`models.py`](../../backend/models.py) | The tables: users, AI models, generations, hearts, saved ideas, reports |
+| [`main.py`](../../backend/main.py) | Creates the FastAPI app; on start copies the model list and the seed content into the database and uploads content pictures to Cloudinary; mounts `/media` and `/content` |
+| [`models.py`](../../backend/models.py) | The tables: users, AI models, generations, hearts, saved ideas, reports, and the content (themes, styles, ideas, tips, prompt words) |
 | [`pytest.ini`](../../backend/pytest.ini) | Settings for the tests |
 | [`requirements.txt`](../../backend/requirements.txt) | Python packages |
 | [`routers/__init__.py`](../../backend/routers/__init__.py) | Marks the folder as a package |
+| [`routers/content.py`](../../backend/routers/content.py) | `GET /api/content`: the ideas, styles, themes, tips and prompt words, with an ETag |
 | [`routers/feed.py`](../../backend/routers/feed.py) | Explore, one public image, reports (made, listed, taken back) and profiles |
 | [`routers/generations.py`](../../backend/routers/generations.py) | Making images, one image, the history |
 | [`routers/library.py`](../../backend/routers/library.py) | Hearts and saved ideas |
 | [`routers/me.py`](../../backend/routers/me.py) | `/api/me`: read, change and delete the signed-in user, and their Activity |
 | [`routers/system.py`](../../backend/routers/system.py) | `GET /` and `GET /api/models` |
-| [`routers/tester.py`](../../backend/routers/tester.py) | `/api/test-sign-in`: the test user of debug builds, without Supabase |
 | [`schemas.py`](../../backend/schemas.py) | What the routes accept and answer, and how a row becomes an answer |
+| [`seed/__init__.py`](../../backend/seed/__init__.py) | Where the seed files and pictures are, and the scene every style picture shows |
+| [`seed/ideas.json`](../../backend/seed/ideas.json) | The 60 ideas: title, prompt, theme, style, shape and tags |
+| [`seed/load.py`](../../backend/seed/load.py) | `python -m seed.load [--update]`: copies the seed into the database by hand and uploads the pictures |
+| [`seed/make_pictures.py`](../../backend/seed/make_pictures.py) | `python -m seed.make_pictures`: makes the idea and style pictures with an image model |
+| `seed/pictures/ideas/` (60) | One AI-made picture per idea, named by its id. Uploaded to Cloudinary on start. |
+| `seed/pictures/styles/` (14) | One AI-made picture per style, named by its id. Uploaded to Cloudinary on start. |
+| [`seed/prompt_words.json`](../../backend/seed/prompt_words.json) | The words of Build a prompt, in 7 groups |
+| [`seed/styles.json`](../../backend/seed/styles.json) | The 14 styles: name, line about it, and the words added to a prompt |
+| [`seed/themes.json`](../../backend/seed/themes.json) | The 10 themes of the ideas |
+| [`seed/tips.json`](../../backend/seed/tips.json) | The 12 prompt tips, each with a weak and a better prompt |
 | [`services/__init__.py`](../../backend/services/__init__.py) | Marks the folder as a package |
+| [`services/content.py`](../../backend/services/content.py) | Copies `seed/` into the content tables, uploads its pictures, and reads the content for the app |
 | [`services/generations.py`](../../backend/services/generations.py) | Makes an image in the background: words from a recording, the provider, storage |
 | [`services/models.py`](../../backend/services/models.py) | Which models can be used now, and choosing one for a request |
 | [`storage/__init__.py`](../../backend/storage/__init__.py) | Keeps images in Cloudinary, or in `media/` without it, and makes their links |
-| [`styles.py`](../../backend/styles.py) | The styles with their words, and the shapes |
-| [`tests/conftest.py`](../../backend/tests/conftest.py) | A temporary database, test tokens, and helpers for every test |
+| [`styles.py`](../../backend/styles.py) | Adds a style's words to a prompt, and the shapes with their sizes |
+| [`tests/conftest.py`](../../backend/tests/conftest.py) | A temporary database, Supabase-style tokens, a stand-in for Pollinations that draws pictures here, and helpers for every test |
 | [`tests/test_accounts.py`](../../backend/tests/test_accounts.py) | Signing in, tokens, the user, deleting the account |
 | [`tests/test_activity.py`](../../backend/tests/test_activity.py) | Activity, the reported list and taking a report back |
+| [`tests/test_content.py`](../../backend/tests/test_content.py) | The content route, its ETag, the seed, styles from the database, and uploading pictures |
 | [`tests/test_explore.py`](../../backend/tests/test_explore.py) | Explore, sorting, search, hearts, reports, profiles |
-| [`tests/test_generations.py`](../../backend/tests/test_generations.py) | Making images, models, limits, sharing, the history |
+| [`tests/test_generations.py`](../../backend/tests/test_generations.py) | Making images, every model with what it needs, models taken out of the catalog, limits, sharing, the history |
 | [`tests/test_helpers.py`](../../backend/tests/test_helpers.py) | Styles, cursors, storage and the model list |
-| [`tests/test_tester.py`](../../backend/tests/test_tester.py) | Test sign-in: keys, sessions, turning it off, forged tokens |
 
 ## Android project
 
@@ -83,6 +96,7 @@ In `mobile/`:
 | File | What it is |
 | --- | --- |
 | [`README.md`](../README.md) | Start page of the app's documentation |
+| [`.env.example`](../.env.example) | The build settings to copy to `.env`: Supabase URL and anon key, Google's Web client ID, and the server address. `.env` itself stays out of Git. |
 | [`build.gradle.kts`](../build.gradle.kts) | Top level build file. Declares the Android plugin. |
 | [`settings.gradle.kts`](../settings.gradle.kts) | Where Gradle finds plugins and libraries, and the list of modules |
 | [`gradle.properties`](../gradle.properties) | Memory and configuration cache settings for Gradle |
@@ -93,7 +107,7 @@ In `mobile/`:
 | [`gradlew`](../gradlew) | Gradle for macOS and Linux |
 | [`gradlew.bat`](../gradlew.bat) | Gradle for Windows |
 | [`app/.gitignore`](../app/.gitignore) | What Git leaves out in the app module |
-| [`app/build.gradle.kts`](../app/build.gradle.kts) | App ID `media.mint.app`, versions, build types and libraries |
+| [`app/build.gradle.kts`](../app/build.gradle.kts) | App ID `media.mint.app`, versions, build types and libraries. Reads `mobile/.env` into `BuildConfig`. |
 | [`app/src/MintLogo.png`](../app/src/MintLogo.png) | The Mint logo as designed, 2000 × 2000, black on lime. The launcher icons and `mint_mark.png` are made from it. Not part of the installed app. |
 | [`app/src/main/keepRules/rules.keep`](../app/src/main/keepRules/rules.keep) | Rules for the code shrinker. Empty template. |
 | [`app/src/main/AndroidManifest.xml`](../app/src/main/AndroidManifest.xml) | Permissions, screens and the provider for sharing images |
@@ -133,7 +147,8 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | --- | --- |
 | [`domain/model/Activity.java`](../app/src/main/java/media/mint/app/domain/model/Activity.java) | Someone gave one of the user's images a heart |
 | [`domain/model/ActivityPage.java`](../app/src/main/java/media/mint/app/domain/model/ActivityPage.java) | Some hearts on the user's images, and where the next ones start |
-| [`domain/model/AiModel.java`](../app/src/main/java/media/mint/app/domain/model/AiModel.java) | An image model the server offers, such as FLUX or Imagen |
+| [`domain/model/AiModel.java`](../app/src/main/java/media/mint/app/domain/model/AiModel.java) | An image model the server knows, such as FLUX or Imagen |
+| [`domain/model/AppContent.java`](../app/src/main/java/media/mint/app/domain/model/AppContent.java) | Everything the app shows that comes from the server's content tables |
 | [`domain/model/AspectRatio.java`](../app/src/main/java/media/mint/app/domain/model/AspectRatio.java) | The shape of a generated image |
 | [`domain/model/Creator.java`](../app/src/main/java/media/mint/app/domain/model/Creator.java) | What anyone can see about a person who shares images |
 | [`domain/model/FeedPage.java`](../app/src/main/java/media/mint/app/domain/model/FeedPage.java) | Some images of Explore, and where the next ones start |
@@ -141,12 +156,14 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | [`domain/model/GenerationResult.java`](../app/src/main/java/media/mint/app/domain/model/GenerationResult.java) | A finished image as the server returned it |
 | [`domain/model/GoogleAccount.java`](../app/src/main/java/media/mint/app/domain/model/GoogleAccount.java) | What Google hands the app after the user picks an account |
 | [`domain/model/HistoryItem.java`](../app/src/main/java/media/mint/app/domain/model/HistoryItem.java) | One of the user's generated images, as the server keeps it |
-| [`domain/model/Idea.java`](../app/src/main/java/media/mint/app/domain/model/Idea.java) | A prompt to start from |
-| [`domain/model/ImageStyle.java`](../app/src/main/java/media/mint/app/domain/model/ImageStyle.java) | The look of a generated image |
-| [`domain/model/ModelCatalog.java`](../app/src/main/java/media/mint/app/domain/model/ModelCatalog.java) | The models the server offers right now, and what it can do with recordings |
+| [`domain/model/Idea.java`](../app/src/main/java/media/mint/app/domain/model/Idea.java) | A prompt to start from, from the server's ideas table |
+| [`domain/model/ImageStyle.java`](../app/src/main/java/media/mint/app/domain/model/ImageStyle.java) | The look of a generated image, from the server's styles table |
+| [`domain/model/ModelCatalog.java`](../app/src/main/java/media/mint/app/domain/model/ModelCatalog.java) | Every model the server knows, the ones set up first, and what it can do with recordings |
+| [`domain/model/PromptTip.java`](../app/src/main/java/media/mint/app/domain/model/PromptTip.java) | One prompt tip, with a prompt that could be better and the better one |
+| [`domain/model/PromptWordGroup.java`](../app/src/main/java/media/mint/app/domain/model/PromptWordGroup.java) | A group of words in the prompt builder, such as Light or Mood |
 | [`domain/model/PublicImage.java`](../app/src/main/java/media/mint/app/domain/model/PublicImage.java) | An image someone shared in Explore, with the prompt that made it |
 | [`domain/model/ReportedImage.java`](../app/src/main/java/media/mint/app/domain/model/ReportedImage.java) | A shared image the user reported |
-| [`domain/model/Theme.java`](../app/src/main/java/media/mint/app/domain/model/Theme.java) | What an idea is about |
+| [`domain/model/Theme.java`](../app/src/main/java/media/mint/app/domain/model/Theme.java) | What an idea is about, such as Nature or Food, from the server's themes table |
 | [`domain/model/User.java`](../app/src/main/java/media/mint/app/domain/model/User.java) | The signed-in user |
 
 ## Domain: repository interfaces
@@ -156,8 +173,8 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | File | What it is |
 | --- | --- |
 | [`domain/repository/AuthRepository.java`](../app/src/main/java/media/mint/app/domain/repository/AuthRepository.java) | The signed in user |
+| [`domain/repository/ContentRepository.java`](../app/src/main/java/media/mint/app/domain/repository/ContentRepository.java) | Ideas, styles, themes, prompt tips and prompt words, from the server's database |
 | [`domain/repository/FeedRepository.java`](../app/src/main/java/media/mint/app/domain/repository/FeedRepository.java) | Explore: images people shared, with their prompts |
-| [`domain/repository/IdeaRepository.java`](../app/src/main/java/media/mint/app/domain/repository/IdeaRepository.java) | Where the ideas come from |
 | [`domain/repository/ImageRepository.java`](../app/src/main/java/media/mint/app/domain/repository/ImageRepository.java) | Making images on the server |
 | [`domain/repository/LibraryRepository.java`](../app/src/main/java/media/mint/app/domain/repository/LibraryRepository.java) | The signed in user's library: their images, hearts and saved ideas |
 
@@ -187,10 +204,10 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | [`data/auth/GoogleSignIn.java`](../app/src/main/java/media/mint/app/data/auth/GoogleSignIn.java) | Sign in with Google, through Android's Credential Manager |
 | [`data/auth/SupabaseClient.java`](../app/src/main/java/media/mint/app/data/auth/SupabaseClient.java) | Supabase Auth, for signing in and for new access tokens |
 | [`data/auth/SupabaseService.java`](../app/src/main/java/media/mint/app/data/auth/SupabaseService.java) | The few Supabase Auth requests the app makes |
-| [`data/auth/TestSignIn.java`](../app/src/main/java/media/mint/app/data/auth/TestSignIn.java) | "Continue as test user" in debug builds: the server signs in a test user of its own, with no Supabase or Google |
 | [`data/model/ApiDtos.java`](../app/src/main/java/media/mint/app/data/model/ApiDtos.java) | Bodies and answers of the Mint server, as docs/api.md describes them |
 | [`data/model/SupabaseDtos.java`](../app/src/main/java/media/mint/app/data/model/SupabaseDtos.java) | Bodies and answers of Supabase Auth (GoTrue) |
 | [`data/repository/ImageRepositoryImpl.java`](../app/src/main/java/media/mint/app/data/repository/ImageRepositoryImpl.java) | Images from the Mint server |
+| [`data/repository/RemoteContentRepository.java`](../app/src/main/java/media/mint/app/data/repository/RemoteContentRepository.java) | The content from GET /api/content |
 | [`data/repository/RemoteFeedRepository.java`](../app/src/main/java/media/mint/app/data/repository/RemoteFeedRepository.java) | Explore, from the server's /api/feed |
 | [`data/repository/RemoteLibraryRepository.java`](../app/src/main/java/media/mint/app/data/repository/RemoteLibraryRepository.java) | The library as the server keeps it |
 | [`data/repository/SupabaseAuthRepository.java`](../app/src/main/java/media/mint/app/data/repository/SupabaseAuthRepository.java) | Accounts are Supabase Auth users |
@@ -204,8 +221,7 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | [`data/audio/AudioPlayer.java`](../app/src/main/java/media/mint/app/data/audio/AudioPlayer.java) | Plays a voice prompt back before it is sent |
 | [`data/audio/AudioRecorder.java`](../app/src/main/java/media/mint/app/data/audio/AudioRecorder.java) | Records a voice prompt to an `.m4a` file, up to a minute |
 | [`data/local/AppPreferences.java`](../app/src/main/java/media/mint/app/data/local/AppPreferences.java) | Settings of the app, the same for every account on the phone |
-| [`data/local/LocalIdeaRepository.java`](../app/src/main/java/media/mint/app/data/local/LocalIdeaRepository.java) | The prompt ideas that come with the app |
-| [`data/local/TokenStore.java`](../app/src/main/java/media/mint/app/data/local/TokenStore.java) | The session: the access token sent to the server, the refresh token that gets a new one, when the access token runs out, and the user |
+| [`data/local/TokenStore.java`](../app/src/main/java/media/mint/app/data/local/TokenStore.java) | The session: the access token sent to the server, the refresh token that gets a new one, when the access token runs out, and the user, all from Supabase |
 | [`data/media/ImageExporter.java`](../app/src/main/java/media/mint/app/data/media/ImageExporter.java) | Copies a downloaded image to the photo gallery or to a file other apps can open |
 | [`data/media/ImageFiles.java`](../app/src/main/java/media/mint/app/data/media/ImageFiles.java) | Gets the original file of a generated image, from Glide's cache when it was shown already |
 | [`data/speech/SpeechToText.java`](../app/src/main/java/media/mint/app/data/speech/SpeechToText.java) | Turns speech into text on the phone with Android's speech recognizer, showing the words while they are spoken |
@@ -218,10 +234,10 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | --- | --- |
 | [`presentation/state/UiState.java`](../app/src/main/java/media/mint/app/presentation/state/UiState.java) | Loading, success or error, with a value or a message |
 | [`presentation/viewmodel/ActivityViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/ActivityViewModel.java) | Hearts other people gave the user's images, a page at a time |
-| [`presentation/viewmodel/AuthViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/AuthViewModel.java) | Signing in with Google or as the test user |
+| [`presentation/viewmodel/AuthViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/AuthViewModel.java) | Signing in with Google, changing the name, deleting the account |
 | [`presentation/viewmodel/FeedViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/FeedViewModel.java) | Images people shared, a page at a time |
 | [`presentation/viewmodel/HistoryViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/HistoryViewModel.java) | Shows the copy of the library on the phone at once, then brings it up to date from the server |
-| [`presentation/viewmodel/IdeasViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/IdeasViewModel.java) | The ideas in Explore: search and theme |
+| [`presentation/viewmodel/IdeasViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/IdeasViewModel.java) | The ideas from the server that match the search and the chosen theme |
 | [`presentation/viewmodel/ImageGenerationViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/ImageGenerationViewModel.java) | Shared by the whole activity, so an image keeps generating, and the prompt stays, while the user looks around |
 | [`presentation/viewmodel/ReportedViewModel.java`](../app/src/main/java/media/mint/app/presentation/viewmodel/ReportedViewModel.java) | The shared images the user reported, and taking reports back |
 
@@ -234,12 +250,12 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | [`presentation/adapter/ActivityAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/ActivityAdapter.java) | Hearts other people gave the user's images |
 | [`presentation/adapter/CreationAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/CreationAdapter.java) | Generated images |
 | [`presentation/adapter/FeedAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/FeedAdapter.java) | Images people shared, in two columns, each as tall as its shape |
-| [`presentation/adapter/IdeaAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/IdeaAdapter.java) | Idea tiles |
-| [`presentation/adapter/ModelAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/ModelAdapter.java) | The models the server offers, with the chosen one marked |
+| [`presentation/adapter/IdeaAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/IdeaAdapter.java) | Ideas from the server as cards, each with its picture, title and style |
+| [`presentation/adapter/ModelAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/ModelAdapter.java) | Every model the server knows, with the chosen one marked |
 | [`presentation/adapter/PromptAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/PromptAdapter.java) | Prompts used before, each with how often it was used and its last image |
 | [`presentation/adapter/ReportedAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/ReportedAdapter.java) | The shared images the user reported, each with a button to show it in Explore again |
-| [`presentation/adapter/StyleAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/StyleAdapter.java) | The styles side by side |
-| [`presentation/adapter/StyleCardAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/StyleCardAdapter.java) | Every style as a card with a picture of the look and a line about it |
+| [`presentation/adapter/StyleAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/StyleAdapter.java) | The styles the server offers, side by side, each with a picture |
+| [`presentation/adapter/StyleCardAdapter.java`](../app/src/main/java/media/mint/app/presentation/adapter/StyleCardAdapter.java) | Every style the server offers as a card with a picture of the look and a line about it |
 
 ## Presentation: custom views
 
@@ -247,10 +263,12 @@ In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`presentation/widget/ArtWallView.java`](../app/src/main/java/media/mint/app/presentation/widget/ArtWallView.java) | Columns of pictures that slowly drift up and down, behind the first welcome page |
+| [`presentation/widget/ArtWallView.java`](../app/src/main/java/media/mint/app/presentation/widget/ArtWallView.java) | Columns of pictures that slowly drift up and down, behind the first welcome page and on the sign-in screen |
 | [`presentation/widget/AvatarView.java`](../app/src/main/java/media/mint/app/presentation/widget/AvatarView.java) | A round avatar in a brand ring: the Google profile picture, or the initials until there is one |
-| [`presentation/widget/MagicLoaderView.java`](../app/src/main/java/media/mint/app/presentation/widget/MagicLoaderView.java) | The canvas an image is "painted" on while the server makes it: a mosaic of brand coloured tiles that light up in slow waves, as if the picture were being put together piece by piece |
+| [`presentation/widget/LoadingAnimation.java`](../app/src/main/java/media/mint/app/presentation/widget/LoadingAnimation.java) | The Mint loading animation (res/raw/loading.json), playing on a loop in the theme's colours |
+| [`presentation/widget/LoadingOverlay.java`](../app/src/main/java/media/mint/app/presentation/widget/LoadingOverlay.java) | The app's loading state: the Mint animation in the middle, with what is happening written under it |
 | [`presentation/widget/PageDotsView.java`](../app/src/main/java/media/mint/app/presentation/widget/PageDotsView.java) | Page dots where the current one stretches into a pill, following the finger while pages are swiped |
+| [`presentation/widget/PullRefreshLayout.java`](../app/src/main/java/media/mint/app/presentation/widget/PullRefreshLayout.java) | Pull to refresh with the Mint loading animation |
 | [`presentation/widget/RatioFrameLayout.java`](../app/src/main/java/media/mint/app/presentation/widget/RatioFrameLayout.java) | A frame with a fixed shape |
 | [`presentation/widget/RatioImageView.java`](../app/src/main/java/media/mint/app/presentation/widget/RatioImageView.java) | An image that takes its height from its width, so the grid keeps its shape before the picture arrives |
 | [`presentation/widget/VoiceOrbView.java`](../app/src/main/java/media/mint/app/presentation/widget/VoiceOrbView.java) | A brand coloured orb that breathes while it waits |
@@ -366,6 +384,7 @@ In `mobile/app/src/main/res/`. `activity_*` and `fragment_*` are screens, `item_
 | [`layout/view_drawer_header.xml`](../app/src/main/res/layout/view_drawer_header.xml) | Used by `MainActivity` |
 | [`layout/view_empty.xml`](../app/src/main/res/layout/view_empty.xml) | Used by `Ui` |
 | [`layout/view_header.xml`](../app/src/main/res/layout/view_header.xml) | Used by `Ui` |
+| [`layout/view_loading.xml`](../app/src/main/res/layout/view_loading.xml) | Used by `LoadingOverlay` |
 | [`layout/view_quick_action.xml`](../app/src/main/res/layout/view_quick_action.xml) | Used by `HomeFragment` |
 | [`layout/view_search.xml`](../app/src/main/res/layout/view_search.xml) | Included in `fragment_explore.xml`, `fragment_gallery.xml`, `fragment_prompts.xml` |
 | [`layout/view_section.xml`](../app/src/main/res/layout/view_section.xml) | Used by `HomeFragment` |
@@ -378,16 +397,16 @@ In `mobile/app/src/main/res/`:
 
 | File | What it is |
 | --- | --- |
-| `drawable/bg_*` (45) | Backgrounds: cards, pills, circles, badges, bars, frames and fades: `bg_avatar`, `bg_badge`, `bg_badge_pill`, `bg_badge_round`, `bg_bar`, `bg_bar_soft`, `bg_bar_track`, `bg_bottom_panel`, `bg_card`, `bg_card_brand`, `bg_card_danger`, `bg_card_focused`, `bg_card_input`, `bg_circle`, `bg_circle_accent`, `bg_circle_brand`, `bg_circle_error`, `bg_circle_on_brand`, `bg_create_ring`, `bg_fade_bottom`, `bg_fade_top`, `bg_halo`, `bg_handle`, `bg_message_error`, `bg_message_info`, `bg_nav_floating`, `bg_nav_indicator`, `bg_option`, `bg_pill`, `bg_pill_accent`, `bg_pill_brand`, `bg_pill_on_brand`, `bg_prompt_bar`, `bg_quick_action`, `bg_reveal_ring`, `bg_scrim_bottom_rounded`, `bg_segment_track`, `bg_select_off`, `bg_selected_card`, `bg_shape_frame`, `bg_style_frame`, `bg_tile`, `bg_tile_selected`, `bg_tip_example`, `bg_tool_icon` |
+| `drawable/bg_*` (45) | Backgrounds: cards, pills, circles, badges, bars, frames and fades: `bg_avatar`, `bg_badge`, `bg_badge_pill`, `bg_bar`, `bg_bar_soft`, `bg_bar_track`, `bg_bottom_panel`, `bg_card`, `bg_card_brand`, `bg_card_danger`, `bg_card_focused`, `bg_card_input`, `bg_circle`, `bg_circle_accent`, `bg_circle_brand`, `bg_circle_error`, `bg_circle_on_brand`, `bg_create_ring`, `bg_fade_bottom`, `bg_fade_top`, `bg_halo`, `bg_handle`, `bg_loading_badge`, `bg_message_error`, `bg_message_info`, `bg_nav_floating`, `bg_nav_indicator`, `bg_option`, `bg_pill`, `bg_pill_accent`, `bg_pill_brand`, `bg_pill_on_brand`, `bg_prompt_bar`, `bg_quick_action`, `bg_reveal_ring`, `bg_scrim_bottom_rounded`, `bg_segment_track`, `bg_select_off`, `bg_selected_card`, `bg_shape_frame`, `bg_style_frame`, `bg_tile`, `bg_tile_selected`, `bg_tip_example`, `bg_tool_icon` |
 | `drawable/fg_*` (3) | Ripples drawn over cards, pills and images: `fg_card_ripple`, `fg_image_ripple`, `fg_pill_ripple` |
 | `drawable/divider_*` (2) | Lines between rows: `divider_full`, `divider_inset` |
 | `drawable/dot_*` (2) | Dots: `dot_brand`, `dot_soft` |
-| `drawable/ic_*` (63) | Icons, 24 dp unless the name says small: `ic_arrow_forward`, `ic_aspect`, `ic_back`, `ic_bell`, `ic_block`, `ic_bookmark`, `ic_calendar`, `ic_chart`, `ic_check`, `ic_check_small`, `ic_chevron`, `ic_close`, `ic_cloud`, `ic_cloud_off`, `ic_collapse`, `ic_copy`, `ic_delete`, `ic_document`, `ic_download`, `ic_edit`, `ic_expand`, `ic_explore`, `ic_flag`, `ic_flame`, `ic_fullscreen`, `ic_google`, `ic_heart`, `ic_heart_outline`, `ic_heart_small`, `ic_help`, `ic_history`, `ic_image`, `ic_info`, `ic_keyboard`, `ic_language`, `ic_launcher_background`, `ic_lightbulb`, `ic_lock`, `ic_logout`, `ic_magic`, `ic_mail`, `ic_menu`, `ic_mic`, `ic_mic_small`, `ic_model`, `ic_palette`, `ic_person`, `ic_photos`, `ic_play`, `ic_public`, `ic_refresh`, `ic_search`, `ic_select_all`, `ic_settings`, `ic_share`, `ic_shield`, `ic_shuffle`, `ic_sparkle`, `ic_stop`, `ic_sweep`, `ic_tune`, `ic_wallpaper`, `ic_wifi` |
+| `drawable/ic_*` (62) | Icons, 24 dp unless the name says small: `ic_arrow_forward`, `ic_aspect`, `ic_back`, `ic_bell`, `ic_block`, `ic_bookmark`, `ic_calendar`, `ic_chart`, `ic_check`, `ic_check_small`, `ic_chevron`, `ic_close`, `ic_cloud`, `ic_cloud_off`, `ic_collapse`, `ic_copy`, `ic_delete`, `ic_document`, `ic_download`, `ic_edit`, `ic_expand`, `ic_explore`, `ic_flag`, `ic_flame`, `ic_fullscreen`, `ic_google`, `ic_heart`, `ic_heart_outline`, `ic_heart_small`, `ic_help`, `ic_history`, `ic_image`, `ic_info`, `ic_keyboard`, `ic_language`, `ic_launcher_background`, `ic_lightbulb`, `ic_logout`, `ic_magic`, `ic_mail`, `ic_menu`, `ic_mic`, `ic_mic_small`, `ic_model`, `ic_palette`, `ic_person`, `ic_photos`, `ic_play`, `ic_public`, `ic_refresh`, `ic_search`, `ic_select_all`, `ic_settings`, `ic_share`, `ic_shield`, `ic_shuffle`, `ic_sparkle`, `ic_stop`, `ic_sweep`, `ic_tune`, `ic_wallpaper`, `ic_wifi` |
 | `drawable/nav_*` (12) | Tab bar icons, outlined and filled, with the selector that switches them: `nav_explore`, `nav_explore_filled`, `nav_explore_outline`, `nav_gallery`, `nav_gallery_filled`, `nav_gallery_outline`, `nav_home`, `nav_home_filled`, `nav_home_outline`, `nav_tools`, `nav_tools_filled`, `nav_tools_outline` |
 | `drawable/ratio_*` (5) | Pictures of the five shapes: `ratio_16_9`, `ratio_1_1`, `ratio_3_4`, `ratio_4_3`, `ratio_9_16` |
-| `drawable/idea_*` (12) | Drawings for the twelve ideas: `idea_balloons`, `idea_coffee`, `idea_fox`, `idea_garden`, `idea_lighthouse`, `idea_moon`, `idea_neon`, `idea_planet`, `idea_ramen`, `idea_skycity`, `idea_treehouse`, `idea_whale` |
 | `drawable/image_*` (1) | Pictures in the app: `image_error` |
 | `drawable/mint_*` (1) | The Mint logo on a lime rounded square, like the app icon: `mint_tile` |
+| `drawable/wall_*` (1) | The Mint mark on lime, as a tile of the sign-in picture wall: `wall_logo` |
 | `anim/` (6) | Animations for screens, steps and list items: `activity_enter.xml`, `activity_exit.xml`, `grid_rise.xml`, `item_rise.xml`, `step_in.xml`, `step_out.xml` |
 | `animator/` (1) | The press animation of buttons and cards: `press.xml` |
 | `color/` (13) | Colours that change with the state: selected, pressed, turned off: `button_primary.xml`, `button_primary_text.xml`, `chip_background.xml`, `chip_text.xml`, `drawer_item.xml`, `drawer_item_fill.xml`, `field_stroke.xml`, `nav_icon.xml`, `nav_label.xml`, `segment_background.xml`, `segment_text.xml`, `switch_thumb.xml`, `switch_track.xml` |
@@ -397,20 +416,18 @@ In `mobile/app/src/main/res/`:
 | `values-night/` (1) | Colours for the dark theme: `colors.xml` |
 | `values-v28/` (1) | Styles for Android 9 and newer: `styles.xml` |
 | `values-v31/` (2) | The lime system splash and styles for Android 12 and newer: `styles.xml`, `themes.xml` |
-| `raw/` (1) | The splash animation, played once at start: `mint_splash.gif` |
-| `drawable-nodpi/` (1) | Pictures that aren't scaled: the Mint mark, black on transparent, tinted where it's used: `mint_mark.png` |
+| `raw/` (2) | The splash animation, played once at start, and the loading animation (`loading.json`, Lottie): `loading.json`, `mint_splash.gif` |
+| `drawable-nodpi/` (15) | Pictures that aren't scaled: the Mint mark, black on transparent, tinted where it's used, and the 14 photos of the sign-in picture wall (`wall_*.jpg`, 480 × 640, from Unsplash; see design.md): `mint_mark.png`, `wall_balloon.jpg`, `wall_blossom.jpg`, `wall_boat.jpg`, `wall_bridge.jpg`, `wall_cafe.jpg`, `wall_coffee.jpg`, `wall_cow.jpg`, `wall_leopard.jpg`, `wall_lily.jpg`, `wall_neon.jpg`, `wall_peak.jpg`, `wall_rock.jpg`, `wall_santorini.jpg`, `wall_vegetables.jpg` |
 | `drawable-mdpi/` (1) | The launcher icon's front, the Mint mark, for each screen density: `ic_launcher_foreground.png` |
 | `drawable-hdpi/` (1) | The same, for hdpi screens: `ic_launcher_foreground.png` |
 | `drawable-xhdpi/` (1) | The same, for xhdpi screens: `ic_launcher_foreground.png` |
 | `drawable-xxhdpi/` (1) | The same, for xxhdpi screens: `ic_launcher_foreground.png` |
 | `drawable-xxxhdpi/` (1) | The same, for xxxhdpi screens: `ic_launcher_foreground.png` |
-| [`values/arrays.xml`](../app/src/main/res/values/arrays.xml) | Lists used in settings |
 | [`values/attrs.xml`](../app/src/main/res/values/attrs.xml) | Attributes of the custom views |
 | [`values/colors.xml`](../app/src/main/res/values/colors.xml) | Colours for the light theme |
 | [`values/font_certs.xml`](../app/src/main/res/values/font_certs.xml) | Proves that the fonts come from Google Play services |
-| [`values/ids.xml`](../app/src/main/res/values/ids.xml) | IDs made in code |
 | [`values/preloaded_fonts.xml`](../app/src/main/res/values/preloaded_fonts.xml) | Fonts to load early |
-| [`values/strings.xml`](../app/src/main/res/values/strings.xml) | Every text, the twelve prompts, the policy and the terms |
+| [`values/strings.xml`](../app/src/main/res/values/strings.xml) | Every text, the policy and the terms |
 | [`values/styles.xml`](../app/src/main/res/values/styles.xml) | Styles of texts, buttons, fields, chips and rows |
 | [`values/themes.xml`](../app/src/main/res/values/themes.xml) | Theme of the app and of the splash |
 | `mipmap-*/` (12) | The launcher icon, adaptive for Android 8 and newer, and as pictures for Android 7 |
@@ -424,9 +441,10 @@ In `mobile/app/src/`:
 | [`androidTest/java/media/mint/app/ExampleInstrumentedTest.java`](../app/src/androidTest/java/media/mint/app/ExampleInstrumentedTest.java) | Template from Android Studio |
 | [`test/java/media/mint/app/ExampleUnitTest.java`](../app/src/test/java/media/mint/app/ExampleUnitTest.java) | Template from Android Studio |
 | [`test/java/media/mint/app/data/api/DevServerTest.java`](../app/src/test/java/media/mint/app/data/api/DevServerTest.java) | How debug builds find the computer that runs the server |
-| [`test/java/media/mint/app/data/api/MappersTest.java`](../app/src/test/java/media/mint/app/data/api/MappersTest.java) | Reading the server's JSON, and what the app sends |
-| [`test/java/media/mint/app/domain/model/IdeaTest.java`](../app/src/test/java/media/mint/app/domain/model/IdeaTest.java) | Search by word, upper and lower case, themes |
-| [`test/java/media/mint/app/domain/model/ImageStyleTest.java`](../app/src/test/java/media/mint/app/domain/model/ImageStyleTest.java) | The words each style adds |
+| [`test/java/media/mint/app/data/api/MappersTest.java`](../app/src/test/java/media/mint/app/data/api/MappersTest.java) | Reading the server's JSON, the content too, and what the app sends |
+| [`test/java/media/mint/app/data/auth/GoogleSignInTest.java`](../app/src/test/java/media/mint/app/data/auth/GoogleSignInTest.java) | How Google's setup error is recognized, and how the signing key's SHA-1 is written |
+| [`test/java/media/mint/app/domain/model/IdeaTest.java`](../app/src/test/java/media/mint/app/domain/model/IdeaTest.java) | Search by word and tag, upper and lower case, themes, and the idea's style and shape |
+| [`test/java/media/mint/app/domain/model/ImageStyleTest.java`](../app/src/test/java/media/mint/app/domain/model/ImageStyleTest.java) | Styles from the server: finding one, Auto, and an unknown id |
 | [`test/java/media/mint/app/domain/model/ModelCatalogTest.java`](../app/src/test/java/media/mint/app/domain/model/ModelCatalogTest.java) | Which model is used when the chosen one is gone, and the shapes a model makes |
 | [`test/java/media/mint/app/domain/model/SharingTest.java`](../app/src/test/java/media/mint/app/domain/model/SharingTest.java) | Heart counts, using someone's prompt, making an image again, sharing |
 | [`test/java/media/mint/app/domain/usecase/CreationStatsTest.java`](../app/src/test/java/media/mint/app/domain/usecase/CreationStatsTest.java) | Your stats: counts, the last 7 days, days in a row, top styles and words |
