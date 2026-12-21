@@ -4,19 +4,30 @@ import uuid
 import pytest
 
 import database
-from ai import providers, transcription
+from ai import catalog, providers, transcription
 from ai.providers import GenerationError
 from config import settings
-from models import PENDING, PROCESSING, Generation, User
+from models import PENDING, PROCESSING, AiModel, Generation, User
 from services.generations import recover_unfinished, run
 
 
-def test_models_list_only_what_is_set_up(ada):
+def test_every_model_is_listed_and_only_set_up_ones_can_be_chosen(ada):
     body = ada.get("/api/models").json()
-    assert [model["id"] for model in body["items"]] == ["demo"]
-    assert body["default"] == "demo"
+    items = body["items"]
+    assert len(items) == len(catalog.CATALOG)
+    assert [model["id"] for model in items if model["available"]] == ["pollinations-flux"]
+    assert items[0]["id"] == "pollinations-flux" and items[0]["needs"] is None
+    assert body["default"] == "pollinations-flux"
     assert body["voice"] is False
-    assert body["items"][0]["aspect_ratios"] == ["1:1", "3:4", "4:3", "9:16", "16:9"]
+    assert items[0]["aspect_ratios"] == ["1:1", "3:4", "4:3", "9:16", "16:9"]
+    gpt = next(model for model in items if model["id"] == "gpt-image-1")
+    assert gpt["available"] is False and gpt["needs"] == "OPENAI_API_KEY" and gpt["provider"] == "OpenAI"
+    flux = next(model for model in items if model["id"] == "flux-schnell")
+    assert flux["available"] is False and flux["needs"] == "REPLICATE_API_TOKEN"
+
+    response = ada.post("/api/generate/text", json={"prompt": "a fox", "model": "gpt-image-1"})
+    assert response.status_code == 400
+    assert "GPT Image 1 isn't set up" in response.json()["detail"]
 
 
 def test_a_typed_prompt_becomes_an_image(ada, client):
@@ -32,7 +43,7 @@ def test_a_typed_prompt_becomes_an_image(ada, client):
     assert image["prompt"] == "a red fox in the snow"
     assert image["style"] == "watercolor"
     assert image["aspect_ratio"] == "16:9"
-    assert image["model"] == {"id": "demo", "name": "Demo", "provider": "Mint"}
+    assert image["model"] == {"id": "pollinations-flux", "name": "FLUX.1 schnell, free", "provider": "Pollinations"}
     assert image["visibility"] == "private"
     assert (image["width"], image["height"]) == (512, 288)
     assert image["image_url"].startswith("http://testserver/media/")
@@ -42,7 +53,7 @@ def test_a_typed_prompt_becomes_an_image(ada, client):
 
     with database.SessionLocal() as db:
         row = db.get(Generation, uuid.UUID(image["id"]))
-        assert row.final_prompt == "a red fox in the snow, watercolor painting"
+        assert row.final_prompt == "a red fox in the snow, watercolor painting, soft washes, visible paper texture"
 
 
 def test_unknown_styles_and_bad_shapes(ada):
@@ -96,7 +107,7 @@ def test_a_recording_becomes_words_and_then_an_image(ada, monkeypatch):
 def test_cancelled_images_are_not_finished(ada):
     me = ada.get("/api/me").json()
     with database.SessionLocal() as db:
-        row = Generation(user_id=uuid.UUID(me["id"]), model_id="demo", prompt="a cat", status=PENDING)
+        row = Generation(user_id=uuid.UUID(me["id"]), model_id="pollinations-flux", prompt="a cat", status=PENDING)
         db.add(row)
         db.commit()
         generation_id = row.id
@@ -108,7 +119,7 @@ def test_cancelled_images_are_not_finished(ada):
 def test_unfinished_images_fail_after_a_restart(ada):
     me = ada.get("/api/me").json()
     with database.SessionLocal() as db:
-        db.add(Generation(user_id=uuid.UUID(me["id"]), model_id="demo", prompt="a", status=PROCESSING))
+        db.add(Generation(user_id=uuid.UUID(me["id"]), model_id="pollinations-flux", prompt="a", status=PROCESSING))
         db.commit()
         assert recover_unfinished(db) == 1
     item = ada.get("/api/history").json()["items"][0]
@@ -161,14 +172,32 @@ def test_too_many_at_once(ada, monkeypatch):
     me = ada.get("/api/me").json()
     with database.SessionLocal() as db:
         for _ in range(3):
-            db.add(Generation(user_id=uuid.UUID(me["id"]), model_id="demo", prompt="a", status=PENDING))
+            db.add(Generation(user_id=uuid.UUID(me["id"]), model_id="pollinations-flux", prompt="a", status=PENDING))
         db.commit()
     assert ada.post("/api/generate/text", json={"prompt": "a"}).status_code == 429
 
 
+def test_a_model_taken_out_of_the_catalog_is_hidden_but_its_images_keep_it(ada):
+    me = ada.get("/api/me").json()
+    with database.SessionLocal() as db:
+        db.add(AiModel(id="old-model", provider="gone", provider_model="old", name="Old model", is_enabled=True,
+                       sort_order=0))
+        db.flush()
+        image = Generation(user_id=uuid.UUID(me["id"]), model_id="old-model", prompt="a", status=PENDING)
+        db.add(image)
+        db.commit()
+        image_id = image.id
+    assert "old-model" not in [model["id"] for model in ada.get("/api/models").json()["items"]]
+    response = ada.post("/api/generate/text", json={"prompt": "a fox", "model": "old-model"})
+    assert response.status_code == 400
+    assert ada.get(f"/api/generations/{image_id}").json()["model"]["name"] == "Old model"
+
+
 def test_no_models_set_up(ada, monkeypatch):
-    monkeypatch.setattr(settings, "DEMO_MODEL_ENABLED", False)
-    assert ada.get("/api/models").json()["items"] == []
+    monkeypatch.setattr(settings, "POLLINATIONS_ENABLED", False)
+    body = ada.get("/api/models").json()
+    assert not any(model["available"] for model in body["items"])
+    assert body["default"] is None
     response = ada.post("/api/generate/text", json={"prompt": "a"})
     assert response.status_code == 503
     assert ".env" in response.json()["detail"]
