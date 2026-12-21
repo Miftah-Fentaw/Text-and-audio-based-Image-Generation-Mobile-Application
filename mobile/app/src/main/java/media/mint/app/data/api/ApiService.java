@@ -10,6 +10,7 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.Multipart;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
@@ -29,6 +30,10 @@ public interface ApiService {
 
     @GET("api/models")
     Call<ApiDtos.Models> getModels();
+
+    /** Ideas, styles, themes, tips and prompt words. 304 with no body when the ETag still matches. */
+    @GET("api/content")
+    Call<ApiDtos.Content> getContent(@Header("If-None-Match") String etag);
 
     // Making images
 
