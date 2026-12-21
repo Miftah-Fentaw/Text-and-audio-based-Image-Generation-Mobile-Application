@@ -49,7 +49,6 @@
         <item name="snackbarTextViewStyle">@style/Widget.Mint.Snackbar.Text</item>
         <item name="snackbarButtonStyle">@style/Widget.Mint.Snackbar.Button</item>
         <item name="materialSwitchStyle">@style/Widget.Mint.Switch</item>
-        <item name="circularProgressIndicatorStyle">@style/Widget.Mint.Progress</item>
     </style>
 
     <style name="Theme.Mint" parent="Base.Theme.Mint" />
