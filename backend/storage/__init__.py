@@ -76,6 +76,25 @@ class CloudinaryStorage:
     def delete(self, public_id: str) -> None:
         cloudinary.uploader.destroy(public_id, type="authenticated", resource_type="image", invalidate=True)
 
+    def save_public(self, key: str, path: Path) -> str:
+        """Uploads a picture anyone may see, such as an idea's, and gives its address.
+
+        Unlike generated images these are "upload" (public), and the address asks Cloudinary for
+        a size and format that suit the phone."""
+        result = cloudinary.uploader.upload(
+            str(path),
+            public_id=key,
+            folder=settings.CLOUDINARY_FOLDER,
+            resource_type="image",
+            type="upload",
+            overwrite=True,
+        )
+        return cloudinary.utils.cloudinary_url(
+            result["public_id"], version=result.get("version"), secure=True, resource_type="image",
+            format=result.get("format") or "jpg",
+            transformation=[{"width": 1024, "crop": "limit", "quality": "auto", "fetch_format": "auto"}],
+        )[0]
+
 
 class LocalStorage:
     name = LOCAL
