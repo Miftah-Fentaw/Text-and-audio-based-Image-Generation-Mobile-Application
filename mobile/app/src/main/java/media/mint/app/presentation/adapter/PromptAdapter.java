@@ -74,7 +74,7 @@ public class PromptAdapter extends ListAdapter<PromptAdapter.Entry, PromptAdapte
         binding.source.setImageResource(entry.latest.isFromVoice() ? R.drawable.ic_mic : R.drawable.ic_keyboard);
 
         StringBuilder meta = new StringBuilder(res.getQuantityString(R.plurals.prompt_times, entry.uses, entry.uses));
-        meta.append(" · ").append(res.getString(entry.latest.getStyle().label));
+        meta.append(" · ").append(entry.latest.getStyle().getName());
         long time = Dates.parse(entry.latest.getCreatedAt());
         if (time > 0) {
             meta.append(" · ").append(DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(),
