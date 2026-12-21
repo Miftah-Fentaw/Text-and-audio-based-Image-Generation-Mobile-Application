@@ -1,14 +1,15 @@
 import struct
 
 from ai import catalog
-from ai.images import draw_test_picture, image_info
+from ai.images import image_info
+from conftest import draw_test_picture
 from styles import apply_style, closest_ratio, size_for
 
 
 def test_style_words_are_added_once():
-    assert apply_style(" a fox ", "watercolor") == "a fox, watercolor painting"
-    assert apply_style("a fox, watercolor painting", "watercolor") == "a fox, watercolor painting"
-    assert apply_style("a fox", "auto") == "a fox"
+    assert apply_style(" a fox ", "watercolor painting") == "a fox, watercolor painting"
+    assert apply_style("a fox, watercolor painting", "watercolor painting") == "a fox, watercolor painting"
+    assert apply_style("a fox", None) == "a fox"
 
 
 def test_closest_ratio_for_models_with_other_shapes():
@@ -40,3 +41,14 @@ def test_catalog_ids_are_unique_and_shapes_are_known():
     for spec in catalog.CATALOG:
         assert spec.speed in ("fast", "standard", "slow")
         assert set(spec.aspect_ratios) <= {"1:1", "3:4", "4:3", "9:16", "16:9"}
+
+
+def test_a_cloudinary_url_pasted_with_its_name_still_works(monkeypatch):
+    from config import _cloudinary_url
+
+    monkeypatch.setenv("CLOUDINARY_URL", "CLOUDINARY_URL=cloudinary://key:secret@cloud")
+    assert _cloudinary_url() == "cloudinary://key:secret@cloud"
+    monkeypatch.setenv("CLOUDINARY_URL", '"cloudinary://key:secret@cloud"')
+    assert _cloudinary_url() == "cloudinary://key:secret@cloud"
+    monkeypatch.setenv("CLOUDINARY_URL", "https://api.cloudinary.com/v1_1/cloud")
+    assert _cloudinary_url() == ""
