@@ -1,0 +1,16 @@
+[
+  {"id": "auto", "name": "Auto", "description": "Let the AI choose the look that suits your words.", "prompt_words": null},
+  {"id": "photo", "name": "Photo", "description": "Lifelike, like a picture taken with a good camera.", "prompt_words": "realistic photo, natural light, sharp focus, rich detail"},
+  {"id": "cinematic", "name": "Cinematic", "description": "A still from a film: dramatic light, depth and color grading.", "prompt_words": "cinematic film still, dramatic lighting, shallow depth of field, color graded"},
+  {"id": "illustration", "name": "Illustration", "description": "Clean shapes and flat colors, like a picture book.", "prompt_words": "flat illustration, clean shapes, bold flat colors"},
+  {"id": "3d", "name": "3D", "description": "Soft, rounded 3D, like an animated film.", "prompt_words": "soft 3D render, rounded shapes, gentle lighting, animated film look"},
+  {"id": "anime", "name": "Anime", "description": "Expressive characters and painted skies, like Japanese animation.", "prompt_words": "anime style, cel shading, expressive characters, painted background"},
+  {"id": "watercolor", "name": "Watercolor", "description": "Gentle washes of paint that blend into each other.", "prompt_words": "watercolor painting, soft washes, visible paper texture"},
+  {"id": "oil_painting", "name": "Oil painting", "description": "Rich brush strokes and deep color, like a canvas in a gallery.", "prompt_words": "oil painting on canvas, visible brush strokes, rich color"},
+  {"id": "sketch", "name": "Sketch", "description": "Pencil lines and shading on paper.", "prompt_words": "pencil sketch, graphite shading on textured paper", "monochrome": true},
+  {"id": "comic", "name": "Comic", "description": "Bold outlines and bright colors, like a comic book.", "prompt_words": "comic book art, bold ink outlines, halftone shading, vivid colors"},
+  {"id": "pixel_art", "name": "Pixel art", "description": "Chunky pixels, like a retro video game.", "prompt_words": "pixel art, 16-bit retro game style, limited palette"},
+  {"id": "isometric", "name": "Isometric", "description": "A tiny world seen from above at an angle, like a diorama.", "prompt_words": "isometric 3D diorama, miniature scene, clean edges, soft shadows"},
+  {"id": "papercut", "name": "Paper cut", "description": "Layers of cut paper with soft shadows between them.", "prompt_words": "layered paper cut art, soft shadows between the paper layers, craft texture"},
+  {"id": "claymation", "name": "Clay", "description": "Handmade clay figures, like a stop-motion film.", "prompt_words": "claymation, handmade plasticine figures, stop-motion look"}
+]
