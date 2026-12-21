@@ -5,6 +5,7 @@
     android:id="@+id/sheet"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:minHeight="320dp"
     android:orientation="vertical"
     android:paddingTop="12dp"
     android:paddingBottom="12dp">
@@ -33,17 +34,6 @@
         android:layout_marginTop="4dp"
         android:accessibilityLiveRegion="polite"
         android:text="@string/models_subtitle" />
-
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/progress"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="12dp"
-        android:indeterminate="true"
-        android:visibility="gone"
-        app:indicatorColor="@color/accent"
-        app:trackColor="@color/surface_sunken" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/list"
