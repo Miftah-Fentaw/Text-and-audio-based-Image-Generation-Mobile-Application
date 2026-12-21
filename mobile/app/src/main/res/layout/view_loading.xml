@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The middle of the loading overlay: the Mint animation and what is happening. Anything the
+     overlay holds in XML, such as a Cancel button, is added under the text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="32dp"
+    android:paddingVertical="24dp">
+
+    <media.mint.app.presentation.widget.LoadingAnimation
+        android:id="@+id/loading_animation"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/loading_message"
+        style="@style/Text.Mint.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/loading_detail"
+        style="@style/Text.Mint.Body.Secondary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:maxLines="3"
+        android:ellipsize="end"
+        android:visibility="gone" />
+</LinearLayout>
