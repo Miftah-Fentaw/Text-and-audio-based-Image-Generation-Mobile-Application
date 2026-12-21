@@ -4,13 +4,14 @@ What the app keeps, where it keeps it, and what leaves the phone.
 
 ## On the phone
 
-Everything is in the app's private storage, which other apps can't read. The preference files hold plain, unencrypted text. There are no passwords: signing in is done by Google and Supabase, or for the test user of debug builds by a random key.
+Everything is in the app's private storage, which other apps can't read. The preference files hold plain, unencrypted text. There are no passwords: signing in is done by Google and Supabase.
 
 | Where | What | Removed when |
 | --- | --- | --- |
-| `session.xml` | The access token, refresh token, when the access token expires, whether it is a test session, and the signed-in user (ID, name, email, picture address, whether new images are public, whether it is the test user) | Signing out, deleting the account, the session ending, or uninstalling |
+| `session.xml` | The access token, refresh token, when the access token expires, and the signed-in user (ID, name, email, picture address, whether new images are public) | Signing out, deleting the account, the session ending, or uninstalling |
 | `library_<user id>.xml` | A copy of the user's account: `creations` (finished images with prompt, image addresses, model, style, shape, date, public or private, hearts), `favorites` and `saved_ideas` (IDs), and `removing` (images deleted on the phone that the server hasn't confirmed yet) | Signing out, deleting the account, or uninstalling. Each sync replaces it with what the server has. |
-| `app_prefs.xml` | First start done, theme, server address, default style and shape, voice settings, save to photos, notifications, the chosen model, the last model list, when each account last looked at Activity, and in debug builds the test user's key | The app is uninstalled |
+| `app_prefs.xml` | First start done, theme, server address, default style and shape, voice settings, save to photos, notifications, the chosen model, the last model list, and when each account last looked at Activity | The app is uninstalled |
+| Files, `content.json` | The ideas, styles, themes, prompt tips and prompt words the server last sent, and their ETag. The same for everyone; nothing about the user. | The app is uninstalled. Each newer answer replaces it. |
 | Cache, `audio_prompt_<time>.m4a` | A voice recording | Its image is ready, a new recording starts, or the app's main screen is closed. If Android ends the app before that, the file stays until the cache is cleared. |
 | Cache, `shared/mint.<type>` | The last image that was shared | The next share replaces it |
 | Cache, Glide's folder | Copies of images that were shown | Glide or Android needs the space |
@@ -23,8 +24,6 @@ The gallery stores the **address** of each image, not the image. The addresses a
 
 Google's sheet runs in Google Play services, not in the app. The app gets back an ID token, the email, the name and the profile picture address. The ID token goes once to Supabase, with the nonce the app made for it, and Supabase answers with its own tokens. The Google ID token is not kept. On sign out the app tells Supabase, and asks Android to forget the Google choice, so the account picker shows again next time.
 
-The debug-only test user doesn't use Supabase or Google. The app sends the server a random key it made, and the server signs in the test user of that key. No name or email is sent. Anyone with the key could sign in as that test user, so it stays in the app's private storage.
-
 Debug builds also look for the server on the local network: they send `GET /` to the addresses the computer that built the app had. Nothing else is sent to them.
 
 ### Backups
@@ -36,12 +35,14 @@ Android may back up the app's data to the user's Google account or move it to a 
 | To | When | What |
 | --- | --- | --- |
 | Supabase | Signing in, every hour or so, signing out | Google's ID token and the nonce once; then the refresh token |
-| The Mint server | Every request | The Supabase access token |
+| The Mint server | Every request | The Supabase access token, when someone is signed in |
+| The Mint server | Starting, and coming back to the front, at most once a minute | A request for the content, with the ETag of the copy on the phone. The server doesn't need a sign-in for it. |
 | The Mint server | Signing in | Nothing more: the server reads the name, email and picture from the token |
 | The Mint server | Generating from text | The prompt as written, what to leave out, style, shape, model, and public or private |
 | The Mint server | Generating by voice, when set to send recordings | The recording, with the same choices |
 | The Mint server | Using the app | Hearts, saved ideas, sharing and deleting images, reports, name and the default for sharing |
 | Cloudinary | Showing an image | A request to the image's signed address |
+| Cloudinary, or the Mint server without it | Showing an idea or style picture | A request to the picture's public address |
 
 There is no tracking, no advertising and no crash reporting.
 
