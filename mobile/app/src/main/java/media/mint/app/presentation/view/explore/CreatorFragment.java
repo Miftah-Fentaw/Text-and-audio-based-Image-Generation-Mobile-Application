@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
@@ -26,6 +25,7 @@ import media.mint.app.presentation.state.UiState;
 import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.viewmodel.FeedViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 import media.mint.app.util.Dates;
 import media.mint.app.util.ServiceLocator;
 
@@ -39,6 +39,7 @@ public class CreatorFragment extends Fragment {
     private static final int LOAD_AHEAD = 8;
 
     private FragmentCreatorBinding binding;
+    private LoadingOverlay loading;
     private FeedViewModel feed;
     private FeedAdapter images;
     private String userId;
@@ -100,10 +101,8 @@ public class CreatorFragment extends Fragment {
             }
         });
 
-        binding.refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.accent));
-        binding.refresh.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.surface_raised));
-        binding.refresh.setOnRefreshListener(() -> {
+        loading = LoadingOverlay.attach(this);
+        Ui.setUpRefresh(binding.refresh, binding.list, loading, () -> {
             loadCreator();
             feed.refresh();
         });
@@ -113,7 +112,9 @@ public class CreatorFragment extends Fragment {
             images.updateHeader();
         });
         feed.getState().observe(getViewLifecycleOwner(), state -> {
-            binding.refresh.setRefreshing(state.getStatus() == UiState.Status.LOADING);
+            List<PublicImage> showing = feed.getImages().getValue();
+            loading.setLoading(state.getStatus() == UiState.Status.LOADING, showing == null || showing.isEmpty(),
+                    R.string.loading_creator);
             if (state.getStatus() == UiState.Status.ERROR) {
                 problem = state.getErrorMessage();
                 List<PublicImage> shown = feed.getImages().getValue();
