@@ -1,21 +1,33 @@
 import java.net.Inet4Address
 import java.net.NetworkInterface
-import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
 }
 
-// Read from local.properties, which is not in Git
-val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
-val googleWebClientId: String = localProperties.getProperty("google.webClientId", "")
-val supabaseUrl: String = localProperties.getProperty("supabase.url", "").trimEnd('/')
-val supabaseAnonKey: String = localProperties.getProperty("supabase.anonKey", "")
+// Settings for this computer, from mobile/.env, which is not in Git (copy .env.example). One
+// KEY=value a line; # starts a comment line. A variable set in the environment, as on a build
+// server, wins over the file.
+val dotEnv: Map<String, String> = providers.fileContents(rootProject.layout.projectDirectory.file(".env"))
+    .asText.orNull.orEmpty()
+    .lineSequence()
+    .map { it.trim() }
+    .filter { it.isNotEmpty() && !it.startsWith("#") && "=" in it }
+    .associate { line ->
+        line.substringBefore("=").trim().removePrefix("export ").trim() to
+            line.substringAfter("=").trim().removeSurrounding("\"").removeSurrounding("'")
+    }
+
+fun setting(name: String, default: String = ""): String =
+    providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
+        ?: dotEnv[name]?.takeIf { it.isNotBlank() }
+        ?: default
+
+val googleWebClientId: String = setting("GOOGLE_WEB_CLIENT_ID")
+val supabaseUrl: String = setting("SUPABASE_URL").trimEnd('/')
+val supabaseAnonKey: String = setting("SUPABASE_ANON_KEY")
 // 10.0.2.2 is the computer the emulator runs on. A phone needs the computer's address on the Wi-Fi.
-val apiBaseUrl: String = localProperties.getProperty("api.baseUrl", "http://10.0.2.2:8000/").trimEnd('/') + "/"
+val apiBaseUrl: String = setting("API_BASE_URL", "http://10.0.2.2:8000/").trimEnd('/') + "/"
 
 // The addresses this computer has on its networks, read again at every build. Debug builds try
 // them to find the server when the address in use doesn't answer (see DevServer.java).
@@ -44,14 +56,14 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // The FastAPI backend, from api.baseUrl in local.properties. It can be changed in Settings > Server.
+        // The FastAPI backend, from API_BASE_URL in .env. It can be changed in Settings > Server.
         buildConfigField("String", "BASE_URL", "\"" + apiBaseUrl + "\"")
-        // Supabase Auth: the project URL and its anon (public) key, from supabase.url and
-        // supabase.anonKey in local.properties. See docs/development.md.
+        // Supabase Auth: the project URL and its anon (public) key, from SUPABASE_URL and
+        // SUPABASE_ANON_KEY in .env. See docs/development.md.
         buildConfigField("String", "SUPABASE_URL", "\"" + supabaseUrl + "\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"" + supabaseAnonKey + "\"")
-        // The Web client ID of the Google Cloud project, for Sign in with Google. Put it in
-        // local.properties as google.webClientId=... so it stays out of Git. See docs/development.md.
+        // The Web client ID of the Google Cloud project, for Sign in with Google, from
+        // GOOGLE_WEB_CLIENT_ID in .env. See docs/development.md.
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"" + googleWebClientId + "\"")
     }
 
@@ -88,9 +100,10 @@ dependencies {
     implementation(libs.converter.gson)
     implementation(libs.okhttp.logging)
     implementation(libs.glide)
+    // The loading animation
+    implementation(libs.lottie)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
-    implementation(libs.swiperefreshlayout)
     implementation(libs.drawerlayout)
     implementation(libs.credentials)
     implementation(libs.credentials.play.services)
