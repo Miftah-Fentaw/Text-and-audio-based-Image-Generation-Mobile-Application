@@ -21,6 +21,8 @@ import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.view.auth.AuthActivity;
 import media.mint.app.util.ServiceLocator;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /** What the app does, in three pages. Shown before the first log in, and again from the help screen. */
@@ -132,8 +134,11 @@ public class OnboardingActivity extends AppCompatActivity {
     /** Each page plays a small loop while it can be seen. */
     private static class PageHolder extends RecyclerView.ViewHolder {
 
-        private static final ImageStyle[] STYLES = {
-                ImageStyle.PHOTO, ImageStyle.WATERCOLOR, ImageStyle.THREE_D, ImageStyle.PIXEL};
+        /** The styles shown first, when the server offers them */
+        private static final String[] FAVORITE_STYLES = {"photo", "watercolor", "3d", "pixel_art"};
+        /** Until the styles have loaded, photos stand in, without names */
+        private static final int[] STAND_INS = {R.drawable.wall_peak, R.drawable.wall_blossom,
+                R.drawable.wall_balloon, R.drawable.wall_neon};
 
         private final ItemOnboardingBinding binding;
         private final ViewStyleTileBinding[] tiles;
@@ -165,16 +170,44 @@ public class OnboardingActivity extends AppCompatActivity {
             Ui.show(binding.styles, page == 2);
             Ui.show(binding.fade, page == 0);
             if (page == 0) {
-                binding.wall.setPictures(R.drawable.idea_skycity, R.drawable.idea_fox, R.drawable.idea_whale,
-                        R.drawable.idea_neon, R.drawable.idea_treehouse, R.drawable.idea_balloons,
-                        R.drawable.idea_planet, R.drawable.idea_lighthouse, R.drawable.idea_garden,
-                        R.drawable.idea_moon, R.drawable.idea_ramen, R.drawable.idea_coffee);
+                binding.wall.setPictures(R.drawable.wall_neon, R.drawable.wall_leopard, R.drawable.wall_balloon,
+                        R.drawable.wall_boat, R.drawable.wall_peak, R.drawable.wall_coffee,
+                        R.drawable.wall_blossom, R.drawable.wall_santorini, R.drawable.wall_rock,
+                        R.drawable.wall_cafe, R.drawable.wall_lily, R.drawable.wall_bridge);
             } else if (page == 2) {
+                List<ImageStyle> styles = pickStyles(ServiceLocator.content().getContent().getStyles());
                 for (int i = 0; i < tiles.length; i++) {
-                    tiles[i].picture.setImageResource(STYLES[i].preview);
-                    tiles[i].label.setText(STYLES[i].label);
+                    if (i < styles.size()) {
+                        Ui.loadPicture(tiles[i].picture, styles.get(i).getPictureUrl());
+                        tiles[i].label.setText(styles.get(i).getName());
+                        Ui.show(tiles[i].label, true);
+                    } else {
+                        tiles[i].picture.setImageResource(STAND_INS[i]);
+                        Ui.show(tiles[i].label, false);
+                    }
                 }
             }
+        }
+
+        /** Four styles with pictures: the favourites first, then any others. */
+        private static List<ImageStyle> pickStyles(List<ImageStyle> offered) {
+            List<ImageStyle> picked = new ArrayList<>();
+            for (String id : FAVORITE_STYLES) {
+                for (ImageStyle style : offered) {
+                    if (style.getId().equals(id) && style.getPictureUrl() != null) {
+                        picked.add(style);
+                    }
+                }
+            }
+            for (ImageStyle style : offered) {
+                if (picked.size() >= 4) {
+                    break;
+                }
+                if (!picked.contains(style) && !style.isAuto() && style.getPictureUrl() != null) {
+                    picked.add(style);
+                }
+            }
+            return picked.size() >= 4 ? picked.subList(0, 4) : new ArrayList<>();
         }
 
         void start() {
