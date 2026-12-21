@@ -36,9 +36,17 @@ def spec_of(row: AiModel) -> ModelSpec:
     )
 
 
+def listed(db: Session) -> list[AiModel]:
+    """Every model the app shows, set up or not, in catalog order. A model taken out of ai/catalog.py
+    keeps its row, so older images still name it, but isn't offered."""
+    ids = [spec.id for spec in CATALOG]
+    return list(db.scalars(select(AiModel).where(AiModel.is_enabled.is_(True), AiModel.id.in_(ids))
+                           .order_by(AiModel.sort_order)))
+
+
 def available(db: Session) -> list[AiModel]:
-    rows = db.scalars(select(AiModel).where(AiModel.is_enabled.is_(True)).order_by(AiModel.sort_order))
-    return [row for row in rows if providers.is_available(row.provider)]
+    """The models that can make images now: their provider is set up in .env."""
+    return [row for row in listed(db) if providers.is_available(row.provider)]
 
 
 def default(models: list[AiModel]) -> AiModel | None:
@@ -58,5 +66,9 @@ def resolve(db: Session, model_id: str | None) -> AiModel:
         return default(models)
     chosen = next((row for row in models if row.id == model_id), None)
     if chosen is None:
+        row = db.get(AiModel, model_id)
+        if row is not None and row.is_enabled:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                                f"{row.name} isn't set up on the server yet. Pick another model.")
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "That model isn't available any more. Pick another one.")
     return chosen
