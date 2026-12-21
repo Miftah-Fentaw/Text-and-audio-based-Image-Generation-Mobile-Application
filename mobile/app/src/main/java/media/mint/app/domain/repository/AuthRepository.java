@@ -24,9 +24,6 @@ public interface AuthRepository {
     /** Signs in to Supabase with the account the user picked in Google's sheet. */
     void signInWithGoogle(GoogleAccount account, Callback callback);
 
-    /** Debug builds only: signs in as this phone's test user, through the server alone. No Supabase needed. */
-    void signInAsTestUser(Callback callback);
-
     /** Changes the name shown in the app and in Explore. */
     void updateName(String name, Callback callback);
 
