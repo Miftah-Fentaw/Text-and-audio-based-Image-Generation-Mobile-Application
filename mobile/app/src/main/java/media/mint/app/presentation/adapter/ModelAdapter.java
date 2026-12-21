@@ -20,8 +20,14 @@ import media.mint.app.presentation.view.Ui;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The models the server offers, with the chosen one marked. */
+/**
+ * Every model the server knows, with the chosen one marked. Models the server hasn't set up are
+ * greyed out, can't be picked, and say what the server's .env needs.
+ */
 public class ModelAdapter extends RecyclerView.Adapter<ModelAdapter.Holder> {
+
+    /** How strongly a model that can't be chosen is shown */
+    private static final float UNUSABLE_ALPHA = 0.45f;
 
     private final Consumer<AiModel> onPick;
     private final boolean detailed;
@@ -54,20 +60,38 @@ public class ModelAdapter extends RecyclerView.Adapter<ModelAdapter.Holder> {
         AiModel model = models.get(position);
         ItemModelBinding binding = holder.binding;
         Resources res = binding.getRoot().getResources();
-        boolean chosen = model.getId().equals(chosenId);
+        boolean usable = model.isAvailable();
+        boolean chosen = usable && model.getId().equals(chosenId);
         binding.name.setText(model.getName());
         binding.description.setText(model.getDescription());
         binding.description.setMaxLines(detailed ? Integer.MAX_VALUE : 2);
         Ui.show(binding.description, !model.getDescription().isEmpty());
         binding.meta.setText(meta(res, model, detailed));
-        binding.check.setVisibility(chosen ? View.VISIBLE : View.INVISIBLE);
+        binding.check.setImageResource(usable ? R.drawable.ic_check : R.drawable.ic_block);
+        binding.check.setVisibility(chosen || !usable ? View.VISIBLE : View.INVISIBLE);
         binding.item.setSelected(chosen);
-        ViewCompat.setStateDescription(binding.item, chosen ? res.getString(R.string.chosen) : null);
-        binding.item.setOnClickListener(v -> onPick.accept(model));
+        binding.item.setAlpha(usable ? 1f : UNUSABLE_ALPHA);
+        ViewCompat.setStateDescription(binding.item, chosen ? res.getString(R.string.chosen)
+                : usable ? null : res.getString(R.string.model_not_set_up));
+        if (usable) {
+            binding.item.setOnClickListener(v -> onPick.accept(model));
+        } else {
+            binding.item.setOnClickListener(null);
+        }
+        binding.item.setClickable(usable);
+        binding.item.setFocusable(usable);
     }
 
-    /** "OpenAI · Fast", and with details "· 5 shapes · Leave out" */
+    /**
+     * "OpenAI · Fast", and with details "· 5 shapes · Leave out". For a model that isn't set up,
+     * "OpenAI · Not set up · add OPENAI_API_KEY to the server's .env".
+     */
     private static String meta(Resources res, AiModel model, boolean detailed) {
+        if (!model.isAvailable()) {
+            String needs = model.getNeeds() != null
+                    ? res.getString(R.string.model_needs, model.getNeeds()) : res.getString(R.string.model_not_set_up);
+            return model.getProvider().isEmpty() ? needs : res.getString(R.string.model_meta, model.getProvider(), needs);
+        }
         String speed = res.getString(model.getSpeedLabel());
         StringBuilder meta = new StringBuilder(model.getProvider().isEmpty()
                 ? speed : res.getString(R.string.model_meta, model.getProvider(), speed));
