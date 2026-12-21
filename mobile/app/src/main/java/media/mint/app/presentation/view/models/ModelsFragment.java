@@ -21,6 +21,7 @@ import media.mint.app.presentation.state.UiState;
 import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.viewmodel.ImageGenerationViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 
 /**
  * Every model the server offers, with what each is good at, who runs it, how fast it is and the
@@ -29,6 +30,7 @@ import media.mint.app.presentation.viewmodel.ImageGenerationViewModel;
 public class ModelsFragment extends Fragment {
 
     private FragmentModelsBinding binding;
+    private LoadingOverlay loading;
     private ImageGenerationViewModel generation;
     private ModelAdapter adapter;
 
@@ -46,12 +48,15 @@ public class ModelsFragment extends Fragment {
         adapter = new ModelAdapter(this::pick, true);
         binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.list.setAdapter(adapter);
-        Ui.setUpRefresh(binding.refresh, binding.list, generation::loadModels);
+        loading = LoadingOverlay.attach(this);
+        Ui.setUpRefresh(binding.refresh, binding.list, loading, generation::loadModels);
 
         generation.getModels().observe(getViewLifecycleOwner(), catalog -> update());
         generation.getChosenModel().observe(getViewLifecycleOwner(), model -> update());
         generation.getModelsState().observe(getViewLifecycleOwner(), state -> {
-            binding.refresh.setRefreshing(state.getStatus() == UiState.Status.LOADING);
+            ModelCatalog shown = generation.getModels().getValue();
+            loading.setLoading(state.getStatus() == UiState.Status.LOADING, shown == null || shown.isEmpty(),
+                    R.string.loading_models);
             update();
         });
         // The list may have changed on the server since it was last loaded
@@ -70,8 +75,10 @@ public class ModelsFragment extends Fragment {
 
         if (!none) {
             adapter.setModels(catalog.getModels(), generation.getModel());
-            int count = catalog.getModels().size();
-            String intro = getResources().getQuantityString(R.plurals.models_on_server, count, count);
+            int ready = catalog.getAvailableCount();
+            String intro = ready == 0 ? getString(R.string.models_none_ready)
+                    : getResources().getQuantityString(R.plurals.models_ready, catalog.getModels().size(), ready,
+                    catalog.getModels().size());
             binding.intro.setText(failed ? getString(R.string.models_offline, state.getErrorMessage()) : intro);
         }
         Ui.show(binding.intro, !none);
