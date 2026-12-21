@@ -8,7 +8,7 @@ The app's side is in `data/api/ApiService.java` (routes), `data/model/ApiDtos.ja
 
 | Setting | Value | Where | Meaning |
 | --- | --- | --- | --- |
-| `BASE_URL` | `http://10.0.2.2:8000/` | `api.baseUrl` in `local.properties`, else `app/build.gradle.kts` | Where the app looks first. `10.0.2.2` is the computer that runs the emulator. Must end with `/`. |
+| `BASE_URL` | `http://10.0.2.2:8000/` | `API_BASE_URL` in `mobile/.env`, else `app/build.gradle.kts` | Where the app looks first. `10.0.2.2` is the computer that runs the emulator. Must end with `/`. |
 | Server address | empty | Settings › Server address | Replaces `BASE_URL` on this phone. **Test connection** next to it checks it. See [development.md](development.md#connect-to-a-server). |
 | `DEV_SERVERS` | this computer's addresses, port 8000 | `app/build.gradle.kts`, debug builds only | Tried with `GET /` when the address in use doesn't answer. The first that answers becomes the server address. |
 | `CONNECT_TIMEOUT_SECONDS` | 30 | `util/Constants.java` | Time to reach the server |
@@ -20,14 +20,14 @@ The app's side is in `data/api/ApiService.java` (routes), `data/model/ApiDtos.ja
 
 ## Signing in
 
-The app signs in with **Supabase**. Only the test user of debug builds signs in with the server itself (see [Test sign-in](#test-sign-in)).
+The app signs in with **Google through Supabase**, the only way in. The server refuses Supabase's anonymous sessions with **401**.
 
 1. Google's sheet gives the app an ID token. The app asked Google to put the SHA-256 of a random nonce in it.
 2. The app sends the token and the raw nonce to Supabase: `POST {SUPABASE_URL}/auth/v1/token?grant_type=id_token` with `{"provider": "google", "id_token": "…", "nonce": "…"}`.
 3. Supabase answers with an access token, a refresh token and when the access token expires.
 4. The app calls `GET /api/me` on the Mint server with the access token. The server checks the token against Supabase's keys and makes the user's row the first time.
 
-Every Supabase request carries the project's anon key in an `apikey` header. Every Mint request except `GET /` and the test sign-in has:
+Every Supabase request carries the project's anon key in an `apikey` header. Every Mint request except `GET /` and `GET /api/content` has:
 
 ```
 Authorization: Bearer <Supabase access token>
@@ -36,30 +36,6 @@ Authorization: Bearer <Supabase access token>
 The tokens are kept in `data/local/TokenStore.java`. A minute before the access token expires, the app swaps the refresh token for a new pair (`grant_type=refresh_token`). If the server still answers **401**, the app refreshes once and repeats the request. If that fails too, the session ends: the app forgets the tokens and opens the sign-in screen with "Your session has ended. Log in again."
 
 Signing out also calls `POST {SUPABASE_URL}/auth/v1/logout`.
-
-### Test sign-in
-
-Debug builds only, and only while the server has `TEST_SIGN_IN_ENABLED` on. No Supabase and no `Authorization` header.
-
-`POST /api/test-sign-in`
-
-```json
-{"key": "a random key of 16 to 200 characters"}
-```
-
-```json
-{
-  "access_token": "eyJ…",
-  "token_type": "bearer",
-  "expires_in": 86400,
-  "user": {"id": "…", "name": "Test user", "email": null, "is_anonymous": true, "…": "as GET /api/me"}
-}
-```
-
-- The app makes the key once and keeps it (`AppPreferences.getTestUserKey()`). The same key is always the same test user, made on its first sign-in.
-- The token is signed by the server, and only that server accepts it. It is sent like a Supabase token.
-- There is no refresh token. When the token runs out, or the server answers **401** (for example after a restart, when `TEST_SIGN_IN_SECRET` is empty), the app signs in again with the key.
-- **404** means the server has test sign-in turned off. The app says so.
 
 ## The signed-in user
 
@@ -71,7 +47,6 @@ Debug builds only, and only while the server has `TEST_SIGN_IN_ENABLED` on. No S
   "name": "Ada Lovelace",
   "email": "ada@example.com",
   "avatar_url": "https://…",
-  "is_anonymous": false,
   "default_visibility": "private",
   "created_at": "2026-12-15T10:00:00Z",
   "stats": {"images": 12, "public_images": 3, "favorites": 5, "spoken": 2},
@@ -79,7 +54,7 @@ Debug builds only, and only while the server has `TEST_SIGN_IN_ENABLED` on. No S
 }
 ```
 
-`name`, `email` and `avatar_url` come from Google through Supabase. The test user is called "Test user" until renamed, has no `email` or `avatar_url`, and has `is_anonymous` set.
+`name`, `email` and `avatar_url` come from Google through Supabase.
 
 ### `PATCH /api/me`
 
@@ -103,7 +78,20 @@ Deletes the user, all their images and files, hearts, saved ideas and reports. A
       "provider": "Replicate",
       "speed": "fast",
       "aspect_ratios": ["1:1", "3:4", "4:3", "9:16", "16:9"],
-      "supports_negative_prompt": false
+      "supports_negative_prompt": false,
+      "available": true,
+      "needs": null
+    },
+    {
+      "id": "gpt-image-1",
+      "name": "GPT Image 1",
+      "description": "OpenAI's image model. Follows long prompts closely and is good with words in pictures.",
+      "provider": "OpenAI",
+      "speed": "slow",
+      "aspect_ratios": ["1:1", "3:4", "4:3", "9:16", "16:9"],
+      "supports_negative_prompt": false,
+      "available": false,
+      "needs": "OPENAI_API_KEY"
     }
   ],
   "default": "flux-schnell",
@@ -111,9 +99,65 @@ Deletes the user, all their images and files, hearts, saved ideas and reports. A
 }
 ```
 
-Only models the server has keys for are listed. `speed` is `fast`, `standard` or `slow`. `voice` says whether the server can turn recordings into words.
+Every model the server knows is listed, the ones that are set up first. `available` is false when the server doesn't have the model's setting; `needs` names that setting (`OPENAI_API_KEY`, `POLLINATIONS_ENABLED=true` and so on). The app shows those models greyed out with the setting, and they can't be picked. Asking for one anyway gets **400** "GPT Image 1 isn't set up on the server yet. Pick another model." `default` is always an available model, or null when none is. `speed` is `fast`, `standard` or `slow`. `voice` says whether the server can turn recordings into words.
 
-The app keeps the last answer, so the model picker works before the next one arrives. The chosen model is remembered on the phone; when the server no longer offers it, the app uses `default`, then the first model.
+The app keeps the last answer, so the model picker works before the next one arrives. The chosen model is remembered on the phone; when the server no longer offers it, or it isn't set up any more, the app uses `default`, then the first available model.
+
+## The app's content
+
+### `GET /api/content`
+
+Needs no sign-in, because the first pages of the app show it.
+
+```json
+{
+  "themes": [{"id": "animals", "name": "Animals", "description": "Wild animals, pets and creatures with personality."}],
+  "styles": [
+    {
+      "id": "watercolor",
+      "name": "Watercolor",
+      "description": "Gentle washes of paint that blend into each other.",
+      "prompt_words": "watercolor painting, soft washes, visible paper texture",
+      "monochrome": false,
+      "picture_url": "https://res.cloudinary.com/…/mint/content/styles/watercolor.jpg"
+    }
+  ],
+  "ideas": [
+    {
+      "id": "fox",
+      "title": "Reading fox",
+      "prompt": "A red fox with round brass glasses reading a thick old book by candlelight in a cozy burrow…",
+      "theme": "animals",
+      "style": "illustration",
+      "aspect_ratio": "3:4",
+      "tags": ["fox", "books", "candle"],
+      "picture_url": "https://res.cloudinary.com/…/mint/content/ideas/fox.jpg"
+    }
+  ],
+  "tips": [
+    {
+      "id": "subject",
+      "title": "Say what's in it",
+      "body": "Name the main thing first and say one or two things about it…",
+      "before": "a dog",
+      "after": "A golden retriever puppy in a red scarf, chasing autumn leaves"
+    }
+  ],
+  "prompt_words": [
+    {"id": "subjects", "name": "What's in it", "kind": "subject", "words": ["a red fox reading a book", "…"]},
+    {"id": "places", "name": "Where", "kind": "place", "words": ["in a misty forest", "…"]},
+    {"id": "lights", "name": "Light", "kind": "words", "words": ["golden hour light", "…"]}
+  ]
+}
+```
+
+- Every list is in the order the app shows it, and only has rows that are switched on.
+- `style` on an idea is a style's `id`, or `auto`. `prompt_words` is null for `auto`, which adds nothing.
+- `picture_url` is a Cloudinary link when Cloudinary is set up, else a link to `/content/…` on the server itself. It is null when there is no picture yet; the app shows the Mint tile then.
+- `prompt_words` groups: `subject` is the prompt builder's Mix it up list, `place` is joined to the subject with a space, `words` groups are added after a comma.
+- The answer has an `ETag`. The app keeps the answer and sends `If-None-Match` with that ETag next time; when nothing changed the server answers **304** with no body.
+
+The app keeps the last answer in `content.json` in its files, so ideas, styles and tips show without a connection.
 
 ## An image
 
@@ -163,7 +207,7 @@ Image routes answer with this object:
 }
 ```
 
-Only `prompt` is needed. `style` is one of `auto`, `photo`, `illustration`, `3d`, `watercolor`, `sketch`, `comic` and `pixel_art`; `aspect_ratio` one of `1:1`, `3:4`, `4:3`, `9:16` and `16:9`. A missing `model` uses the server's default; a missing `visibility` uses the user's `default_visibility`. `input_type` is `audio` when the phone turned speech into the words.
+Only `prompt` is needed. `style` is a style `id` from `GET /api/content`; one the server doesn't offer becomes `auto`; `aspect_ratio` one of `1:1`, `3:4`, `4:3`, `9:16` and `16:9`. A missing `model` uses the server's default; a missing `visibility` uses the user's `default_visibility`. `input_type` is `audio` when the phone turned speech into the words.
 
 Answers **202** with the image, usually `pending`. The image is made in the background.
 
@@ -291,7 +335,7 @@ A person's public profile:
 | `PUT /api/favorites/{id}` | `{"id": "3f0c…", "is_favorite": true, "favorite_count": 6}` |
 | `DELETE /api/favorites/{id}` | The same, with `is_favorite` false |
 | `GET /api/saved-ideas` | `{"ids": ["fox-library", …]}`: the keys of saved ideas |
-| `PUT /api/saved-ideas/{key}` | 204 |
+| `PUT /api/saved-ideas/{key}` | 204, or 404 when the server no longer offers that idea |
 | `DELETE /api/saved-ideas/{key}` | 204 |
 
 A heart can go on the user's own images and on public ones. The app shows a heart, a gallery change or a saved idea at once, and takes it back with a message if the server refuses it.
