@@ -1,4 +1,5 @@
-"""Tests run on a throwaway SQLite file with the demo model, and never call outside services."""
+"""Tests run on a throwaway SQLite file and never call outside services: the free Pollinations model
+is turned on, and a stand-in draws its pictures on this computer."""
 import os
 import sys
 import tempfile
@@ -17,11 +18,8 @@ os.environ.update({
     "SUPABASE_URL": SUPABASE,
     "SUPABASE_JWT_SECRET": SECRET,
     "SUPABASE_SERVICE_ROLE_KEY": "",
-    "TEST_SIGN_IN_ENABLED": "true",
-    "TEST_SIGN_IN_SECRET": "",
     "MEDIA_DIR": str(TMP / "media"),
-    "DEMO_MODEL_ENABLED": "true",
-    "POLLINATIONS_ENABLED": "false",
+    "POLLINATIONS_ENABLED": "true",
     "DEFAULT_MODEL": "",
     "TRANSCRIPTION_PROVIDER": "auto",
     "DAILY_IMAGE_LIMIT": "50",
@@ -39,9 +37,27 @@ import jwt  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+import dataclasses  # noqa: E402
+import struct  # noqa: E402
+import zlib  # noqa: E402
+
 import database  # noqa: E402
 import models  # noqa: E402,F401
+from ai import providers  # noqa: E402
 from main import app  # noqa: E402
+from styles import size_for  # noqa: E402
+
+
+
+@pytest.fixture(autouse=True)
+def pictures_drawn_here(monkeypatch):
+    """Pollinations without the network: each prompt gets a small picture of its own."""
+    def draw(spec, request):
+        width, height = size_for(request.aspect_ratio, long_side=512, multiple=16)
+        return draw_test_picture(request.prompt, width, height)
+
+    monkeypatch.setitem(providers.PROVIDERS, "pollinations",
+                        dataclasses.replace(providers.PROVIDERS["pollinations"], generate=draw))
 
 
 @pytest.fixture(autouse=True)
@@ -116,3 +132,24 @@ def ada(client):
 @pytest.fixture
 def grace(client):
     return Person(client, "Grace")
+
+
+def draw_test_picture(seed: str, width: int, height: int) -> bytes:
+    """A plain PNG in three bands of colour picked from the seed, so each prompt looks different."""
+    digest = zlib.crc32(seed.encode("utf-8"))
+    colours = [
+        ((digest >> 0) & 0xFF, (digest >> 8) & 0xFF, (digest >> 16) & 0xFF),
+        ((digest >> 8) & 0xFF, (digest >> 16) & 0xFF, (digest >> 24) & 0xFF),
+        ((digest >> 16) & 0xFF, (digest >> 24) & 0xFF, (digest >> 0) & 0xFF),
+    ]
+    rows = []
+    for y in range(height):
+        r, g, b = colours[min(2, y * 3 // height)]
+        rows.append(b"\x00" + bytes((r, g, b)) * width)
+    raw = zlib.compress(b"".join(rows), 6)
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", raw) + chunk(b"IEND", b"")
