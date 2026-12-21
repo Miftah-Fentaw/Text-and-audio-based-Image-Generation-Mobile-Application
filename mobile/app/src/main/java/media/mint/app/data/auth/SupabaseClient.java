@@ -23,7 +23,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
  * Supabase Auth, for signing in and for new access tokens. The project's URL and anon key come
- * from local.properties (see docs/development.md). The anon key is public by design.
+ * from mobile/.env (see docs/development.md). The anon key is public by design.
  */
 public final class SupabaseClient {
 
