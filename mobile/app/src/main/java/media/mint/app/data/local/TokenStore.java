@@ -11,8 +11,7 @@ import media.mint.app.domain.model.User;
 
 /**
  * The session: the access token sent to the server, the refresh token that gets a new one, when
- * the access token runs out, and the user. A Supabase session, or in debug builds a test session
- * from the server itself. Kept out of backups.
+ * the access token runs out, and the user, all from Supabase. Kept out of backups.
  */
 public class TokenStore {
 
@@ -22,7 +21,6 @@ public class TokenStore {
     private static final String REFRESH = "refresh_token";
     private static final String EXPIRES_AT = "expires_at";
     private static final String USER = "user";
-    private static final String TEST = "test_session";
 
     private final SharedPreferences preferences;
     private final Gson gson = new Gson();
@@ -52,11 +50,6 @@ public class TokenStore {
         return expiresAt > 0 && System.currentTimeMillis() > expiresAt - REFRESH_MARGIN_MS;
     }
 
-    /** A test user's session, renewed with the phone's test key instead of a refresh token. */
-    public synchronized boolean isTestSession() {
-        return getToken() != null && preferences.getBoolean(TEST, false);
-    }
-
     @Nullable
     public synchronized User getUser() {
         String json = preferences.getString(USER, null);
@@ -69,25 +62,10 @@ public class TokenStore {
                                   @Nullable User user) {
         SharedPreferences.Editor editor = preferences.edit()
                 .putString(ACCESS, accessToken)
-                .putLong(EXPIRES_AT, expiresAtMillis)
-                .remove(TEST);
+                .putLong(EXPIRES_AT, expiresAtMillis);
         if (refreshToken != null) {
             editor.putString(REFRESH, refreshToken);
         }
-        if (user != null) {
-            editor.putString(USER, gson.toJson(user));
-        }
-        editor.commit();
-    }
-
-    /** Like {@link #save}, for a test session. Written at once for the same reason. */
-    @SuppressLint("ApplySharedPref")
-    public synchronized void saveTestSession(String accessToken, long expiresAtMillis, @Nullable User user) {
-        SharedPreferences.Editor editor = preferences.edit()
-                .putString(ACCESS, accessToken)
-                .putLong(EXPIRES_AT, expiresAtMillis)
-                .remove(REFRESH)
-                .putBoolean(TEST, true);
         if (user != null) {
             editor.putString(USER, gson.toJson(user));
         }
