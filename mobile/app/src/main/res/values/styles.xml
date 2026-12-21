@@ -321,11 +321,6 @@
         <item name="trackDecorationTint">@android:color/transparent</item>
     </style>
 
-    <style name="Widget.Mint.Progress" parent="Widget.Material3.CircularProgressIndicator">
-        <item name="indicatorColor">@color/accent</item>
-        <item name="trackColor">@android:color/transparent</item>
-    </style>
-
     <style name="Widget.Mint.Segment" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">14sp</item>
@@ -340,18 +335,6 @@
         <item name="iconGravity">textStart</item>
         <item name="iconPadding">6dp</item>
         <item name="cornerRadius">22dp</item>
-    </style>
-
-    <!-- Spins on a button while it works. Drawn above the button, which has its own elevation. -->
-    <style name="Widget.Mint.Progress.OnButton" parent="Widget.Material3.CircularProgressIndicator.Small">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_gravity">center</item>
-        <item name="android:indeterminate">true</item>
-        <item name="android:visibility">gone</item>
-        <item name="android:elevation">12dp</item>
-        <item name="indicatorColor">@color/on_brand</item>
-        <item name="trackColor">@android:color/transparent</item>
     </style>
 
     <!-- A problem, or news, above a form. The background says which. -->
