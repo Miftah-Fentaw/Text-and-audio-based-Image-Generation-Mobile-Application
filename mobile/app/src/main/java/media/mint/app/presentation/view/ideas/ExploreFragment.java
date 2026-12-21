@@ -12,7 +12,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -26,6 +25,7 @@ import media.mint.app.databinding.FragmentExploreBinding;
 import media.mint.app.domain.model.Idea;
 import media.mint.app.domain.model.PublicImage;
 import media.mint.app.domain.model.Theme;
+import media.mint.app.domain.repository.ContentRepository;
 import media.mint.app.domain.repository.FeedRepository;
 import media.mint.app.presentation.adapter.FeedAdapter;
 import media.mint.app.presentation.adapter.IdeaAdapter;
@@ -35,6 +35,7 @@ import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.view.explore.PublicImageFragment;
 import media.mint.app.presentation.viewmodel.FeedViewModel;
 import media.mint.app.presentation.viewmodel.IdeasViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 import media.mint.app.util.ServiceLocator;
 
 import java.util.List;
@@ -54,6 +55,7 @@ public class ExploreFragment extends Fragment {
     private final Runnable search = this::searchFeed;
 
     private FragmentExploreBinding binding;
+    private LoadingOverlay loading;
     private Navigator navigator;
     private FeedViewModel feed;
     private IdeasViewModel ideas;
@@ -69,6 +71,7 @@ public class ExploreFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         navigator = Navigator.from(this);
+        loading = LoadingOverlay.attach(this);
         feed = new ViewModelProvider(this).get(FeedViewModel.class);
         ideas = new ViewModelProvider(this).get(IdeasViewModel.class);
         Ui.padTop(binding.top);
@@ -120,7 +123,7 @@ public class ExploreFragment extends Fragment {
         binding.searchBox.search.setHint(showingIdeas ? R.string.search_hint : R.string.search_prompts_hint);
         binding.refresh.setEnabled(!showingIdeas);
         if (showingIdeas) {
-            binding.refresh.setRefreshing(false);
+            showIdeasLoading();
             showIdeas(ideas.getResults().getValue());
         } else {
             feed.loadIfNeeded();
@@ -152,10 +155,7 @@ public class ExploreFragment extends Fragment {
             }
         });
 
-        binding.refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.accent));
-        binding.refresh.setProgressBackgroundColorSchemeColor(
-                ContextCompat.getColor(requireContext(), R.color.surface_raised));
-        binding.refresh.setOnRefreshListener(feed::refresh);
+        Ui.setUpRefresh(binding.refresh, binding.feed, loading, feed::refresh);
 
         feed.getImages().observe(getViewLifecycleOwner(), images -> {
             feedAdapter.setImages(images);
@@ -182,7 +182,9 @@ public class ExploreFragment extends Fragment {
         UiState.Status status = state != null ? state.getStatus() : UiState.Status.IDLE;
         List<PublicImage> images = feed.getImages().getValue();
         boolean empty = images == null || images.isEmpty();
-        binding.refresh.setRefreshing(status == UiState.Status.LOADING);
+        String query = feed.getQuery().trim();
+        loading.setLoading(status == UiState.Status.LOADING, empty, query.isEmpty()
+                ? getString(R.string.loading_feed) : getString(R.string.loading_search, query));
         Ui.show(binding.grid, false);
         Ui.show(binding.feed, !empty);
         boolean showEmpty = empty && (status == UiState.Status.ERROR || status == UiState.Status.SUCCESS);
@@ -228,24 +230,49 @@ public class ExploreFragment extends Fragment {
         binding.grid.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         binding.grid.setAdapter(adapter);
 
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (Theme theme : Theme.values()) {
-            Chip chip = (Chip) inflater.inflate(R.layout.view_chip, binding.themes, false);
-            chip.setId(View.generateViewId());
-            chip.setText(theme.label);
-            chip.setChecked(theme == ideas.getTheme());
-            chip.setOnCheckedChangeListener((button, checked) -> {
-                if (checked) {
-                    ideas.setTheme(theme);
-                    binding.grid.scheduleLayoutAnimation();
-                }
-            });
-            binding.themes.addView(chip);
-        }
+        ServiceLocator.content().observe().observe(getViewLifecycleOwner(), content -> {
+            showThemes(content.getThemes());
+            showIdeasLoading();
+        });
+        ServiceLocator.content().getStatus().observe(getViewLifecycleOwner(), status -> showIdeasLoading());
         ideas.getResults().observe(getViewLifecycleOwner(), results -> {
             adapter.setIdeas(results);
             showIdeas(results);
         });
+    }
+
+    /** The ideas come with the app's content, which may still be on its way the first time. */
+    private void showIdeasLoading() {
+        if (binding == null || !feed.isShowingIdeas()) {
+            return;
+        }
+        ContentRepository content = ServiceLocator.content();
+        loading.setLoading(content.getStatus().getValue() == ContentRepository.Status.LOADING,
+                content.getContent().isEmpty(), R.string.loading_ideas);
+    }
+
+    /** "All", then the themes the server offers. Built again when they change. */
+    private void showThemes(List<Theme> themes) {
+        binding.themes.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        addThemeChip(inflater, null, getString(R.string.theme_all));
+        for (Theme theme : themes) {
+            addThemeChip(inflater, theme.getId(), theme.getName());
+        }
+    }
+
+    private void addThemeChip(LayoutInflater inflater, @Nullable String themeId, String name) {
+        Chip chip = (Chip) inflater.inflate(R.layout.view_chip, binding.themes, false);
+        chip.setId(View.generateViewId());
+        chip.setText(name);
+        chip.setChecked(themeId == null ? ideas.getThemeId() == null : themeId.equals(ideas.getThemeId()));
+        chip.setOnCheckedChangeListener((button, checked) -> {
+            if (checked) {
+                ideas.setThemeId(themeId);
+                binding.grid.scheduleLayoutAnimation();
+            }
+        });
+        binding.themes.addView(chip);
     }
 
     private void showIdeas(@Nullable List<Idea> results) {
@@ -295,7 +322,12 @@ public class ExploreFragment extends Fragment {
 
     private void searchFeed() {
         if (binding != null) {
-            feed.setQuery(String.valueOf(binding.searchBox.search.getText()));
+            String query = String.valueOf(binding.searchBox.search.getText());
+            if (!query.trim().equals(feed.getQuery().trim()) && !feed.isShowingIdeas()) {
+                // A new search shows the overlay even over the images of the last one
+                loading.asked();
+            }
+            feed.setQuery(query);
         }
     }
 
