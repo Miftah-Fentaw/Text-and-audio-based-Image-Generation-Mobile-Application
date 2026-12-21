@@ -133,6 +133,12 @@ public final class ApiDtos {
         public List<String> aspectRatios;
         @SerializedName("supports_negative_prompt")
         public boolean supportsNegativePrompt;
+        /** Whether it can be chosen. Servers from before this field offered only models they had set up. */
+        @SerializedName("available")
+        public Boolean available;
+        /** What the server's .env needs for it, such as "OPENAI_API_KEY" */
+        @SerializedName("needs")
+        public String needs;
     }
 
     public static class Models {
@@ -283,30 +289,8 @@ public final class ApiDtos {
         public String email;
         @SerializedName("avatar_url")
         public String avatarUrl;
-        @SerializedName("is_anonymous")
-        public boolean isAnonymous;
         @SerializedName("default_visibility")
         public String defaultVisibility;
-    }
-
-    /** Body of POST /api/test-sign-in. Debug builds only. */
-    public static class TesterSignIn {
-        @SerializedName("key")
-        final String key;
-
-        public TesterSignIn(String key) {
-            this.key = key;
-        }
-    }
-
-    /** Answer of POST /api/test-sign-in. */
-    public static class TesterSession {
-        @SerializedName("access_token")
-        public String accessToken;
-        @SerializedName("expires_in")
-        public long expiresIn;
-        @SerializedName("user")
-        public Me user;
     }
 
     /** Body of PATCH /api/me. Fields left null are not changed. */
@@ -321,6 +305,101 @@ public final class ApiDtos {
         public MeUpdate(@Nullable String name, @Nullable Boolean defaultPublic) {
             this.name = name;
             this.defaultVisibility = defaultPublic == null ? null : (defaultPublic ? "public" : "private");
+        }
+    }
+
+    // The app's content: GET /api/content
+
+    public static class Theme {
+        @SerializedName("id")
+        public String id;
+        @SerializedName("name")
+        public String name;
+        @SerializedName("description")
+        public String description;
+    }
+
+    public static class Style {
+        @SerializedName("id")
+        public String id;
+        @SerializedName("name")
+        public String name;
+        @SerializedName("description")
+        public String description;
+        @SerializedName("prompt_words")
+        public String promptWords;
+        @SerializedName("monochrome")
+        public boolean monochrome;
+        @SerializedName("picture_url")
+        public String pictureUrl;
+    }
+
+    public static class Idea {
+        @SerializedName("id")
+        public String id;
+        @SerializedName("title")
+        public String title;
+        @SerializedName("prompt")
+        public String prompt;
+        @SerializedName("theme")
+        public String theme;
+        @SerializedName("style")
+        public String style;
+        @SerializedName("aspect_ratio")
+        public String aspectRatio;
+        @SerializedName("tags")
+        public List<String> tags;
+        @SerializedName("picture_url")
+        public String pictureUrl;
+    }
+
+    public static class Tip {
+        @SerializedName("id")
+        public String id;
+        @SerializedName("title")
+        public String title;
+        @SerializedName("body")
+        public String body;
+        @SerializedName("before")
+        public String before;
+        @SerializedName("after")
+        public String after;
+    }
+
+    public static class PromptWordGroup {
+        @SerializedName("id")
+        public String id;
+        @SerializedName("name")
+        public String name;
+        @SerializedName("kind")
+        public String kind;
+        @SerializedName("words")
+        public List<String> words;
+    }
+
+    public static class Content {
+        @SerializedName("themes")
+        public List<Theme> themes;
+        @SerializedName("styles")
+        public List<Style> styles;
+        @SerializedName("ideas")
+        public List<Idea> ideas;
+        @SerializedName("tips")
+        public List<Tip> tips;
+        @SerializedName("prompt_words")
+        public List<PromptWordGroup> promptWords;
+    }
+
+    /** What the phone keeps of the content: the answer and its ETag. */
+    public static class ContentCache {
+        @SerializedName("etag")
+        public String etag;
+        @SerializedName("content")
+        public Content content;
+
+        public ContentCache(String etag, Content content) {
+            this.etag = etag;
+            this.content = content;
         }
     }
 }
