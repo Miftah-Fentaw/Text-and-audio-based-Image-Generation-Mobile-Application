@@ -12,7 +12,6 @@ import android.view.ViewGroup;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
@@ -20,7 +19,10 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import media.mint.app.R;
 import media.mint.app.databinding.FragmentIdeaBinding;
+import media.mint.app.domain.model.AppContent;
+import media.mint.app.domain.model.AspectRatio;
 import media.mint.app.domain.model.Idea;
+import media.mint.app.domain.model.Theme;
 import media.mint.app.domain.repository.LibraryRepository;
 import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
@@ -52,17 +54,23 @@ public class IdeaFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         Navigator navigator = Navigator.from(this);
         LibraryRepository library = ServiceLocator.library();
-        Idea idea = ServiceLocator.ideas().findById(requireArguments().getString(ARG_ID));
+        AppContent content = ServiceLocator.content().getContent();
+        Idea idea = content.findIdea(requireArguments().getString(ARG_ID));
         Ui.setUpHeader(this, binding.header, R.string.idea);
         if (idea == null) {
             getParentFragmentManager().popBackStack();
             return;
         }
-        binding.image.setImageResource(idea.getPicture());
+        Ui.loadPicture(binding.image, idea.getPictureUrl());
         binding.ideaTitle.setText(idea.getTitle());
         binding.prompt.setText(idea.getPrompt());
-        detail(idea.getTheme().label, R.drawable.ic_explore);
-        detail(idea.getStyle().label, R.drawable.ic_palette);
+        Theme theme = content.findTheme(idea.getThemeId());
+        if (theme != null) {
+            detail(theme.getName(), R.drawable.ic_explore);
+        }
+        detail(idea.getStyle().getName(), R.drawable.ic_palette);
+        AspectRatio ratio = idea.getAspectRatio();
+        detail(getString(R.string.ratio_chip, getString(ratio.label), ratio.value), ratio.icon);
 
         Ui.show(binding.header.btnAction, true);
         binding.header.btnAction.setOnClickListener(v -> {
@@ -79,11 +87,11 @@ public class IdeaFragment extends Fragment {
                     saved ? R.color.accent : R.color.text_primary)));
             binding.header.btnAction.setContentDescription(getString(saved ? R.string.unsave_idea : R.string.save_idea));
         });
-        binding.btnUse.setOnClickListener(v -> navigator.openTyping(idea.getPrompt(), idea.getStyle()));
+        binding.btnUse.setOnClickListener(v -> navigator.openIdea(idea));
         binding.btnCopy.setOnClickListener(v -> copy(idea.getPrompt()));
     }
 
-    private void detail(@StringRes int text, @DrawableRes int icon) {
+    private void detail(String text, @DrawableRes int icon) {
         Chip chip = (Chip) LayoutInflater.from(requireContext()).inflate(R.layout.view_detail_chip, binding.details, false);
         chip.setText(text);
         chip.setChipIconResource(icon);
