@@ -113,7 +113,7 @@
                         android:text="@string/nav_explore" />
                 </LinearLayout>
 
-                    <!-- The middle button makes an image. A ring turns around it while one is being made. -->
+                    <!-- The middle button makes an image. The loading animation sits on its corner while one is being made. -->
                     <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -129,17 +129,6 @@
                             android:background="@drawable/bg_create_ring"
                             android:importantForAccessibility="no" />
 
-                        <com.google.android.material.progressindicator.CircularProgressIndicator
-                            android:id="@+id/create_progress"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:indeterminate="true"
-                            android:visibility="gone"
-                            app:indicatorColor="@color/accent"
-                            app:indicatorSize="60dp"
-                            app:trackThickness="3dp" />
-
                         <ImageButton
                             android:id="@+id/nav_create"
                             android:layout_width="50dp"
@@ -152,6 +141,19 @@
                             android:src="@drawable/ic_sparkle"
                             android:stateListAnimator="@animator/press"
                             app:tint="@color/on_brand" />
+
+                        <media.mint.app.presentation.widget.LoadingAnimation
+                            android:id="@+id/create_progress"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_loading_badge"
+                            android:contentDescription="@string/creating_card"
+                            android:elevation="2dp"
+                            android:padding="2dp"
+                            android:translationX="19dp"
+                            android:translationY="-19dp"
+                            android:visibility="gone" />
                     </FrameLayout>
 
                 <LinearLayout
