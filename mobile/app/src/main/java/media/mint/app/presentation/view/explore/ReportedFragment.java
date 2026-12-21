@@ -20,6 +20,7 @@ import media.mint.app.presentation.state.UiState;
 import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.viewmodel.ReportedViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 
 import java.util.List;
 
@@ -27,6 +28,7 @@ import java.util.List;
 public class ReportedFragment extends Fragment {
 
     private FragmentReportedBinding binding;
+    private LoadingOverlay loading;
     private ReportedViewModel reported;
     private ReportedAdapter adapter;
 
@@ -49,15 +51,17 @@ public class ReportedFragment extends Fragment {
                 this::showAgain);
         binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.list.setAdapter(adapter);
-        Ui.setUpRefresh(binding.refresh, binding.list, reported::refresh);
+        loading = LoadingOverlay.attach(this);
+        Ui.setUpRefresh(binding.refresh, binding.list, loading, reported::refresh);
 
         reported.getItems().observe(getViewLifecycleOwner(), items -> {
             adapter.submitList(items);
             update();
         });
         reported.getState().observe(getViewLifecycleOwner(), state -> {
-            binding.refresh.setRefreshing(state.getStatus() == UiState.Status.LOADING);
             List<ReportedImage> shown = reported.getItems().getValue();
+            loading.setLoading(state.getStatus() == UiState.Status.LOADING, shown == null || shown.isEmpty(),
+                    R.string.loading_reported);
             if (state.getStatus() == UiState.Status.ERROR && shown != null && !shown.isEmpty()) {
                 Ui.message(binding.getRoot(), state.getErrorMessage(), Snackbar.LENGTH_LONG).show();
                 reported.errorShown();
