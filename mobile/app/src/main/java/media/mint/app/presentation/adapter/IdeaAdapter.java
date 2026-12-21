@@ -9,12 +9,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import media.mint.app.databinding.ItemIdeaBinding;
 import media.mint.app.domain.model.Idea;
-import media.mint.app.domain.model.ImageStyle;
 import media.mint.app.presentation.view.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/** Ideas from the server as cards, each with its picture, title and style. */
 public class IdeaAdapter extends RecyclerView.Adapter<IdeaAdapter.Holder> {
 
     private final List<Idea> ideas = new ArrayList<>();
@@ -40,10 +40,10 @@ public class IdeaAdapter extends RecyclerView.Adapter<IdeaAdapter.Holder> {
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         Idea idea = ideas.get(position);
-        holder.binding.image.setImageResource(idea.getPicture());
+        Ui.loadPicture(holder.binding.image, idea.getPictureUrl());
         holder.binding.title.setText(idea.getTitle());
-        Ui.show(holder.binding.style, idea.getStyle() != ImageStyle.ANY);
-        holder.binding.style.setText(idea.getStyle().label);
+        Ui.show(holder.binding.style, !idea.getStyle().isAuto());
+        holder.binding.style.setText(idea.getStyle().getName());
         holder.itemView.setContentDescription(idea.getTitle());
         holder.itemView.setOnClickListener(v -> onClick.accept(idea));
     }
