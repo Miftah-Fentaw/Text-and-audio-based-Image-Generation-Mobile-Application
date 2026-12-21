@@ -1,11 +1,19 @@
 """The database. Supabase only proves who the user is; everything else lives here.
 
-users          one row per Supabase user or test user, made on their first request
+users          one row per Supabase user, made on their first request
 ai_models      the models the app can offer, filled from ai/catalog.py when the server starts
 generations    every image request: the prompt, the choices, the result and who can see it
 favorites      hearts, on the user's own images and on public ones
-saved_ideas    the built-in ideas a user saved
+saved_ideas    the ideas a user saved
 reports        public images someone reported
+
+The app's content, filled from seed/ (see services/content.py) and then kept here:
+themes              what ideas are about, such as Nature or Food
+styles              the looks an image can have, with the words each adds to the prompt
+ideas               prompts to start from, each with a theme, a style, a shape and a picture
+prompt_tips         the prompt tips, each with an example before and after
+prompt_word_groups  the groups of words in the prompt builder, such as Light or Mood
+prompt_words        the words of each group
 """
 import uuid
 from datetime import datetime, timezone
@@ -58,8 +66,6 @@ class User(Base):
     email: Mapped[str | None] = mapped_column(String(320))
     name: Mapped[str] = mapped_column(String(80), nullable=False, default="")
     avatar_url: Mapped[str | None] = mapped_column(Text)
-    # Test users of debug builds, signed in by routers/tester.py without Supabase
-    is_anonymous: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     # Whether new images are shared in Explore unless the request says otherwise
     default_visibility: Mapped[str] = mapped_column(String(10), nullable=False, default=PRIVATE)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=now)
@@ -213,3 +219,106 @@ class Report(Base):
     reason: Mapped[str] = mapped_column(String(16), nullable=False)
     details: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=now)
+
+
+# The app's content
+
+PROMPT_WORD_KINDS = ("subject", "place", "words")
+
+
+class ContentMixin:
+    """Order, an off switch and dates, shared by the content tables."""
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Switch a row off instead of deleting it, so the seed doesn't add it again
+    is_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=now, onupdate=now)
+
+
+class Theme(ContentMixin, Base):
+    __tablename__ = "themes"
+
+    # Short name, such as "nature"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    name: Mapped[str] = mapped_column(String(40), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+
+class Style(ContentMixin, Base):
+    __tablename__ = "styles"
+
+    # What the app sends and generations.style keeps, such as "watercolor"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    name: Mapped[str] = mapped_column(String(40), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    # Added to the end of the prompt. None for "auto", which leaves the prompt as it is.
+    prompt_words: Mapped[str | None] = mapped_column(Text)
+    # Pictures in this style are shown without color, like a pencil drawing
+    is_monochrome: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # A path under /content, such as "styles/photo.jpg", or a whole address
+    picture: Mapped[str | None] = mapped_column(String(500))
+
+
+class Idea(ContentMixin, Base):
+    __tablename__ = "ideas"
+    __table_args__ = (
+        CheckConstraint("aspect_ratio IN ('1:1', '3:4', '4:3', '9:16', '16:9')", name="ck_ideas_aspect_ratio"),
+        Index("idx_ideas_theme", "theme_id"),
+    )
+
+    # Short name, such as "fox". saved_ideas.idea_key holds it.
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    title: Mapped[str] = mapped_column(String(80), nullable=False)
+    prompt: Mapped[str] = mapped_column(Text, nullable=False)
+    theme_id: Mapped[str | None] = mapped_column(String(32), ForeignKey("themes.id", ondelete="SET NULL"))
+    # The look that suits the prompt best
+    style_id: Mapped[str | None] = mapped_column(String(32), ForeignKey("styles.id", ondelete="SET NULL"))
+    # The shape that suits it best
+    aspect_ratio: Mapped[str] = mapped_column(String(8), nullable=False, default="1:1")
+    # More words to find it by in search
+    tags: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    # A path under /content, such as "ideas/fox.jpg", or a whole address
+    picture: Mapped[str | None] = mapped_column(String(500))
+
+
+class PromptTip(ContentMixin, Base):
+    __tablename__ = "prompt_tips"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    title: Mapped[str] = mapped_column(String(80), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    # A prompt that could be better, and the better one
+    example_before: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    example_after: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+
+class PromptWordGroup(ContentMixin, Base):
+    __tablename__ = "prompt_word_groups"
+    __table_args__ = (
+        CheckConstraint("kind IN ('subject', 'place', 'words')", name="ck_prompt_word_groups_kind"),
+    )
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    # The heading in the prompt builder, such as "Light"
+    name: Mapped[str] = mapped_column(String(40), nullable=False)
+    # "subject": examples of what's in it, for Mix it up. "place": joined right after what's in it.
+    # "words": joined after a comma.
+    kind: Mapped[str] = mapped_column(String(10), nullable=False, default="words")
+    words: Mapped[list["PromptWord"]] = relationship(
+        back_populates="group", cascade="all, delete-orphan", passive_deletes=True,
+        order_by="PromptWord.sort_order",
+    )
+
+
+class PromptWord(Base):
+    __tablename__ = "prompt_words"
+    __table_args__ = (UniqueConstraint("group_id", "text", name="uq_prompt_words_group_text"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    group_id: Mapped[str] = mapped_column(
+        String(32), ForeignKey("prompt_word_groups.id", ondelete="CASCADE"), nullable=False
+    )
+    text: Mapped[str] = mapped_column(String(160), nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    group: Mapped[PromptWordGroup] = relationship(back_populates="words")
