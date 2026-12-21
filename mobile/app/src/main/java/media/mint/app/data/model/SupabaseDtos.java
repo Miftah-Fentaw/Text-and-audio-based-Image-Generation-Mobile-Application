@@ -54,8 +54,6 @@ public final class SupabaseDtos {
         public String id;
         @SerializedName("email")
         public String email;
-        @SerializedName("is_anonymous")
-        public boolean isAnonymous;
         @SerializedName("user_metadata")
         public Metadata userMetadata;
     }
