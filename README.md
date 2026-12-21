@@ -6,7 +6,7 @@ AI images from what you type or say. Android app `media.mint.app`, with its own 
 
 **Mint** is an Android app that turns words into images. You type what you want to see or say it out loud, pick one of many AI models, and the server creates the picture. Images are private unless you share them in Explore, where everyone sees them with the prompt that made them.
 
-> **Status:** the app and the server are both built and tested with the server's demo model. The real AI providers, Supabase and Cloudinary need your keys before they can be tried. See [status and release list](mobile/docs/status.md).
+> **Status:** the app and the server are both built. Images are made with the free Pollinations model until you add a provider key; Supabase and Cloudinary need your keys. See [status and release list](mobile/docs/status.md).
 
 The project is organized as a monorepo containing:
 - **`mobile/`**: Native Android application (Java & XML).
@@ -37,10 +37,10 @@ The project is organized as a monorepo containing:
 | --- | --- | --- |
 | **Mobile App** | Android (Java / XML) | Native user interface, voice recording, prompt entry, & image display |
 | **Backend API** | Python (FastAPI, Uvicorn) | Image making with many models, voice prompts, Explore, hearts, reports, accounts |
-| **Database** | PostgreSQL, on your own computer | Users, images, models, hearts, saved ideas and reports, through SQLAlchemy and Alembic |
-| **Sign-in** | Supabase Auth | Google sign-in. The server checks Supabase's tokens. Debug builds also have a test user that needs no Supabase. |
-| **Image storage** | Cloudinary | Generated images, served through signed links |
-| **AI models** | OpenAI, Google, Replicate, Stability AI, Together AI, Hugging Face, Pollinations | Each provider's key turns on its models |
+| **Database** | PostgreSQL, on your own computer | Users, images, models, hearts, saved ideas and reports, and the app's ideas, styles, themes, tips and prompt words, through SQLAlchemy and Alembic |
+| **Sign-in** | Supabase Auth | Google sign-in only. The server checks Supabase's tokens. |
+| **Image storage** | Cloudinary | Generated images, served through signed links, and the public pictures of the ideas and styles |
+| **AI models** | OpenAI, Google, Replicate, Stability AI, Together AI, Hugging Face, Pollinations | Each provider's key turns on its models. The app lists them all and greys out the ones without a key. |
 
 ---
 
@@ -61,6 +61,7 @@ ImageGeneration/             # The repository folder
 │   ├── routers/             # The routes
 │   ├── ai/                  # Models, providers, speech to text
 │   ├── storage/             # Cloudinary, or local files
+│   ├── seed/                # The app's content (ideas, styles, tips…) and its pictures
 │   ├── alembic/             # Database changes
 │   ├── tests/               # pytest
 │   ├── requirements.txt     # Dependencies
@@ -78,8 +79,8 @@ ImageGeneration/             # The repository folder
 ### 1. Mobile App Setup (`mobile/`)
 1. Open the `mobile/` directory in **Android Studio**.
 2. Sync Gradle dependencies and build the project.
-3. Run a debug build and tap **Continue as test user**. It needs no Supabase or Google, and finds the server on your computer by itself, on the emulator or on a phone on the same network.
-4. For Sign in with Google, put your Supabase project's URL and anon key, and Google's Web client ID, in `mobile/local.properties`. See [sign-in](mobile/docs/development.md#sign-in).
+3. Copy `mobile/.env.example` to `mobile/.env`, and put your Supabase project's URL and anon key, and Google's Web client ID, in it. See [sign-in](mobile/docs/development.md#sign-in).
+4. Run a debug build and tap **Continue with Google**. It finds the server on your computer by itself, on the emulator or on a phone on the same network.
 
 ### 2. Backend Setup (`backend/`)
 1. Navigate to `backend/` and follow the instructions in [`backend/README.md`](backend/README.md).
@@ -90,6 +91,7 @@ ImageGeneration/             # The repository folder
    alembic upgrade head
    uvicorn main:app --host 0.0.0.0 --port 8000 --reload
    ```
+   On start the server fills the content tables from `backend/seed/`, and uploads their pictures to Cloudinary when it is set up.
 
 ---
 
