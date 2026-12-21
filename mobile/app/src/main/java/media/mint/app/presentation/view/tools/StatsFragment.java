@@ -9,7 +9,6 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 
@@ -19,6 +18,7 @@ import media.mint.app.databinding.FragmentStatsBinding;
 import media.mint.app.databinding.ItemStatBarBinding;
 import media.mint.app.databinding.ItemWeekDayBinding;
 import media.mint.app.domain.model.HistoryItem;
+import media.mint.app.domain.model.ImageStyle;
 import media.mint.app.domain.usecase.CreationStats;
 import media.mint.app.domain.usecase.DailyIdeas;
 import media.mint.app.presentation.view.Navigator;
@@ -89,8 +89,8 @@ public class StatsFragment extends Fragment {
 
         showWeek(stats.week);
         showSplit(stats);
-        showBars(binding.styles, stats.styles, stats.total, style -> style.label);
-        showBars(binding.shapes, stats.shapes, stats.total, shape -> shape.label);
+        showBars(binding.styles, stats.styles, stats.total, ImageStyle::getName);
+        showBars(binding.shapes, stats.shapes, stats.total, shape -> getString(shape.label));
         showWords(stats.words);
         // Only the first time the numbers come in
         animate = false;
@@ -146,8 +146,7 @@ public class StatsFragment extends Fragment {
 
     /** The name of a style or shape */
     private interface Label<T> {
-        @StringRes
-        int of(T value);
+        String of(T value);
     }
 
     private <T> void showBars(LinearLayout list, List<CreationStats.Count<T>> counts, int total, Label<T> label) {
