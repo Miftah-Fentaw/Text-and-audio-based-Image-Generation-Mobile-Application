@@ -10,7 +10,7 @@
         android:id="@+id/header"
         layout="@layout/view_header" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    <media.mint.app.presentation.widget.PullRefreshLayout
         android:id="@+id/refresh"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -22,5 +22,5 @@
             android:clipToPadding="false"
             android:paddingHorizontal="15dp"
             android:paddingBottom="16dp" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </media.mint.app.presentation.widget.PullRefreshLayout>
 </LinearLayout>
