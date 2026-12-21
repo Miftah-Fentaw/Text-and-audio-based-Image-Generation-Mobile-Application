@@ -5,6 +5,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import media.mint.app.domain.model.Idea;
 import media.mint.app.domain.model.ImageStyle;
 
 /** Lets fragments move around the app without knowing about the activity. */
@@ -19,6 +20,9 @@ public interface Navigator {
      * Without a prompt the keyboard opens.
      */
     void openTyping(@Nullable String prompt, @Nullable ImageStyle style);
+
+    /** Opens the create tab with an idea's prompt, style and shape. */
+    void openIdea(Idea idea);
 
     /** Opens the create tab and starts listening. */
     void openSpeaking();
