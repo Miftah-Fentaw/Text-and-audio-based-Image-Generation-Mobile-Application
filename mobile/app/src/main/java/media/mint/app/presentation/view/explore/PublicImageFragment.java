@@ -36,6 +36,7 @@ import media.mint.app.presentation.view.Navigator;
 import media.mint.app.presentation.view.Ui;
 import media.mint.app.presentation.view.creations.ViewerDialog;
 import media.mint.app.presentation.viewmodel.ImageGenerationViewModel;
+import media.mint.app.presentation.widget.LoadingOverlay;
 import media.mint.app.util.Constants;
 import media.mint.app.util.Dates;
 import media.mint.app.util.ServiceLocator;
@@ -60,6 +61,7 @@ public class PublicImageFragment extends Fragment {
             R.string.report_hateful, R.string.report_harassment, R.string.report_spam, R.string.report_other};
 
     private FragmentPublicImageBinding binding;
+    private LoadingOverlay loading;
     private Navigator navigator;
     private final FeedRepository feed = ServiceLocator.feed();
     private String imageId;
@@ -87,6 +89,7 @@ public class PublicImageFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         navigator = Navigator.from(this);
+        loading = LoadingOverlay.attach(this);
         imageId = requireArguments().getString(ARG_ID, "");
         Ui.padTop(binding.top);
 
@@ -120,7 +123,7 @@ public class PublicImageFragment extends Fragment {
 
     private void load() {
         if (image == null) {
-            Ui.show(binding.progress, true);
+            loading.show(R.string.loading_image);
             Ui.show(binding.emptyScroll, false);
         }
         feed.getImage(imageId, new ImageRepository.Callback<PublicImage>() {
@@ -136,7 +139,7 @@ public class PublicImageFragment extends Fragment {
                 if (binding == null) {
                     return;
                 }
-                Ui.show(binding.progress, false);
+                loading.hide();
                 if (image == null) {
                     showProblem(errorMessage);
                 }
@@ -155,7 +158,7 @@ public class PublicImageFragment extends Fragment {
 
     private void show(PublicImage shown) {
         image = shown;
-        Ui.show(binding.progress, false);
+        loading.hide();
         Ui.show(binding.emptyScroll, false);
         Ui.show(binding.scroll, true);
 
@@ -179,7 +182,7 @@ public class PublicImageFragment extends Fragment {
         if (shown.getModelName() != null) {
             detail(shown.getModelName(), R.drawable.ic_model);
         }
-        detail(getString(shown.getStyle().label), R.drawable.ic_palette);
+        detail(shown.getStyle().getName(), R.drawable.ic_palette);
         detail(getString(shown.getRatio().label), shown.getRatio().icon);
         if (shown.isFromVoice()) {
             detail(getString(R.string.made_by_voice), R.drawable.ic_mic);
@@ -280,12 +283,14 @@ public class PublicImageFragment extends Fragment {
         Context app = requireContext().getApplicationContext();
         String prompt = image.getPrompt();
         Uri[] shared = new Uri[1];
+        loading.show(R.string.loading_preparing_image);
         ImageFiles.withFile(app, image.getImageUrl(),
                 file -> shared[0] = ImageExporter.prepareForSharing(app, file),
                 success -> {
                     if (binding == null) {
                         return;
                     }
+                    loading.hide();
                     if (success && shared[0] != null) {
                         Intent intent = new Intent(Intent.ACTION_SEND)
                                 .setType(requireContext().getContentResolver().getType(shared[0]))
