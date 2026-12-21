@@ -2,7 +2,6 @@ package media.mint.app.data.api;
 
 import media.mint.app.BuildConfig;
 import media.mint.app.data.auth.SupabaseClient;
-import media.mint.app.data.auth.TestSignIn;
 import media.mint.app.data.local.AppPreferences;
 import media.mint.app.data.local.TokenStore;
 import media.mint.app.util.Constants;
@@ -93,11 +92,9 @@ public final class ApiClient {
                 .create(ApiService.class);
     }
 
-    /** A new access token from Supabase, or for a test user from the server. Blocks. */
+    /** A new access token from Supabase. Blocks. */
     private static String refresh(String stale) {
-        return tokens.isTestSession()
-                ? TestSignIn.refreshBlocking(tokens, preferences, stale)
-                : SupabaseClient.refreshBlocking(tokens, stale);
+        return SupabaseClient.refreshBlocking(tokens, stale);
     }
 
     private static int priorCount(Response response) {
