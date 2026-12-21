@@ -1,23 +1,28 @@
 package media.mint.app.presentation.viewmodel;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.ViewModel;
 
+import media.mint.app.domain.model.AppContent;
 import media.mint.app.domain.model.Idea;
-import media.mint.app.domain.model.Theme;
 import media.mint.app.util.ServiceLocator;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/** The ideas from the server that match the search and the chosen theme. */
 public class IdeasViewModel extends ViewModel {
-    private final MutableLiveData<List<Idea>> results = new MutableLiveData<>();
+    private final MediatorLiveData<List<Idea>> results = new MediatorLiveData<>();
     private String query = "";
-    private Theme theme = Theme.ALL;
+    /** Null for every theme */
+    @Nullable
+    private String themeId;
 
     public IdeasViewModel() {
-        update();
+        // Again whenever newer content arrives
+        results.addSource(ServiceLocator.content().observe(), content -> update());
     }
 
     public LiveData<List<Idea>> getResults() {
@@ -33,19 +38,26 @@ public class IdeasViewModel extends ViewModel {
         update();
     }
 
-    public Theme getTheme() {
-        return theme;
+    @Nullable
+    public String getThemeId() {
+        return themeId;
     }
 
-    public void setTheme(Theme theme) {
-        this.theme = theme;
+    /** Null shows every theme. */
+    public void setThemeId(@Nullable String themeId) {
+        this.themeId = themeId;
         update();
     }
 
     private void update() {
+        AppContent content = ServiceLocator.content().getContent();
+        if (themeId != null && content.findTheme(themeId) == null) {
+            // The theme isn't offered any more
+            themeId = null;
+        }
         List<Idea> matching = new ArrayList<>();
-        for (Idea idea : ServiceLocator.ideas().getIdeas()) {
-            if (idea.matches(query, theme)) {
+        for (Idea idea : content.getIdeas()) {
+            if (idea.matches(query, themeId)) {
                 matching.add(idea);
             }
         }
