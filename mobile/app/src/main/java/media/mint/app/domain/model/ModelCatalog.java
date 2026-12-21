@@ -5,7 +5,10 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The models the server offers right now, and what it can do with recordings. */
+/**
+ * Every model the server knows, the ones set up first, and what it can do with recordings. Only
+ * available models are ever chosen.
+ */
 public class ModelCatalog {
 
     private final List<AiModel> models;
@@ -23,8 +26,24 @@ public class ModelCatalog {
         return models;
     }
 
+    /** True when the server listed no models at all. */
     public boolean isEmpty() {
         return models.isEmpty();
+    }
+
+    public int getAvailableCount() {
+        int count = 0;
+        for (AiModel model : models) {
+            if (model.isAvailable()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Whether at least one model can be chosen. */
+    public boolean hasAvailable() {
+        return getAvailableCount() > 0;
     }
 
     /** Whether the server can turn recordings into words. */
@@ -42,13 +61,30 @@ public class ModelCatalog {
         return null;
     }
 
-    /** The model with this id, else the server's default, else the first; null when there are none. */
+    /** The model with this id when it can be chosen, else null. */
+    @Nullable
+    public AiModel findAvailable(@Nullable String id) {
+        AiModel model = find(id);
+        return model != null && model.isAvailable() ? model : null;
+    }
+
+    /**
+     * The model with this id, else the server's default, else the first that can be chosen; null when
+     * none can be.
+     */
     @Nullable
     public AiModel pick(@Nullable String id) {
-        AiModel chosen = find(id);
+        AiModel chosen = findAvailable(id);
         if (chosen == null) {
-            chosen = find(defaultId);
+            chosen = findAvailable(defaultId);
         }
-        return chosen != null ? chosen : (models.isEmpty() ? null : models.get(0));
+        if (chosen == null) {
+            for (AiModel model : models) {
+                if (model.isAvailable()) {
+                    return model;
+                }
+            }
+        }
+        return chosen;
     }
 }
