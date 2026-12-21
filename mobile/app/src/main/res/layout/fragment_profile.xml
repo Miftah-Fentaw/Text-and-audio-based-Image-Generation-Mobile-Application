@@ -65,6 +65,8 @@
                     android:gravity="center_vertical"
                     android:paddingStart="10dp"
                     android:paddingEnd="12dp"
+                    android:text="@string/account_google"
+                    app:drawableStartCompat="@drawable/ic_cloud"
                     app:drawableTint="@color/text_tertiary" />
 
                 <com.google.android.material.button.MaterialButton
