@@ -1,6 +1,5 @@
 """Reading the size and format of an image from its bytes, and drawing test pictures, without Pillow."""
 import struct
-import zlib
 
 
 def image_info(data: bytes) -> tuple[str, int | None, int | None]:
@@ -51,24 +50,3 @@ def _webp_size(data: bytes) -> tuple[int | None, int | None]:
 
 def mime_of(image_format: str) -> str:
     return {"png": "image/png", "jpeg": "image/jpeg", "webp": "image/webp"}.get(image_format, "application/octet-stream")
-
-
-def draw_test_picture(seed: str, width: int, height: int) -> bytes:
-    """A plain PNG in three bands of colour picked from the seed, so each prompt looks different."""
-    digest = zlib.crc32(seed.encode("utf-8"))
-    colours = [
-        ((digest >> 0) & 0xFF, (digest >> 8) & 0xFF, (digest >> 16) & 0xFF),
-        ((digest >> 8) & 0xFF, (digest >> 16) & 0xFF, (digest >> 24) & 0xFF),
-        ((digest >> 16) & 0xFF, (digest >> 24) & 0xFF, (digest >> 0) & 0xFF),
-    ]
-    rows = []
-    for y in range(height):
-        r, g, b = colours[min(2, y * 3 // height)]
-        rows.append(b"\x00" + bytes((r, g, b)) * width)
-    raw = zlib.compress(b"".join(rows), 6)
-
-    def chunk(kind: bytes, body: bytes) -> bytes:
-        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
-
-    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", raw) + chunk(b"IEND", b"")
