@@ -62,15 +62,27 @@ All paths below start at `mobile/app/src/main/java/media/mint/app/`. [files.md](
 
 ## Sessions
 
-`data/auth/SupabaseClient` talks to Supabase Auth, and `data/local/TokenStore` keeps the access token, refresh token, expiry and user. `data/api/ApiClient` adds the access token to every request to the server:
+`data/auth/SupabaseClient` talks to Supabase Auth, and `data/local/TokenStore` keeps the access token, refresh token, expiry and user. `data/api/SessionGuard` puts the access token on every request to the server, except the health check and `/api/content`, which need none:
 
-- An interceptor gets a new access token a minute before the current one expires.
-- If the server still answers 401, an `Authenticator` refreshes once and repeats the request.
-- If that fails, the tokens are cleared and `SessionEvents` tells `MainActivity`, which opens the sign-in screen.
+- When the app is opened, or the connection is back, a token with less than ten minutes left is renewed in the background, so requests rarely wait for one.
+- Before a request, a token with less than a minute left is renewed first.
+- If the server still answers 401, the token is renewed once and the request is repeated.
 
-Refreshing is done under one lock, so two requests that find an old token at the same time refresh once.
+**Only a clear refusal ends the session:** Supabase refuses the refresh token (400, 403 or 422), or the server refuses a token that is fresh from Supabase. Then the tokens are cleared and `SessionEvents` tells `MainActivity`, which opens the sign-in screen. What the user was writing is kept and put back when they sign in again. With no connection, a timeout, or a problem at Supabase, the request fails and the user stays signed in. The server helps with this: when it can't reach Supabase to check a token it answers 503, not 401.
 
-In debug builds, when the app starts, `data/api/DevServer` checks that the server address answers, and otherwise tries the computer's addresses from build time.
+Renewing is done under one lock, so requests that find an old token at the same time share the new one. If the user signs out while a token is renewed, the answer is thrown away. The expiry is counted by the phone's own clock, so a clock that is wrong doesn't matter.
+
+## The connection
+
+`data/api/Connectivity` follows Android's default network and says when it is lost and when it is back. A server that answers counts as a connection too: a phone that shares its hotspot with the computer has no network of its own.
+
+- `RetryInterceptor` repeats a GET that got no answer, or a 502, 503 or 504: twice, or once after a timeout. Requests that change something are never repeated, and nothing is repeated without a network.
+- `MintApp.catchUp()` runs when the app is opened and when the connection is back. It renews the token and loads the content, and `Connectivity.announceReturn()` then tells the screens. Those that couldn't load try again by themselves (`Ui.onReconnect`).
+- `ConnectionBanner` shows a line above the tabs while the phone is offline.
+- `ApiErrors` tells no network, a network without internet, a server that can't be reached and a slow connection apart.
+- An image that is being made is followed through drops: the app goes on asking, less often, for up to five minutes. The server makes the image either way.
+
+In debug builds, `catchUp()` first lets `data/api/DevServer` check that the server address answers, and otherwise try the computer's addresses from build time. When the address changes, requests to the old one are cancelled, and the content and the screens load again from the new one.
 
 ## Activities
 
@@ -177,7 +189,7 @@ Ideas, styles, themes, prompt tips and the prompt builder's words are rows in th
 
 - The last answer is kept in `content.json` in the app's files, with its ETag. Screens show it at once, and it still works without a connection.
 - The app sends the ETag back. When nothing changed, the server answers 304 with no body, so most checks cost almost nothing.
-- It asks when the app starts and each time it comes back to the front, at most once a minute.
+- It asks when the app is opened, each time it comes back to the front, and when the connection is back, at most once a minute.
 - The styles also go to `ImageStyle.offer()`, so `ImageStyle.from(id)` finds a style's name, words and picture anywhere. A style the server stopped offering still gets a name made from its ID, for images made with it earlier.
 - Saved ideas are kept as IDs. `RemoteLibraryRepository` looks them up in the content, so an idea the server takes away drops out of Saved ideas.
 
@@ -206,7 +218,7 @@ The animation file has dark navy and lime squares. `LoadingAnimation` recolours 
 | Work | Thread |
 | --- | --- |
 | Network | OkHttp's threads, with callbacks on the main thread |
-| Signing in | Google's sheet and Retrofit answer on the main thread; token refreshes on OkHttp's threads |
+| Signing in | Google's sheet and Retrofit answer on the main thread; token renewals on OkHttp's threads, or one background thread when the app is opened |
 | Saving and sharing images | One background thread in `CreationFragment` |
 | Reading and writing `content.json` | Read once at start; written on one background thread |
 | Loading images | Glide |
