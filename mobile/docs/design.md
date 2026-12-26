@@ -63,13 +63,13 @@ Headings in **Poppins**, everything else in **DM Sans**, both from Google Fonts.
 | Charts | Bars in `accent` (black, or lime in the dark theme) on a sunken track, with rounded ends. |
 | Avatar | The Google picture in a lime ring, or initials on a lime tint when there is none. |
 | Explore cards | The image in its own shape with 18 dp corners, the heart count in a dark pill in the corner, then two lines of the prompt and the creator's avatar and name. Two staggered columns. |
-| Model picker | A bottom sheet of rows: name, a line about the model, maker and speed, and a check on the chosen one. The chosen row has a lime tint and an `accent` outline (`bg_option`). A model the server isn't set up for is faded to 45%, with a block icon in place of the check and "Not set up · add … to the server's .env" in its last line. |
+| Model picker | The model button, a pill as wide as the cards on Create, with an evenly spaced string to a 108 dp round bubble for each model. Two columns on a curve: 20 dp from the edges at the top, like the cards, and closer to the middle further down. While it scrolls, bubbles move along the curve and shrink away at both ends, so none is cut off. The chosen bubble is lime with an `accent` outline, a check and a thicker `accent` string. Models the server isn't set up for are flat and grey with a block sign. The title sits where Create's does, and a card at the bottom tells about the chosen model. |
 | Loading | The Mint animation (four diamonds turning, two in ink, two in lime), 112 dp, in the middle of the screen that is loading, with a title line and an optional smaller line under it. Behind it the screen is blurred (Android 12 and newer) and covered by `loading_scrim`: white at 70% in light mode, black at 70% in dark. Without the blur, the cover is 90%. |
 | Badges | Small round badges on gallery cards: microphone for spoken, heart for favourites, globe for shared in Explore. |
 
 ## Motion
 
-Short and quiet; nothing loops except the prompt bar's examples and the loading animation. With animations turned off in the phone's settings, the splash shows the finished logo instead of its animation.
+Short and quiet; nothing loops except the prompt bar's examples, the loading animation and the sway of the model picker. With animations turned off in the phone's settings, the splash shows the finished logo instead of its animation.
 
 | Where | What moves |
 | --- | --- |
@@ -85,6 +85,7 @@ Short and quiet; nothing loops except the prompt bar's examples and the loading 
 | Prompt of the day | The picture settles into place |
 | Sign in | Photos and the Mint logo drift past at the top, in columns that lean 8° to the right. Each column shows the logo every third or fourth tile. Edge columns fill the corners. |
 | Offline line | Fades in above the bottom bar: `surface_sunken` with `text_primary` while offline, then `brand` with `on_brand` for 2.5 seconds when back online. |
+| Model picker | The strings drop out of the button with a dot at the end, and each dot grows into its bubble with a small bounce, row after row, in about 0.7 seconds. Picking one turns it lime with a tick; then the strings reel in from the lowest row up, the chosen one last, while the button's name changes. While it is open the bubbles sway by 1.5 dp. With animations off it just appears and goes. |
 | Pull to refresh | The Mint animation comes down from the top of the list in a round badge, growing and turning with the pull. Past the line it starts to play and the phone ticks; letting go sends it back up and the loading overlay takes over. |
 | Loading | The overlay waits 150 ms, so quick loads don't flash, then fades in over 200 ms while the screen behind blurs; it fades out the same way. The animation loops while it shows. |
 
