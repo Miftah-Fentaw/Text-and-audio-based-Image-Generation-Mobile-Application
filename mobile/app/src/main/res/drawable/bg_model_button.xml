@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The model button, a pill as wide as the cards under it -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/text_highlight">
+    <item>
+        <shape>
+            <solid android:color="@color/surface_sunken" />
+            <corners android:radius="30dp" />
+        </shape>
+    </item>
+</ripple>
