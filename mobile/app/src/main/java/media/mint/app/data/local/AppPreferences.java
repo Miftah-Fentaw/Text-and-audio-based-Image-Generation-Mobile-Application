@@ -37,6 +37,7 @@ public class AppPreferences {
     private static final String ASKED_NOTIFICATIONS = "asked_notifications";
     private static final String MODEL = "model";
     private static final String MODELS_CACHE = "models_cache";
+    private static final String KEPT_PROMPT = "kept_prompt_";
     private static final String ACTIVITY_SEEN = "activity_seen_";
 
     private final SharedPreferences preferences;
@@ -191,5 +192,19 @@ public class AppPreferences {
 
     public void setAskedForNotifications() {
         preferences.edit().putBoolean(ASKED_NOTIFICATIONS, true).apply();
+    }
+
+    /** What someone was writing when their session ended, for when they are back. */
+    public void keepPrompt(String userId, String prompt) {
+        preferences.edit().putString(KEPT_PROMPT + userId, prompt).apply();
+    }
+
+    /** Hands it out once. Empty when there is none. */
+    public String takeKeptPrompt(String userId) {
+        String prompt = preferences.getString(KEPT_PROMPT + userId, "");
+        if (!prompt.isEmpty()) {
+            preferences.edit().remove(KEPT_PROMPT + userId).apply();
+        }
+        return prompt;
     }
 }
