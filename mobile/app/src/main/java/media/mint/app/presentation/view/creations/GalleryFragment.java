@@ -138,6 +138,7 @@ public class GalleryFragment extends Fragment {
             update();
         });
         generation.getState().observe(getViewLifecycleOwner(), state -> update());
+        Ui.onReconnect(getViewLifecycleOwner(), viewModel::reloadIfFailed);
 
         if (savedInstanceState == null) {
             viewModel.refresh();
