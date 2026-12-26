@@ -42,6 +42,14 @@ public class ReportedViewModel extends ViewModel {
         }
     }
 
+    /** The connection is back: loads what couldn't be loaded without it. */
+    public void reloadIfFailed() {
+        UiState<Void> current = state.getValue();
+        if (current != null && current.getStatus() == UiState.Status.ERROR) {
+            refresh();
+        }
+    }
+
     public void refresh() {
         int current = ++round;
         state.setValue(UiState.loading());
