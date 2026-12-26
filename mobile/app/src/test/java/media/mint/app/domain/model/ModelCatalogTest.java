@@ -48,4 +48,14 @@ public class ModelCatalogTest {
         // A model that lists no shapes takes any
         assertTrue(catalog.find("imagen").supports(AspectRatio.from("9:16")));
     }
+
+    @Test
+    public void listsTheReadyModelsFirstInTheServersOrder() {
+        AiModel locked = new AiModel("gpt", "GPT", "", "OpenAI", "slow", null, false, false, "OPENAI_API_KEY");
+        ModelCatalog mixed = new ModelCatalog(Arrays.asList(locked, model("flux"), model("sdxl")), null, false);
+        assertEquals("flux", mixed.getReadyFirst().get(0).getId());
+        assertEquals("sdxl", mixed.getReadyFirst().get(1).getId());
+        assertEquals("gpt", mixed.getReadyFirst().get(2).getId());
+        assertEquals("gpt", mixed.getModels().get(0).getId());
+    }
 }

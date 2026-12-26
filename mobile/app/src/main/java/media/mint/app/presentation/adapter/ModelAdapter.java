@@ -30,15 +30,12 @@ public class ModelAdapter extends RecyclerView.Adapter<ModelAdapter.Holder> {
     private static final float UNUSABLE_ALPHA = 0.45f;
 
     private final Consumer<AiModel> onPick;
-    private final boolean detailed;
     private List<AiModel> models = new ArrayList<>();
     @Nullable
     private String chosenId;
 
-    /** @param detailed the whole description, and the shapes and what else the model can do */
-    public ModelAdapter(Consumer<AiModel> onPick, boolean detailed) {
+    public ModelAdapter(Consumer<AiModel> onPick) {
         this.onPick = onPick;
-        this.detailed = detailed;
     }
 
     /** A short list, replaced whole */
@@ -64,9 +61,8 @@ public class ModelAdapter extends RecyclerView.Adapter<ModelAdapter.Holder> {
         boolean chosen = usable && model.getId().equals(chosenId);
         binding.name.setText(model.getName());
         binding.description.setText(model.getDescription());
-        binding.description.setMaxLines(detailed ? Integer.MAX_VALUE : 2);
         Ui.show(binding.description, !model.getDescription().isEmpty());
-        binding.meta.setText(meta(res, model, detailed));
+        binding.meta.setText(meta(res, model));
         binding.check.setImageResource(usable ? R.drawable.ic_check : R.drawable.ic_block);
         binding.check.setVisibility(chosen || !usable ? View.VISIBLE : View.INVISIBLE);
         binding.item.setSelected(chosen);
@@ -83,10 +79,10 @@ public class ModelAdapter extends RecyclerView.Adapter<ModelAdapter.Holder> {
     }
 
     /**
-     * "OpenAI · Fast", and with details "· 5 shapes · Leave out". For a model that isn't set up,
+     * "OpenAI · Fast · 5 shapes · Leave out". For a model that isn't set up,
      * "OpenAI · Not set up · add OPENAI_API_KEY to the server's .env".
      */
-    private static String meta(Resources res, AiModel model, boolean detailed) {
+    private static String meta(Resources res, AiModel model) {
         if (!model.isAvailable()) {
             String needs = model.getNeeds() != null
                     ? res.getString(R.string.model_needs, model.getNeeds()) : res.getString(R.string.model_not_set_up);
@@ -95,14 +91,12 @@ public class ModelAdapter extends RecyclerView.Adapter<ModelAdapter.Holder> {
         String speed = res.getString(model.getSpeedLabel());
         StringBuilder meta = new StringBuilder(model.getProvider().isEmpty()
                 ? speed : res.getString(R.string.model_meta, model.getProvider(), speed));
-        if (detailed) {
-            int shapes = model.getAspectRatios().size();
-            if (shapes > 0) {
-                meta.append(" · ").append(res.getQuantityString(R.plurals.model_shapes, shapes, shapes));
-            }
-            if (model.supportsNegativePrompt()) {
-                meta.append(" · ").append(res.getString(R.string.negative_label));
-            }
+        int shapes = model.getAspectRatios().size();
+        if (shapes > 0) {
+            meta.append(" · ").append(res.getQuantityString(R.plurals.model_shapes, shapes, shapes));
+        }
+        if (model.supportsNegativePrompt()) {
+            meta.append(" · ").append(res.getString(R.string.negative_label));
         }
         return meta.toString();
     }

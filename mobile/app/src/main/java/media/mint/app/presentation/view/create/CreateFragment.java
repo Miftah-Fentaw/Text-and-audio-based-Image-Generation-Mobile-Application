@@ -314,10 +314,10 @@ public class CreateFragment extends Fragment {
     // Model and sharing
 
     private void setUpModelAndSharing() {
-        Rows.link(binding.rowModel, R.drawable.ic_model, R.string.model, null, () -> {
-            if (getChildFragmentManager().findFragmentByTag(ModelSheet.TAG) == null) {
+        binding.btnModel.getRoot().setOnClickListener(v -> {
+            if (getChildFragmentManager().findFragmentByTag(ModelTreeDialog.TAG) == null) {
                 Ui.hideKeyboard(requireActivity(), binding.etPrompt);
-                new ModelSheet().show(getChildFragmentManager(), ModelSheet.TAG);
+                ModelTreeDialog.from(v).show(getChildFragmentManager(), ModelTreeDialog.TAG);
             }
         });
         Rows.toggle(binding.rowShare, R.drawable.ic_public, R.string.share_in_explore,
@@ -326,7 +326,9 @@ public class CreateFragment extends Fragment {
                     updateSummary();
                 });
         generation.getChosenModel().observe(getViewLifecycleOwner(), model -> {
-            Rows.setValue(binding.rowModel, model != null ? model.getName() : getString(R.string.model_default));
+            String name = model != null ? model.getName() : getString(R.string.model_default);
+            binding.btnModel.name.setText(name);
+            binding.btnModel.getRoot().setContentDescription(getString(R.string.model_button, name));
             binding.tilNegative.setHelperText(model != null && !model.supportsNegativePrompt()
                     ? getString(R.string.negative_not_supported, model.getName()) : null);
             updateSummary();

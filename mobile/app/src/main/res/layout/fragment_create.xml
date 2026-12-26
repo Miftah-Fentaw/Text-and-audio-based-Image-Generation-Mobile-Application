@@ -60,6 +60,15 @@
                 android:tooltipText="@string/surprise_me" />
         </LinearLayout>
 
+        <!-- Which model makes it -->
+        <include
+            android:id="@+id/btn_model"
+            layout="@layout/view_model_button"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="16dp" />
+
         <androidx.core.widget.NestedScrollView
             android:id="@+id/scroll"
             android:layout_width="match_parent"
@@ -256,15 +265,11 @@
                         app:singleLine="true" />
                 </HorizontalScrollView>
 
-                <!-- Which model makes it, and who can see it -->
+                <!-- Who can see it -->
                 <LinearLayout
                     style="@style/Widget.Mint.RowCard"
                     android:layout_marginHorizontal="20dp"
                     android:layout_marginTop="22dp">
-
-                    <include
-                        android:id="@+id/row_model"
-                        layout="@layout/view_setting_row" />
 
                     <include
                         android:id="@+id/row_share"

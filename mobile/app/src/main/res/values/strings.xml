@@ -86,7 +86,7 @@
 
     <!-- Create -->
     <string name="create_title">Create</string>
-    <string name="create_subtitle">Describe it, pick a look, and let AI paint it.</string>
+    <string name="create_subtitle">Describe it and pick a look.</string>
     <string name="prompt">Prompt</string>
     <string name="prompt_hint">Describe what you want to see…</string>
     <string name="prompt_counter">%1$d / %2$d</string>
@@ -517,11 +517,14 @@
     <string name="chosen">Chosen</string>
 
     <!-- Models -->
-    <string name="model">Model</string>
     <string name="model_default">The server’s choice</string>
     <string name="model_meta">%1$s · %2$s</string>
     <string name="models_title">Choose a model</string>
-    <string name="models_subtitle">Each one draws in its own way. The next image is made with the one you pick. Greyed out ones need a key on the server first.</string>
+    <string name="model_with_note">%1$s\n%2$s</string>
+    <string name="models_about">See what each model does</string>
+    <string name="models_count">%1$d of %2$d ready on your server</string>
+    <string name="model_label">Model</string>
+    <string name="model_button">Model: %1$s. Choose another</string>
     <plurals name="models_ready">
         <item quantity="one">%1$d of %2$d model is ready on your server. The one you pick makes your next images; greyed out ones need a key in the server’s .env first.</item>
         <item quantity="other">%1$d of %2$d models are ready on your server. The one you pick makes your next images; greyed out ones need a key in the server’s .env first.</item>

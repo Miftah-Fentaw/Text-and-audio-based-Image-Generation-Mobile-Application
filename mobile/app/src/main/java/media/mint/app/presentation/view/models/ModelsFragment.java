@@ -45,7 +45,7 @@ public class ModelsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         Ui.setUpHeader(this, binding.header, R.string.models_screen_title);
         generation = new ViewModelProvider(requireActivity()).get(ImageGenerationViewModel.class);
-        adapter = new ModelAdapter(this::pick, true);
+        adapter = new ModelAdapter(this::pick);
         binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.list.setAdapter(adapter);
         loading = LoadingOverlay.attach(this);

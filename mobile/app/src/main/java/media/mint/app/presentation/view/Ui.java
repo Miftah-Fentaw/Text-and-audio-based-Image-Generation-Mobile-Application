@@ -13,6 +13,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
@@ -69,9 +70,13 @@ public final class Ui {
 
     /** Draws behind the system bars, with dark bar icons for a light screen and light ones for a dark screen. */
     public static void goEdgeToEdge(Activity activity, boolean darkIcons) {
-        WindowCompat.enableEdgeToEdge(activity.getWindow());
-        WindowInsetsControllerCompat bars =
-                WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView());
+        goEdgeToEdge(activity.getWindow(), darkIcons);
+    }
+
+    /** The same for the window of a full screen dialog. */
+    public static void goEdgeToEdge(Window window, boolean darkIcons) {
+        WindowCompat.enableEdgeToEdge(window);
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
         bars.setAppearanceLightStatusBars(darkIcons);
         bars.setAppearanceLightNavigationBars(darkIcons);
     }
