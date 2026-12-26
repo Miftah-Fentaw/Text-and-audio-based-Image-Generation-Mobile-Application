@@ -45,7 +45,9 @@ public final class SupabaseClient {
             logging.redactHeader("apikey");
             OkHttpClient client = new OkHttpClient.Builder()
                     .connectTimeout(Constants.CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                    .readTimeout(Constants.CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .readTimeout(Constants.READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    // Requests to the server wait for a new token, so this mustn't drag on
+                    .callTimeout(Constants.SIGN_IN_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                     .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()
                             .header("apikey", BuildConfig.SUPABASE_ANON_KEY.trim())
                             .build()))
@@ -62,47 +64,68 @@ public final class SupabaseClient {
         return service;
     }
 
-    /** When a session runs out, in milliseconds since 1970. */
+    /**
+     * When a session runs out, in milliseconds since 1970 by this phone's clock. Counted from now
+     * when possible, so a clock that is wrong doesn't make every token look used up.
+     */
     public static long expiryOf(SupabaseDtos.Session session) {
-        if (session.expiresAt > 0) {
-            return session.expiresAt * 1000L;
+        if (session.expiresIn > 0) {
+            return System.currentTimeMillis() + session.expiresIn * 1000L;
         }
-        return System.currentTimeMillis() + Math.max(60, session.expiresIn) * 1000L;
+        return session.expiresAt > 0 ? session.expiresAt * 1000L : System.currentTimeMillis() + 60_000L;
     }
 
     /**
-     * Gets a new access token with the refresh token. Blocks, so never on the main thread.
+     * Gets a new access token with the refresh token. Blocks, so never on the main thread. Requests
+     * that need one at the same time wait for each other and share it.
      *
      * @param stale the token that was refused or is running out
-     * @return the token to use now, or null when the session can't go on and the user has to sign in
      */
-    @Nullable
-    public static String refreshBlocking(TokenStore tokens, @Nullable String stale) {
+    public static Renewal renew(TokenStore tokens, String stale) {
+        return renew(tokens, stale, isSetUp() ? service() : null);
+    }
+
+    static Renewal renew(TokenStore tokens, String stale, @Nullable SupabaseService supabase) {
         synchronized (REFRESH_LOCK) {
             String current = tokens.getToken();
+            if (current == null) {
+                return Renewal.replaced();
+            }
             // Another request may have got a new token while this one waited
-            if (current != null && !current.equals(stale) && !tokens.expiresSoon()) {
-                return current;
+            if (!current.equals(stale) && !tokens.expiresSoon()) {
+                return Renewal.renewed(current);
             }
             String refreshToken = tokens.getRefreshToken();
-            if (refreshToken == null || !isSetUp()) {
-                return null;
+            if (refreshToken == null || supabase == null) {
+                return tokens.clearToken(current) ? Renewal.refused() : Renewal.replaced();
             }
             try {
                 Response<SupabaseDtos.Session> response =
-                        service().refresh(new SupabaseDtos.RefreshGrant(refreshToken)).execute();
+                        supabase.refresh(new SupabaseDtos.RefreshGrant(refreshToken)).execute();
                 SupabaseDtos.Session session = response.body();
                 if (response.isSuccessful() && session != null && session.accessToken != null) {
-                    tokens.save(session.accessToken, session.refreshToken, expiryOf(session), null);
-                    return session.accessToken;
+                    return tokens.renew(refreshToken, session.accessToken, session.refreshToken, expiryOf(session))
+                            ? Renewal.renewed(session.accessToken) : Renewal.replaced();
                 }
-                // 4xx: the refresh token is used up or revoked. Otherwise Supabase had a problem.
-                return response.code() >= 400 && response.code() < 500 ? null : current;
+                if (!isRefusal(response.code())) {
+                    return Renewal.unavailable(null);
+                }
+                return tokens.clearToken(current) ? Renewal.refused() : Renewal.replaced();
             } catch (IOException e) {
-                // Offline: keep the token; the request will fail on its own
-                return current;
+                return Renewal.unavailable(e);
+            } catch (JsonParseException e) {
+                // A Wi-Fi sign-in page, for one, answers in Supabase's place
+                return Renewal.unavailable(null);
             }
         }
+    }
+
+    /**
+     * Whether Supabase means that the session is over: used up, revoked, or its user is gone. Other
+     * answers, such as 429 or 500, pass. 401 is about the app's key, not about the user.
+     */
+    static boolean isRefusal(int code) {
+        return code == 400 || code == 403 || code == 422;
     }
 
     /** What Supabase said went wrong, when it said something. */
