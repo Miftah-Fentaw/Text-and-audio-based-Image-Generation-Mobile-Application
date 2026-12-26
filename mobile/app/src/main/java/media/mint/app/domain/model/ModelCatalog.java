@@ -26,6 +26,22 @@ public class ModelCatalog {
         return models;
     }
 
+    /** Every model, the ones that can be chosen first, otherwise in the server's order. */
+    public List<AiModel> getReadyFirst() {
+        List<AiModel> sorted = new ArrayList<>();
+        for (AiModel model : models) {
+            if (model.isAvailable()) {
+                sorted.add(model);
+            }
+        }
+        for (AiModel model : models) {
+            if (!model.isAvailable()) {
+                sorted.add(model);
+            }
+        }
+        return sorted;
+    }
+
     /** True when the server listed no models at all. */
     public boolean isEmpty() {
         return models.isEmpty();
