@@ -61,6 +61,7 @@ public class ModelsFragment extends Fragment {
         });
         // The list may have changed on the server since it was last loaded
         generation.loadModels();
+        Ui.onReconnect(getViewLifecycleOwner(), generation::reloadModelsIfFailed);
     }
 
     private void update() {
