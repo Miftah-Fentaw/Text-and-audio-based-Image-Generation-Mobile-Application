@@ -239,6 +239,22 @@ The app and the server both work, and run on your own computer. Mint isn't in an
 
 **Keep your keys safe.** Both `.env` files stay out of Git. Never put the Supabase service role key or a provider key in the app.
 
+## Contributors
+
+The people who make Mint:
+
+<table>
+  <tr>
+    <td align="center" width="160">
+      <a href="https://github.com/Miftah-Fentaw">
+        <img src="https://github.com/Miftah-Fentaw.png?size=200" width="100" alt="Miftah Fentaw"><br>
+        <b>Miftah Fentaw</b>
+      </a><br>
+      <sub>@Miftah-Fentaw</sub>
+    </td>
+  </tr>
+</table>
+
 ## License
 
 Mint is released under the [MIT License](LICENSE).
