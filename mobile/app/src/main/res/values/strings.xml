@@ -24,7 +24,6 @@
     <string name="onboarding_speak_message">Tap the mic and talk. Your words appear as you speak, ready to edit and create.</string>
     <string name="onboarding_style_title">Make it yours</string>
     <string name="onboarding_style_message">Pick a style and a shape, from photo to pixel art, square to story. Then save, share or try again.</string>
-    <string name="tagline">Imagine it. Say it. See it.</string>
     <string name="onboarding_voice_sample">“A cozy cabin in a snowy forest at night, with warm golden windows”</string>
     <string name="get_started">Get started</string>
     <string name="how_it_works">How it works</string>
@@ -40,8 +39,13 @@
     <string name="session_ended">Your session has ended. Log in again.</string>
 
     <!-- Server errors -->
-    <string name="error_no_connection">Can’t reach the server. Check your connection and try again.</string>
-    <string name="error_timeout">The server took too long to answer. Try again.</string>
+    <string name="error_no_connection">Mint’s server can’t be reached right now. Try again in a moment.</string>
+    <string name="error_timeout">This took too long. Your connection may be slow. Try again.</string>
+    <string name="error_offline">You’re offline. Check your Wi-Fi or mobile data.</string>
+    <string name="error_no_internet">This network has no internet access. Try another Wi-Fi or mobile data.</string>
+    <string name="error_server_busy">Mint is busy or restarting. Try again in a moment.</string>
+    <string name="error_session_check">We couldn’t check your sign-in just now. You’re still signed in. Try again in a moment.</string>
+    <string name="error_image_lost">The connection dropped while your image was being made. It’ll be in your gallery once it’s ready.</string>
     <string name="error_bad_answer">The server sent an unexpected answer. Try again.</string>
     <string name="error_not_on_server">This isn’t available on the server yet.</string>
     <string name="error_server_code">The server had a problem (error %1$d). Try again.</string>
@@ -53,6 +57,11 @@
     <string name="error_no_image">The server didn’t return an image. Try again.</string>
     <string name="error_recording_gone">The recording is no longer available. Record it again.</string>
     <string name="server_answers">The server answers</string>
+
+    <!-- The connection -->
+    <string name="offline_banner">You’re offline. Saved images still open.</string>
+    <string name="online_again">Back online</string>
+    <string name="loading_slow">This is taking longer than usual. Your connection may be slow.</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
