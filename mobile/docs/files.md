@@ -195,13 +195,18 @@ In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
-| [`data/api/ApiClient.java`](../app/src/main/java/media/mint/app/data/api/ApiClient.java) | Builds the connection to the server, again whenever its address changes in Settings |
+| [`data/api/ApiClient.java`](../app/src/main/java/media/mint/app/data/api/ApiClient.java) | Builds the connection to the server, again whenever its address changes |
 | [`data/api/ApiErrors.java`](../app/src/main/java/media/mint/app/data/api/ApiErrors.java) | Turns failed requests into sentences for the user |
 | [`data/api/ApiService.java`](../app/src/main/java/media/mint/app/data/api/ApiService.java) | Every request to the Mint server |
+| [`data/api/Connectivity.java`](../app/src/main/java/media/mint/app/data/api/Connectivity.java) | Whether the phone has a connection, and when it comes back |
 | [`data/api/DevServer.java`](../app/src/main/java/media/mint/app/data/api/DevServer.java) | Debug builds: finds the computer that runs the server, so a phone needs no address set up |
 | [`data/api/Mappers.java`](../app/src/main/java/media/mint/app/data/api/Mappers.java) | Turns the server's answers into the app's own models |
+| [`data/api/RetryInterceptor.java`](../app/src/main/java/media/mint/app/data/api/RetryInterceptor.java) | Gets a request through a short drop |
 | [`data/api/SessionEvents.java`](../app/src/main/java/media/mint/app/data/api/SessionEvents.java) | Tells the screens when the server ended the session, so the user can log in again |
+| [`data/api/SessionException.java`](../app/src/main/java/media/mint/app/data/api/SessionException.java) | A request that wasn't sent, or wasn't repeated, because of the session |
+| [`data/api/SessionGuard.java`](../app/src/main/java/media/mint/app/data/api/SessionGuard.java) | Puts the access token on every request, and gets a new one before it runs out or when the server refuses it |
 | [`data/auth/GoogleSignIn.java`](../app/src/main/java/media/mint/app/data/auth/GoogleSignIn.java) | Sign in with Google, through Android's Credential Manager |
+| [`data/auth/Renewal.java`](../app/src/main/java/media/mint/app/data/auth/Renewal.java) | How asking for a new access token went |
 | [`data/auth/SupabaseClient.java`](../app/src/main/java/media/mint/app/data/auth/SupabaseClient.java) | Supabase Auth, for signing in and for new access tokens |
 | [`data/auth/SupabaseService.java`](../app/src/main/java/media/mint/app/data/auth/SupabaseService.java) | The few Supabase Auth requests the app makes |
 | [`data/model/ApiDtos.java`](../app/src/main/java/media/mint/app/data/model/ApiDtos.java) | Bodies and answers of the Mint server, as docs/api.md describes them |
@@ -280,6 +285,7 @@ In `mobile/app/src/main/java/media/mint/app/`:
 
 | File | What it is |
 | --- | --- |
+| [`presentation/view/ConnectionBanner.java`](../app/src/main/java/media/mint/app/presentation/view/ConnectionBanner.java) | The line above the tabs that says the phone is offline, and for a moment that it's back online |
 | [`presentation/view/MainActivity.java`](../app/src/main/java/media/mint/app/presentation/view/MainActivity.java) | Hosts everything after signing in: the tabs, the screens opened on top, the side menu |
 | [`presentation/view/Motion.java`](../app/src/main/java/media/mint/app/presentation/view/Motion.java) | How screens move, following Material motion: tabs fade through each other, screens opened on top slide in from the side, and an image grows out of its card into its own screen |
 | [`presentation/view/NavBarMotion.java`](../app/src/main/java/media/mint/app/presentation/view/NavBarMotion.java) | Moves the bottom bar between tabs: a pill slides behind the open tab, stretching as it goes, and the icon it lands on gives a small bounce |
@@ -440,9 +446,14 @@ In `mobile/app/src/`:
 | --- | --- |
 | [`androidTest/java/media/mint/app/ExampleInstrumentedTest.java`](../app/src/androidTest/java/media/mint/app/ExampleInstrumentedTest.java) | Template from Android Studio |
 | [`test/java/media/mint/app/ExampleUnitTest.java`](../app/src/test/java/media/mint/app/ExampleUnitTest.java) | Template from Android Studio |
+| [`test/java/media/mint/app/data/api/ApiErrorsTest.java`](../app/src/test/java/media/mint/app/data/api/ApiErrorsTest.java) | Which sentence the user gets when a request fails |
 | [`test/java/media/mint/app/data/api/DevServerTest.java`](../app/src/test/java/media/mint/app/data/api/DevServerTest.java) | How debug builds find the computer that runs the server |
 | [`test/java/media/mint/app/data/api/MappersTest.java`](../app/src/test/java/media/mint/app/data/api/MappersTest.java) | Reading the server's JSON, the content too, and what the app sends |
+| [`test/java/media/mint/app/data/api/RetryInterceptorTest.java`](../app/src/test/java/media/mint/app/data/api/RetryInterceptorTest.java) | Which requests are tried again, and how often |
+| [`test/java/media/mint/app/data/api/SessionGuardTest.java`](../app/src/test/java/media/mint/app/data/api/SessionGuardTest.java) | What requests do with the session, against a server on this computer |
 | [`test/java/media/mint/app/data/auth/GoogleSignInTest.java`](../app/src/test/java/media/mint/app/data/auth/GoogleSignInTest.java) | How Google's setup error is recognized, and how the signing key's SHA-1 is written |
+| [`test/java/media/mint/app/data/auth/SupabaseRenewTest.java`](../app/src/test/java/media/mint/app/data/auth/SupabaseRenewTest.java) | When renewing a session ends it, and when it must not |
+| [`test/java/media/mint/app/data/local/MemoryPreferences.java`](../app/src/test/java/media/mint/app/data/local/MemoryPreferences.java) | SharedPreferences without a phone, for tests |
 | [`test/java/media/mint/app/domain/model/IdeaTest.java`](../app/src/test/java/media/mint/app/domain/model/IdeaTest.java) | Search by word and tag, upper and lower case, themes, and the idea's style and shape |
 | [`test/java/media/mint/app/domain/model/ImageStyleTest.java`](../app/src/test/java/media/mint/app/domain/model/ImageStyleTest.java) | Styles from the server: finding one, Auto, and an unknown id |
 | [`test/java/media/mint/app/domain/model/ModelCatalogTest.java`](../app/src/test/java/media/mint/app/domain/model/ModelCatalogTest.java) | Which model is used when the chosen one is gone, and the shapes a model makes |
