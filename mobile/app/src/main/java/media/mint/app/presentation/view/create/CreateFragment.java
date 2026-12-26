@@ -333,6 +333,7 @@ public class CreateFragment extends Fragment {
         });
         // The server's list may have changed since it was last loaded
         generation.loadModels();
+        Ui.onReconnect(getViewLifecycleOwner(), generation::reloadModelsIfFailed);
     }
 
     private void updateSummary() {
