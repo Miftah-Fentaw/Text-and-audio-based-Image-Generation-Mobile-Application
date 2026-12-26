@@ -26,7 +26,12 @@ public class TokenStore {
     private final Gson gson = new Gson();
 
     public TokenStore(Context context) {
-        preferences = context.getApplicationContext().getSharedPreferences("session", Context.MODE_PRIVATE);
+        this(context.getApplicationContext().getSharedPreferences("session", Context.MODE_PRIVATE));
+    }
+
+    /** For tests */
+    public TokenStore(SharedPreferences preferences) {
+        this.preferences = preferences;
     }
 
     @Nullable
@@ -46,8 +51,16 @@ public class TokenStore {
 
     /** Whether the access token has run out or is about to. */
     public synchronized boolean expiresSoon() {
+        return expiresWithin(REFRESH_MARGIN_MS);
+    }
+
+    public synchronized boolean hasExpired() {
+        return expiresWithin(0);
+    }
+
+    public synchronized boolean expiresWithin(long millis) {
         long expiresAt = getExpiresAt();
-        return expiresAt > 0 && System.currentTimeMillis() > expiresAt - REFRESH_MARGIN_MS;
+        return expiresAt > 0 && System.currentTimeMillis() > expiresAt - millis;
     }
 
     @Nullable
@@ -70,6 +83,29 @@ public class TokenStore {
             editor.putString(USER, gson.toJson(user));
         }
         editor.commit();
+    }
+
+    /**
+     * Keeps a renewed session, unless the user signed out or in again while it was asked for.
+     *
+     * @param usedRefreshToken the refresh token the new session was made with
+     */
+    public synchronized boolean renew(String usedRefreshToken, String accessToken, @Nullable String refreshToken,
+                                      long expiresAtMillis) {
+        if (!usedRefreshToken.equals(getRefreshToken())) {
+            return false;
+        }
+        save(accessToken, refreshToken, expiresAtMillis, null);
+        return true;
+    }
+
+    /** Forgets the session if this is still its access token. */
+    public synchronized boolean clearToken(String accessToken) {
+        if (!accessToken.equals(getToken())) {
+            return false;
+        }
+        clear();
+        return true;
     }
 
     public synchronized void saveUser(User user) {
