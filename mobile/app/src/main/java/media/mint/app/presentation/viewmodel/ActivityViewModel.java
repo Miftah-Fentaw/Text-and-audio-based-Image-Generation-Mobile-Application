@@ -69,6 +69,14 @@ public class ActivityViewModel extends ViewModel {
         }
     }
 
+    /** The connection is back: loads what couldn't be loaded without it. */
+    public void reloadIfFailed() {
+        UiState<Void> current = state.getValue();
+        if (current != null && current.getStatus() == UiState.Status.ERROR) {
+            refresh();
+        }
+    }
+
     /** Starts again from the first page. What is shown stays until it arrives. */
     public void refresh() {
         int current = ++round;
