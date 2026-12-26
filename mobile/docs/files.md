@@ -273,6 +273,7 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | [`presentation/widget/AvatarView.java`](../app/src/main/java/media/mint/app/presentation/widget/AvatarView.java) | A round avatar in a brand ring: the Google profile picture, or the initials until there is one |
 | [`presentation/widget/LoadingAnimation.java`](../app/src/main/java/media/mint/app/presentation/widget/LoadingAnimation.java) | The Mint loading animation (res/raw/loading.json), playing on a loop in the theme's colours |
 | [`presentation/widget/LoadingOverlay.java`](../app/src/main/java/media/mint/app/presentation/widget/LoadingOverlay.java) | The app's loading state: the Mint animation in the middle, with what is happening written under it |
+| [`presentation/widget/ModelTreeView.java`](../app/src/main/java/media/mint/app/presentation/widget/ModelTreeView.java) | The models as bubbles on strings, and how they drop and reel back in |
 | [`presentation/widget/PageDotsView.java`](../app/src/main/java/media/mint/app/presentation/widget/PageDotsView.java) | Page dots where the current one stretches into a pill, following the finger while pages are swiped |
 | [`presentation/widget/PullRefreshLayout.java`](../app/src/main/java/media/mint/app/presentation/widget/PullRefreshLayout.java) | Pull to refresh with the Mint loading animation |
 | [`presentation/widget/RatioFrameLayout.java`](../app/src/main/java/media/mint/app/presentation/widget/RatioFrameLayout.java) | A frame with a fixed shape |
@@ -298,7 +299,7 @@ In `mobile/app/src/main/java/media/mint/app/`:
 | [`presentation/view/activity/ActivityFragment.java`](../app/src/main/java/media/mint/app/presentation/view/activity/ActivityFragment.java) | Who gave the user's images a heart, newest first |
 | [`presentation/view/auth/AuthActivity.java`](../app/src/main/java/media/mint/app/presentation/view/auth/AuthActivity.java) | Sign in with Google, the only way into the app |
 | [`presentation/view/create/CreateFragment.java`](../app/src/main/java/media/mint/app/presentation/view/create/CreateFragment.java) | Write or say what to see, choose a style and a shape, and make the image |
-| [`presentation/view/create/ModelSheet.java`](../app/src/main/java/media/mint/app/presentation/view/create/ModelSheet.java) | Picks the model that makes the next image, from the ones the server offers right now |
+| [`presentation/view/create/ModelTreeDialog.java`](../app/src/main/java/media/mint/app/presentation/view/create/ModelTreeDialog.java) | Picks the model that makes the next image: the models drop out of the model button on Create |
 | [`presentation/view/create/PromptBuilderFragment.java`](../app/src/main/java/media/mint/app/presentation/view/create/PromptBuilderFragment.java) | Helps write a prompt: the user says what is in the picture and picks a few words for the place, the light, the mood and so on |
 | [`presentation/view/create/VoiceSheet.java`](../app/src/main/java/media/mint/app/presentation/view/create/VoiceSheet.java) | Listens to a spoken prompt |
 | [`presentation/view/creations/CreationFragment.java`](../app/src/main/java/media/mint/app/presentation/view/creations/CreationFragment.java) | One generated image, right after it was made or from the gallery |
@@ -337,6 +338,7 @@ In `mobile/app/src/main/res/`. `activity_*` and `fragment_*` are screens, `item_
 | [`layout/activity_main.xml`](../app/src/main/res/layout/activity_main.xml) | Used by `MainActivity`, `NavBarMotion` |
 | [`layout/activity_onboarding.xml`](../app/src/main/res/layout/activity_onboarding.xml) | Used by `OnboardingActivity` |
 | [`layout/activity_splash.xml`](../app/src/main/res/layout/activity_splash.xml) | Used by `SplashActivity` |
+| [`layout/dialog_model_tree.xml`](../app/src/main/res/layout/dialog_model_tree.xml) | Used by `ModelTreeDialog` |
 | [`layout/dialog_viewer.xml`](../app/src/main/res/layout/dialog_viewer.xml) | Used by `ViewerDialog` |
 | [`layout/fragment_about.xml`](../app/src/main/res/layout/fragment_about.xml) | Used by `AboutFragment` |
 | [`layout/fragment_activity.xml`](../app/src/main/res/layout/fragment_activity.xml) | Used by `ActivityFragment` |
@@ -373,6 +375,7 @@ In `mobile/app/src/main/res/`. `activity_*` and `fragment_*` are screens, `item_
 | [`layout/item_feed_footer.xml`](../app/src/main/res/layout/item_feed_footer.xml) | Used by `FeedAdapter` |
 | [`layout/item_idea.xml`](../app/src/main/res/layout/item_idea.xml) | Used by `IdeaAdapter` |
 | [`layout/item_model.xml`](../app/src/main/res/layout/item_model.xml) | Used by `ModelAdapter` |
+| [`layout/item_model_bubble.xml`](../app/src/main/res/layout/item_model_bubble.xml) | Used by `ModelTreeView` |
 | [`layout/item_onboarding.xml`](../app/src/main/res/layout/item_onboarding.xml) | Used by `OnboardingActivity` |
 | [`layout/item_prompt.xml`](../app/src/main/res/layout/item_prompt.xml) | Used by `PromptAdapter` |
 | [`layout/item_reported.xml`](../app/src/main/res/layout/item_reported.xml) | Used by `ReportedAdapter` |
@@ -383,7 +386,6 @@ In `mobile/app/src/main/res/`. `activity_*` and `fragment_*` are screens, `item_
 | [`layout/item_tip.xml`](../app/src/main/res/layout/item_tip.xml) | Used by `TipsFragment` |
 | [`layout/item_tool.xml`](../app/src/main/res/layout/item_tool.xml) | Used by `ToolsFragment` |
 | [`layout/item_week_day.xml`](../app/src/main/res/layout/item_week_day.xml) | Used by `StatsFragment` |
-| [`layout/sheet_models.xml`](../app/src/main/res/layout/sheet_models.xml) | Used by `ModelSheet` |
 | [`layout/sheet_voice.xml`](../app/src/main/res/layout/sheet_voice.xml) | Used by `VoiceSheet` |
 | [`layout/view_action.xml`](../app/src/main/res/layout/view_action.xml) | Used by `CreationFragment`, `PublicImageFragment` |
 | [`layout/view_chip.xml`](../app/src/main/res/layout/view_chip.xml) | Used by `CreateFragment`, `ExploreFragment`, `GalleryFragment`, `PromptBuilderFragment` |
@@ -392,6 +394,7 @@ In `mobile/app/src/main/res/`. `activity_*` and `fragment_*` are screens, `item_
 | [`layout/view_empty.xml`](../app/src/main/res/layout/view_empty.xml) | Used by `Ui` |
 | [`layout/view_header.xml`](../app/src/main/res/layout/view_header.xml) | Used by `Ui` |
 | [`layout/view_loading.xml`](../app/src/main/res/layout/view_loading.xml) | Used by `LoadingOverlay` |
+| [`layout/view_model_button.xml`](../app/src/main/res/layout/view_model_button.xml) | Included in `fragment_create.xml`, `dialog_model_tree.xml` |
 | [`layout/view_quick_action.xml`](../app/src/main/res/layout/view_quick_action.xml) | Used by `HomeFragment` |
 | [`layout/view_search.xml`](../app/src/main/res/layout/view_search.xml) | Included in `fragment_explore.xml`, `fragment_gallery.xml`, `fragment_prompts.xml` |
 | [`layout/view_section.xml`](../app/src/main/res/layout/view_section.xml) | Used by `HomeFragment` |
@@ -404,7 +407,7 @@ In `mobile/app/src/main/res/`:
 
 | File | What it is |
 | --- | --- |
-| `drawable/bg_*` (45) | Backgrounds: cards, pills, circles, badges, bars, frames and fades: `bg_avatar`, `bg_badge`, `bg_badge_pill`, `bg_bar`, `bg_bar_soft`, `bg_bar_track`, `bg_bottom_panel`, `bg_card`, `bg_card_brand`, `bg_card_danger`, `bg_card_focused`, `bg_card_input`, `bg_circle`, `bg_circle_accent`, `bg_circle_brand`, `bg_circle_error`, `bg_circle_on_brand`, `bg_create_ring`, `bg_fade_bottom`, `bg_fade_top`, `bg_halo`, `bg_handle`, `bg_loading_badge`, `bg_message_error`, `bg_message_info`, `bg_nav_floating`, `bg_nav_indicator`, `bg_option`, `bg_pill`, `bg_pill_accent`, `bg_pill_brand`, `bg_pill_on_brand`, `bg_prompt_bar`, `bg_quick_action`, `bg_reveal_ring`, `bg_scrim_bottom_rounded`, `bg_segment_track`, `bg_select_off`, `bg_selected_card`, `bg_shape_frame`, `bg_style_frame`, `bg_tile`, `bg_tile_selected`, `bg_tip_example`, `bg_tool_icon` |
+| `drawable/bg_*` (52) | Backgrounds: cards, pills, circles, badges, bars, frames and fades: `bg_avatar`, `bg_badge`, `bg_badge_pill`, `bg_bar`, `bg_bar_soft`, `bg_bar_track`, `bg_bottom_panel`, `bg_bubble`, `bg_bubble_block`, `bg_bubble_check`, `bg_bubble_off`, `bg_card`, `bg_card_brand`, `bg_card_danger`, `bg_card_focused`, `bg_card_input`, `bg_circle`, `bg_circle_accent`, `bg_circle_brand`, `bg_circle_error`, `bg_circle_on_brand`, `bg_create_ring`, `bg_fade_bottom`, `bg_fade_top`, `bg_halo`, `bg_handle`, `bg_loading_badge`, `bg_mark_chosen`, `bg_mark_off`, `bg_message_error`, `bg_message_info`, `bg_model_button`, `bg_nav_floating`, `bg_nav_indicator`, `bg_option`, `bg_pill`, `bg_pill_accent`, `bg_pill_brand`, `bg_pill_on_brand`, `bg_prompt_bar`, `bg_quick_action`, `bg_reveal_ring`, `bg_scrim_bottom_rounded`, `bg_segment_track`, `bg_select_off`, `bg_selected_card`, `bg_shape_frame`, `bg_style_frame`, `bg_tile`, `bg_tile_selected`, `bg_tip_example`, `bg_tool_icon` |
 | `drawable/fg_*` (3) | Ripples drawn over cards, pills and images: `fg_card_ripple`, `fg_image_ripple`, `fg_pill_ripple` |
 | `drawable/divider_*` (2) | Lines between rows: `divider_full`, `divider_inset` |
 | `drawable/dot_*` (2) | Dots: `dot_brand`, `dot_soft` |
