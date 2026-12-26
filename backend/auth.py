@@ -30,7 +30,11 @@ _jwks_client: jwt.PyJWKClient | None = None
 
 
 class AuthError(Exception):
-    pass
+    """The token is no good: the user has to sign in again."""
+
+
+class AuthUnavailable(Exception):
+    """The token can't be checked right now, through no fault of the user's."""
 
 
 def _jwks() -> jwt.PyJWKClient:
@@ -43,7 +47,8 @@ def _jwks() -> jwt.PyJWKClient:
 
 
 def verify_token(token: str) -> dict:
-    """The claims of a valid Supabase access token of a signed in account. Raises AuthError otherwise."""
+    """The claims of a valid Supabase access token of a signed in account. Raises AuthError
+    otherwise, or AuthUnavailable when it can't be checked."""
     try:
         algorithm = jwt.get_unverified_header(token).get("alg")
     except jwt.PyJWTError as e:
@@ -58,8 +63,11 @@ def verify_token(token: str) -> dict:
             raise AuthError("The server has no SUPABASE_URL to check this sign-in.")
         try:
             key = _jwks().get_signing_key_from_jwt(token).key
+        except jwt.PyJWKClientConnectionError as e:
+            raise AuthUnavailable("Sign-ins can't be checked right now. Try again in a moment.") from e
         except jwt.PyJWKClientError as e:
-            raise AuthError("The server couldn't get Supabase's keys to check this sign-in.") from e
+            # Supabase answered, and the token isn't signed with one of its keys
+            raise AuthError("The sign-in couldn't be checked. Sign in again.") from e
     else:
         raise AuthError("This sign-in token isn't from Supabase.")
 
@@ -106,6 +114,10 @@ def current_user(
     try:
         claims = verify_token(credentials.credentials)
         user_id = uuid.UUID(str(claims["sub"]))
+    except AuthUnavailable as e:
+        # Not a 401, which would make the app end the session
+        log.warning("Couldn't get Supabase's keys: %s", e.__cause__)
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(e), headers={"Retry-After": "5"}) from e
     except (AuthError, ValueError) as e:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(e) or "Sign in again.",
                             headers={"WWW-Authenticate": "Bearer"}) from e
