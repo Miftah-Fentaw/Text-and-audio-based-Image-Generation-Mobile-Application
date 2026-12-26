@@ -171,6 +171,7 @@ public class ExploreFragment extends Fragment {
             }
         });
         feed.isLoadingMore().observe(getViewLifecycleOwner(), feedAdapter::setLoadingMore);
+        Ui.onReconnect(getViewLifecycleOwner(), feed::reloadIfFailed);
         ServiceLocator.library().getFavorites().observe(getViewLifecycleOwner(), feedAdapter::setFavorites);
     }
 
