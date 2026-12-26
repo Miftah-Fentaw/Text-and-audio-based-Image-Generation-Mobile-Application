@@ -169,6 +169,11 @@ public class SupabaseAuthRepository implements AuthRepository {
 
                 @Override
                 public void onFailure(@NonNull Call<ApiDtos.Me> call, @NonNull Throwable t) {
+                    if (tokens.getToken() == null) {
+                        SessionEvents.handled();
+                        callback.onError(ApiErrors.describe(t));
+                        return;
+                    }
                     // The server can't be reached: sign in anyway, the screens say what's wrong
                     finish(user);
                 }
