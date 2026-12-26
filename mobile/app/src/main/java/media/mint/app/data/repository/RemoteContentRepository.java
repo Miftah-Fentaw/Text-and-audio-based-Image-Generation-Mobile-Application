@@ -54,6 +54,10 @@ public class RemoteContentRepository implements ContentRepository {
     @Nullable
     private String etag;
     private long refreshedAt;
+    /** The request being waited for, and the server it went to */
+    @Nullable
+    private Call<ApiDtos.Content> pending;
+    private String askedAddress;
 
     public RemoteContentRepository(Context context) {
         file = new File(context.getApplicationContext().getFilesDir(), FILE);
@@ -82,17 +86,31 @@ public class RemoteContentRepository implements ContentRepository {
 
     @Override
     public void refresh() {
-        if (status.getValue() == Status.LOADING
-                || (!getContent().isEmpty() && SystemClock.elapsedRealtime() - refreshedAt < FRESH_MILLIS
-                && refreshedAt > 0)) {
+        String address = ApiClient.address();
+        boolean sameServer = address.equals(askedAddress);
+        boolean fresh = !getContent().isEmpty() && refreshedAt > 0
+                && SystemClock.elapsedRealtime() - refreshedAt < FRESH_MILLIS;
+        if (sameServer && (pending != null || fresh)) {
             return;
         }
+        if (pending != null) {
+            // The server has moved: the old address may never answer
+            Call<ApiDtos.Content> old = pending;
+            pending = null;
+            old.cancel();
+        }
+        askedAddress = address;
         status.setValue(Status.LOADING);
         // Without content on the phone there's nothing to compare, so the whole answer is wanted
         String ifNoneMatch = getContent().isEmpty() ? null : etag;
-        ApiClient.service().getContent(ifNoneMatch).enqueue(new Callback<ApiDtos.Content>() {
+        pending = ApiClient.service().getContent(ifNoneMatch);
+        pending.enqueue(new Callback<ApiDtos.Content>() {
             @Override
             public void onResponse(@NonNull Call<ApiDtos.Content> call, @NonNull Response<ApiDtos.Content> response) {
+                if (call != pending) {
+                    return;
+                }
+                pending = null;
                 if (response.code() == 304) {
                     refreshedAt = SystemClock.elapsedRealtime();
                     status.setValue(Status.READY);
@@ -114,6 +132,10 @@ public class RemoteContentRepository implements ContentRepository {
 
             @Override
             public void onFailure(@NonNull Call<ApiDtos.Content> call, @NonNull Throwable error) {
+                if (call != pending) {
+                    return;
+                }
+                pending = null;
                 Log.w(TAG, "Couldn't load the content: " + error);
                 status.setValue(Status.FAILED);
             }

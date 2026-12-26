@@ -85,6 +85,7 @@ public class ActivityFragment extends Fragment {
             update();
         });
         activity.loadIfNeeded();
+        Ui.onReconnect(getViewLifecycleOwner(), activity::reloadIfFailed);
     }
 
     private void update() {

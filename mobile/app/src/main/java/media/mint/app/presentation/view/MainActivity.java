@@ -143,7 +143,12 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         getOnBackPressedDispatcher().addCallback(this, drawerBackCallback);
         getSupportFragmentManager().addOnBackStackChangedListener(this::updateBackCallback);
 
+        ConnectionBanner.attach(binding.connection, this);
         if (savedInstanceState == null) {
+            String kept = preferences.takeKeptPrompt(user.getId());
+            if (generation.getDraft().isEmpty()) {
+                generation.setDraft(kept, false);
+            }
             selectTab(Tab.HOME);
             requestLocalNetwork();
             handleIntent(getIntent());
@@ -160,6 +165,7 @@ public class MainActivity extends AppCompatActivity implements Navigator {
                 ServiceLocator.library().problemShown();
             }
         });
+        Ui.onReconnect(this, this::refreshAccount);
         SessionEvents.expired().observe(this, expired -> {
             if (Boolean.TRUE.equals(expired)) {
                 SessionEvents.handled();
@@ -196,8 +202,7 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         }
     }
 
-    /** Picks up changes made to the account on another phone. Nothing is shown when it fails. */
-    /** Brings the account and the library up to date with the server. */
+    /** Brings the account and the library up to date with the server. Nothing is shown when it fails. */
     private void refreshAccount() {
         ServiceLocator.library().sync(null);
         ServiceLocator.auth().refresh(new AuthRepository.Callback() {
@@ -515,6 +520,10 @@ public class MainActivity extends AppCompatActivity implements Navigator {
         }
         leaving = true;
         if (sessionEnded) {
+            // Signing in again brings the user back to what they were writing
+            if (signedInId != null && !generation.getDraft().trim().isEmpty()) {
+                preferences.keepPrompt(signedInId, generation.getDraft());
+            }
             ServiceLocator.auth().signOut();
         }
         // The server keeps the library; the copy on this phone goes, so the next person can't see it

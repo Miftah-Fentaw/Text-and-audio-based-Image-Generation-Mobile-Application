@@ -28,6 +28,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LifecycleOwner;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
@@ -35,6 +36,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 import media.mint.app.R;
+import media.mint.app.data.api.Connectivity;
 import media.mint.app.databinding.ViewEmptyBinding;
 import media.mint.app.databinding.ViewHeaderBinding;
 import media.mint.app.domain.repository.ContentRepository;
@@ -198,6 +200,16 @@ public final class Ui {
         empty.emptyIcon.setImageResource(R.drawable.ic_cloud_off);
     }
 
+    /** Runs each time the connection comes back while the owner is there, not for the past. */
+    public static void onReconnect(LifecycleOwner owner, Runnable reload) {
+        Integer seen = Connectivity.returns().getValue();
+        Connectivity.returns().observe(owner, count -> {
+            if (!count.equals(seen)) {
+                reload.run();
+            }
+        });
+    }
+
     public static void show(View view, boolean visible) {
         view.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
@@ -209,19 +221,21 @@ public final class Ui {
     public static LoadingOverlay coverWhileContentLoads(Fragment fragment, @StringRes int message) {
         LoadingOverlay loading = LoadingOverlay.attach(fragment);
         ContentRepository content = ServiceLocator.content();
-        boolean[] told = {false};
+        Snackbar[] told = {null};
         Runnable update = () -> {
             ContentRepository.Status status = content.getStatus().getValue();
             boolean empty = content.getContent().isEmpty();
             loading.setLoading(status == ContentRepository.Status.LOADING, empty, message);
-            if (status == ContentRepository.Status.FAILED && empty && !told[0] && fragment.getView() != null) {
-                told[0] = true;
-                message(fragment.requireView(), R.string.content_failed, Snackbar.LENGTH_INDEFINITE)
-                        .setAction(R.string.retry, v -> {
-                            told[0] = false;
-                            content.refresh();
-                        })
-                        .show();
+            if (status != ContentRepository.Status.FAILED || !empty) {
+                // Trying again, by itself when the connection is back, or loaded
+                if (told[0] != null) {
+                    told[0].dismiss();
+                    told[0] = null;
+                }
+            } else if (told[0] == null && fragment.getView() != null) {
+                told[0] = message(fragment.requireView(), R.string.content_failed, Snackbar.LENGTH_INDEFINITE)
+                        .setAction(R.string.retry, v -> content.refresh());
+                told[0].show();
             }
         };
         content.getStatus().observe(fragment.getViewLifecycleOwner(), status -> update.run());

@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import media.mint.app.R;
+import media.mint.app.data.api.Connectivity;
 import media.mint.app.data.auth.GoogleSignIn;
 import media.mint.app.databinding.ActivityAuthBinding;
 import media.mint.app.domain.model.GoogleAccount;
@@ -83,24 +84,31 @@ public class AuthActivity extends AppCompatActivity {
             }
         });
 
-        binding.btnGoogle.setOnClickListener(v -> signInWithGoogle());
+        binding.btnGoogle.setOnClickListener(v -> signInWithGoogle(loading));
 
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SESSION_ENDED, false)) {
             Ui.showMessage(binding.message, getString(R.string.session_ended), true);
         }
     }
 
-    private void signInWithGoogle() {
+    private void signInWithGoogle(LoadingOverlay loading) {
         if (!ServiceLocator.auth().isSetUp()) {
             Ui.showMessage(binding.message, getString(R.string.supabase_not_set_up), true);
             return;
         }
+        if (Connectivity.hasNoNetwork()) {
+            Ui.showMessage(binding.message, getString(R.string.error_offline), true);
+            return;
+        }
         Ui.showMessage(binding.message, null, true);
+        // Choosing an account may take as long as it takes
+        loading.setTellsWhenSlow(false);
         viewModel.startSigningIn();
         cancel = new CancellationSignal();
         GoogleSignIn.signIn(this, cancel, new GoogleSignIn.Result() {
             @Override
             public void onAccount(GoogleAccount account) {
+                loading.setTellsWhenSlow(true);
                 viewModel.signInWithGoogle(account);
             }
 
@@ -111,7 +119,7 @@ public class AuthActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
-                viewModel.showError(message);
+                viewModel.showError(Connectivity.hasNoNetwork() ? getString(R.string.error_offline) : message);
             }
         });
     }

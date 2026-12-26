@@ -10,7 +10,7 @@ Everything is in the app's private storage, which other apps can't read. The pre
 | --- | --- | --- |
 | `session.xml` | The access token, refresh token, when the access token expires, and the signed-in user (ID, name, email, picture address, whether new images are public) | Signing out, deleting the account, the session ending, or uninstalling |
 | `library_<user id>.xml` | A copy of the user's account: `creations` (finished images with prompt, image addresses, model, style, shape, date, public or private, hearts), `favorites` and `saved_ideas` (IDs), and `removing` (images deleted on the phone that the server hasn't confirmed yet) | Signing out, deleting the account, or uninstalling. Each sync replaces it with what the server has. |
-| `app_prefs.xml` | First start done, theme, server address, default style and shape, voice settings, save to photos, notifications, the chosen model, the last model list, and when each account last looked at Activity | The app is uninstalled |
+| `app_prefs.xml` | First start done, theme, server address, default style and shape, voice settings, save to photos, notifications, the chosen model, the last model list, when each account last looked at Activity, and the words someone was writing when their session ended, until they sign in again | The app is uninstalled |
 | Files, `content.json` | The ideas, styles, themes, prompt tips and prompt words the server last sent, and their ETag. The same for everyone; nothing about the user. | The app is uninstalled. Each newer answer replaces it. |
 | Cache, `audio_prompt_<time>.m4a` | A voice recording | Its image is ready, a new recording starts, or the app's main screen is closed. If Android ends the app before that, the file stays until the cache is cleared. |
 | Cache, `shared/mint.<type>` | The last image that was shared | The next share replaces it |
@@ -67,7 +67,7 @@ The server is described in [backend/README.md](../../backend/README.md). In shor
 | Permission | Why | When the user is asked |
 | --- | --- | --- |
 | `INTERNET` | Reaching Supabase, the server and Cloudinary | Never |
-| `ACCESS_NETWORK_STATE` | Lets Glide try again when the connection is back | Never |
+| `ACCESS_NETWORK_STATE` | Shows that the phone is offline, and loads again when the connection is back | Never |
 | `RECORD_AUDIO` | Voice prompts | On the first tap on the microphone |
 | `WRITE_EXTERNAL_STORAGE` | Saving images on Android 9 and older | On the first save, only on those versions |
 | `SET_WALLPAPER` | Setting an image as wallpaper | Never |

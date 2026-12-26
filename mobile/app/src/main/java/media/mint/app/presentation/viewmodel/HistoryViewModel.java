@@ -54,6 +54,14 @@ public class HistoryViewModel extends ViewModel {
         this.searching = searching;
     }
 
+    /** The connection is back: loads what couldn't be loaded without it. */
+    public void reloadIfFailed() {
+        UiState<Void> current = refreshState.getValue();
+        if (current != null && current.getStatus() == UiState.Status.ERROR) {
+            refresh();
+        }
+    }
+
     public void refresh() {
         refreshState.setValue(UiState.loading());
         library.sync(new LibraryRepository.Result() {

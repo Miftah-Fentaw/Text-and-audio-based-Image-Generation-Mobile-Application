@@ -195,6 +195,14 @@ public class ImageGenerationViewModel extends ViewModel {
         });
     }
 
+    /** The connection is back: loads the list if it couldn't be loaded without it. */
+    public void reloadModelsIfFailed() {
+        UiState<Void> current = modelsState.getValue();
+        if (current != null && current.getStatus() == UiState.Status.ERROR) {
+            loadModels();
+        }
+    }
+
     /** The model images will be made with. Null while the server has offered none. */
     public LiveData<AiModel> getChosenModel() {
         return chosenModel;

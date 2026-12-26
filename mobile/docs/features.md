@@ -93,6 +93,8 @@ The only way in is **Continue with Google**. Google's own sheet shows the accoun
 
 The screen has photos drifting by at the top, in columns that lean a little to the right, with the Mint logo among them. Below are the logo and name of the app, the button, and links to the privacy policy and the terms. While signing in, the loading animation shows over the screen, which blurs behind it, with "Signing in with Google…". If the user closes Google's sheet, nothing is said. If the phone has no Google account, or the build has no Supabase address or Web client ID yet, a message says so. Any other failure says "Couldn't sign in with Google. Try again." in release builds; debug builds name Google's reason instead, and when Google Cloud doesn't know the app (error 28444) they give the package name and SHA-1 to register. The message can be selected and copied.
 
+Users stay signed in until they sign out. A bad connection never signs them out. If the session does end, for example because the account was removed, the sign-in screen says so, and the words in Create are still there after signing in again with the same account.
+
 Accounts live on the server. Images, hearts and saved ideas follow the user to any phone they sign in on. The app keeps a copy of the gallery on the phone, so it opens at once and still shows images while the server can't be reached.
 
 | Screen | What it does |
@@ -333,6 +335,10 @@ The version number is at the bottom.
 The Mint logo and name, the version, what the app is, **How it works**, and six questions that open and close: how to create an image, using your voice, what the styles do, getting better results, where the images are, and how long it takes.
 
 ## On every screen
+
+**No connection.** A line above the tabs says "You're offline. Saved images still open." When the connection is back it says "Back online" for a moment, and screens that couldn't load do so by themselves. An error says what is wrong: offline, a network without internet, a server that can't be reached, or a slow connection.
+
+**A slow connection.** After eight seconds the loading animation adds "This is taking longer than usual. Your connection may be slow." An image being made is followed through short drops, and if the app loses track of it, it still lands in the gallery.
 
 - **Light and dark.** Every screen is designed for both. See [design.md](design.md).
 - **Loading.** Wherever the app waits (signing in, a list's first page, pulling to refresh, a search, saving or sharing an image, making one), the Mint loading animation shows in the middle of the screen, over a blurred, see-through cover, with a line saying what is happening. A list that is loading more shows a small copy of it at the bottom instead, so scrolling isn't blocked.

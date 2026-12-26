@@ -91,7 +91,7 @@ Google is the only way in, in debug and release builds alike. The backend needs 
 
 The address is `API_BASE_URL` in `.env`, which becomes `BuildConfig.BASE_URL`. Settings › Server address can change it on one phone without building again.
 
-**Debug builds find it themselves.** The build lists the addresses this computer has on its networks, as `BuildConfig.DEV_SERVERS`. When the app starts, `DevServer` checks the address in use. When that doesn't answer, it tries all of the listed ones and keeps the first that answers as the server. A phone on the same Wi-Fi, or on the computer's hotspot, needs nothing set, as long as the server runs with `--host 0.0.0.0`. Build again after the computer moves to another network. Release builds don't look.
+**Debug builds find it themselves.** The build lists the addresses this computer has on its networks, as `BuildConfig.DEV_SERVERS`. When the app is opened, or the phone joins another network, `DevServer` checks the address in use. When that doesn't answer, it tries all of the listed ones and keeps the first that answers as the server. A phone on the same Wi-Fi, or on the computer's hotspot, needs nothing set, as long as the server runs with `--host 0.0.0.0`. Build again after the computer moves to another network. Release builds don't look.
 
 **Emulator.** Nothing to change. `10.0.2.2` is the computer the emulator runs on. Start the backend there on port 8000, as described in [backend/README.md](../../backend/README.md).
 
@@ -127,6 +127,10 @@ Without a server the app can't sign in or create images. Once signed in, the gal
 | `SharingTest` (5) | Heart counts, using someone's prompt, making an image again, sharing a gallery image |
 | `MappersTest` (8) | Reading the server's JSON: history, Explore, Activity, reported images, models, the user, the content (rows without what they need are skipped), and what the app sends |
 | `DevServerTest` (2) | How debug builds read the computer's addresses and know the server's health check |
+| `SessionGuardTest` (9) | When requests renew the token, repeat, end the session, or leave the user signed in |
+| `SupabaseRenewTest` (6) | Which answers from Supabase end a session, signing out meanwhile, and a phone with a wrong clock |
+| `RetryInterceptorTest` (6) | Which requests are tried again, and how often |
+| `ApiErrorsTest` (2) | Which message each kind of connection problem gets |
 | `GoogleSignInTest` (2) | The SHA-1 of the signing key in the message about error 28444 |
 | `ExampleUnitTest` (1) | Template from Android Studio |
 
@@ -138,7 +142,7 @@ Android's code checks, and a release build:
 ./gradlew :app:lintDebug :app:assembleRelease
 ```
 
-There are no automatic tests for the screens. `ExampleInstrumentedTest` is only the template. The server has its own tests; see the [backend README](../../backend/README.md). [status.md](status.md) lists what was checked by hand.
+The session and retry tests talk to a small server on this computer (OkHttp's MockWebServer), never to the internet. There are no automatic tests for the screens. `ExampleInstrumentedTest` is only the template. The server has its own tests; see the [backend README](../../backend/README.md). [status.md](status.md) lists what was checked by hand.
 
 ## Common changes
 

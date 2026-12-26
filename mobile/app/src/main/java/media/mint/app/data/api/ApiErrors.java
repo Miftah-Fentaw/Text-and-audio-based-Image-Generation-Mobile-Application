@@ -11,7 +11,7 @@ import com.google.gson.JsonParser;
 import media.mint.app.R;
 
 import java.io.IOException;
-import java.net.SocketTimeoutException;
+import java.io.InterruptedIOException;
 
 import okhttp3.ResponseBody;
 import retrofit2.Response;
@@ -37,13 +37,35 @@ public final class ApiErrors {
     }
 
     public static String describe(Throwable t) {
-        if (t instanceof SocketTimeoutException) {
-            return text(R.string.error_timeout);
+        return text(messageFor(t, Connectivity.hasNoNetwork(), Connectivity.hasNoInternet()));
+    }
+
+    /**
+     * @param noNetwork  the phone has no connection
+     * @param noInternet it has one, but without internet behind it
+     */
+    @StringRes
+    static int messageFor(Throwable t, boolean noNetwork, boolean noInternet) {
+        if (!(t instanceof IOException)) {
+            return R.string.error_bad_answer;
         }
-        if (t instanceof IOException) {
-            return text(R.string.error_no_connection);
+        if (t instanceof SessionException && ((SessionException) t).isEnded()) {
+            return R.string.error_session;
         }
-        return text(R.string.error_bad_answer);
+        if (noNetwork) {
+            return R.string.error_offline;
+        }
+        if (noInternet) {
+            return R.string.error_no_internet;
+        }
+        if (t instanceof SessionException) {
+            return R.string.error_session_check;
+        }
+        // A limit on the whole call ends it with this parent of SocketTimeoutException
+        if (t instanceof InterruptedIOException) {
+            return R.string.error_timeout;
+        }
+        return R.string.error_no_connection;
     }
 
     public static String describe(Response<?> response) {
@@ -57,6 +79,10 @@ public final class ApiErrors {
             case 404:
             case 405:
                 return text(R.string.error_not_on_server);
+            case 502:
+            case 503:
+            case 504:
+                return text(R.string.error_server_busy);
             case 413:
                 return text(R.string.error_too_large);
             case 429:

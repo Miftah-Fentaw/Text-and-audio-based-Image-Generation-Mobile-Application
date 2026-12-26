@@ -132,6 +132,12 @@ public class CreatorFragment extends Fragment {
 
         loadCreator();
         feed.loadIfNeeded();
+        Ui.onReconnect(getViewLifecycleOwner(), () -> {
+            if (creator == null) {
+                loadCreator();
+            }
+            feed.reloadIfFailed();
+        });
     }
 
     private void loadCreator() {

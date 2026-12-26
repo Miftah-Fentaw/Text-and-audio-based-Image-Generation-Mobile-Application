@@ -1,31 +1,35 @@
 package media.mint.app.data.api;
 
 import media.mint.app.BuildConfig;
+import media.mint.app.data.auth.Renewal;
 import media.mint.app.data.auth.SupabaseClient;
 import media.mint.app.data.local.AppPreferences;
 import media.mint.app.data.local.TokenStore;
 import media.mint.app.util.Constants;
 
+import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
-import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Builds the connection to the server, again whenever its address changes in Settings. Every
- * request carries the session's access token, which is renewed before it runs out and once more
- * when the server refuses it.
+ * Builds the connection to the server, again whenever its address changes. {@link SessionGuard}
+ * takes care of the session and {@link RetryInterceptor} of short drops.
  */
 public final class ApiClient {
 
-    private static final String BEARER = "Bearer ";
+    private static final ExecutorService renewing = Executors.newSingleThreadExecutor();
     private static AppPreferences preferences;
     private static TokenStore tokens;
     private static ApiService service;
+    private static OkHttpClient client;
     private static String serviceUrl;
 
     private ApiClient() {
@@ -36,74 +40,78 @@ public final class ApiClient {
         tokens = tokenStore;
     }
 
+    /** The server's address in use now. */
+    public static String address() {
+        return preferences.getServerUrl();
+    }
+
     public static synchronized ApiService service() {
-        String url = preferences.getServerUrl();
+        String url = address();
         if (service == null || !url.equals(serviceUrl)) {
-            service = build(url);
+            if (client != null) {
+                // Nobody answers at the old address any more; don't wait for it
+                client.dispatcher().cancelAll();
+            }
+            client = client();
+            service = new Retrofit.Builder()
+                    .baseUrl(url)
+                    .client(client)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+                    .create(ApiService.class);
             serviceUrl = url;
         }
         return service;
     }
 
-    private static ApiService build(String url) {
+    /** Gets a new access token in the background if the current one runs out soon, so no request has to wait for it. */
+    public static void renewAhead() {
+        renewing.execute(() -> {
+            String token = tokens.getToken();
+            if (token != null && tokens.expiresWithin(Constants.RENEW_AHEAD_MS)
+                    && SupabaseClient.renew(tokens, token).outcome == Renewal.Outcome.REFUSED) {
+                SessionEvents.expire();
+            }
+        });
+    }
+
+    private static OkHttpClient client() {
         HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
         // Not the bodies: they hold recordings
         logging.setLevel(BuildConfig.DEBUG ? HttpLoggingInterceptor.Level.BASIC : HttpLoggingInterceptor.Level.NONE);
         logging.redactHeader("Authorization");
+        SessionGuard session = new SessionGuard(tokens, stale -> SupabaseClient.renew(tokens, stale),
+                SessionEvents::expire);
 
-        OkHttpClient client = new OkHttpClient.Builder()
+        return new OkHttpClient.Builder()
                 .connectTimeout(Constants.CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .readTimeout(Constants.READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .writeTimeout(Constants.READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                .addInterceptor(chain -> {
-                    String token = tokens.getToken();
-                    if (token != null && tokens.expiresSoon()) {
-                        String fresh = refresh(token);
-                        token = fresh != null ? fresh : token;
-                    }
-                    Request request = chain.request();
-                    if (token != null) {
-                        request = request.newBuilder().header("Authorization", BEARER + token).build();
-                    }
-                    return chain.proceed(request);
-                })
-                // Asked once per 401: get a new token and try again, or end the session
-                .authenticator((route, response) -> {
-                    String sent = response.request().header("Authorization");
-                    if (sent == null || !sent.startsWith(BEARER)) {
-                        return null;
-                    }
-                    String fresh = priorCount(response) == 0 ? refresh(sent.substring(BEARER.length())) : null;
-                    if (fresh == null || fresh.equals(sent.substring(BEARER.length()))) {
-                        tokens.clear();
-                        SessionEvents.expire();
-                        return null;
-                    }
-                    return response.request().newBuilder().header("Authorization", BEARER + fresh).build();
-                })
+                .addInterceptor(session)
+                .authenticator(session)
+                .addInterceptor(new RetryInterceptor(Connectivity::hasNoNetwork, Thread::sleep))
+                .addInterceptor(ApiClient::allowTimeToGenerate)
                 .addInterceptor(logging)
+                .addInterceptor(chain -> {
+                    try {
+                        Response response = chain.proceed(chain.request());
+                        Connectivity.serverAnswered();
+                        return response;
+                    } catch (IOException e) {
+                        if (!chain.call().isCanceled()) {
+                            Connectivity.serverFailed();
+                        }
+                        throw e;
+                    }
+                })
                 .build();
-
-        return new Retrofit.Builder()
-                .baseUrl(url)
-                .client(client)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build()
-                .create(ApiService.class);
     }
 
-    /** A new access token from Supabase. Blocks. */
-    private static String refresh(String stale) {
-        return SupabaseClient.refreshBlocking(tokens, stale);
-    }
-
-    private static int priorCount(Response response) {
-        int count = 0;
-        Response prior = response.priorResponse();
-        while (prior != null) {
-            count++;
-            prior = prior.priorResponse();
+    private static Response allowTimeToGenerate(Interceptor.Chain chain) throws IOException {
+        if (chain.request().url().encodedPath().contains("/api/generate/")) {
+            chain = chain.withReadTimeout(Constants.GENERATE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .withWriteTimeout(Constants.GENERATE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
         }
-        return count;
+        return chain.proceed(chain.request());
     }
 }

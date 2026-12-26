@@ -2,6 +2,7 @@ package media.mint.app.data.repository;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +14,7 @@ import media.mint.app.data.api.ApiClient;
 import media.mint.app.data.api.ApiErrors;
 import media.mint.app.data.api.ApiService;
 import media.mint.app.data.api.Mappers;
+import media.mint.app.data.api.SessionException;
 import media.mint.app.data.local.AppPreferences;
 import media.mint.app.data.model.ApiDtos;
 import media.mint.app.domain.model.GenerationRequest;
@@ -22,6 +24,7 @@ import media.mint.app.domain.repository.ImageRepository;
 import media.mint.app.util.Constants;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -156,6 +159,9 @@ public class ImageRepositoryImpl implements ImageRepository {
         private String generationId;
         private boolean cancelled;
         private int polls;
+        /** Questions in a row that got no answer */
+        private int misses;
+        private long followedSince;
 
         GenerationJob(Callback<GenerationResult> callback) {
             this.callback = callback;
@@ -184,11 +190,18 @@ public class ImageRepositoryImpl implements ImageRepository {
             }
             ApiDtos.Generation dto = response.body();
             if (!response.isSuccessful() || dto == null) {
-                callback.onError(ApiErrors.describe(response));
+                if (generationId != null && isPassing(response.code())) {
+                    misses++;
+                    askAgain();
+                } else {
+                    callback.onError(ApiErrors.describe(response));
+                }
                 return;
             }
-            if (dto.id != null) {
+            misses = 0;
+            if (dto.id != null && generationId == null) {
                 generationId = dto.id;
+                followedSince = SystemClock.elapsedRealtime();
             }
             if ("failed".equals(dto.status) || "cancelled".equals(dto.status)) {
                 callback.onError(dto.errorMessage != null
@@ -196,11 +209,7 @@ public class ImageRepositoryImpl implements ImageRepository {
             } else if ("completed".equals(dto.status) && dto.imageUrl != null) {
                 callback.onSuccess(new GenerationResult(Mappers.toItem(dto)));
             } else if (dto.id != null && ("pending".equals(dto.status) || "processing".equals(dto.status))) {
-                if (polls++ < Constants.MAX_POLLS) {
-                    handler.postDelayed(() -> start(api().getGeneration(dto.id)), Constants.POLL_INTERVAL_MS);
-                } else {
-                    callback.onError(ApiErrors.text(R.string.error_takes_long));
-                }
+                askAgain();
             } else {
                 callback.onError(ApiErrors.text(R.string.error_no_image));
             }
@@ -208,9 +217,32 @@ public class ImageRepositoryImpl implements ImageRepository {
 
         @Override
         public void onFailure(@NonNull Call<ApiDtos.Generation> call, @NonNull Throwable t) {
-            if (!cancelled) {
+            if (cancelled) {
+                return;
+            }
+            boolean ended = t instanceof SessionException && ((SessionException) t).isEnded();
+            if (generationId != null && t instanceof IOException && !ended) {
+                // The server goes on making the image without us, so a drop doesn't lose it
+                misses++;
+                askAgain();
+            } else {
                 callback.onError(ApiErrors.describe(t));
             }
+        }
+
+        /** Asks about the image again in a moment, later each time there is no answer. */
+        private void askAgain() {
+            boolean tooLong = SystemClock.elapsedRealtime() - followedSince > Constants.FOLLOW_LIMIT_MS;
+            if (polls++ >= Constants.MAX_POLLS || tooLong) {
+                callback.onError(ApiErrors.text(misses > 0 ? R.string.error_image_lost : R.string.error_takes_long));
+                return;
+            }
+            long wait = Math.min(Constants.POLL_INTERVAL_MS * (misses + 1), Constants.LONGEST_POLL_INTERVAL_MS);
+            handler.postDelayed(() -> start(api().getGeneration(generationId)), wait);
+        }
+
+        private boolean isPassing(int code) {
+            return code >= 500 || code == 429 || code == 408;
         }
     }
 }

@@ -84,6 +84,7 @@ Short and quiet; nothing loops except the prompt bar's examples and the loading 
 | Your stats | Bars grow from zero, one after another |
 | Prompt of the day | The picture settles into place |
 | Sign in | Photos and the Mint logo drift past at the top, in columns that lean 8° to the right. Each column shows the logo every third or fourth tile. Edge columns fill the corners. |
+| Offline line | Fades in above the bottom bar: `surface_sunken` with `text_primary` while offline, then `brand` with `on_brand` for 2.5 seconds when back online. |
 | Pull to refresh | The Mint animation comes down from the top of the list in a round badge, growing and turning with the pull. Past the line it starts to play and the phone ticks; letting go sends it back up and the loading overlay takes over. |
 | Loading | The overlay waits 150 ms, so quick loads don't flash, then fades in over 200 ms while the screen behind blurs; it fades out the same way. The animation loops while it shows. |
 

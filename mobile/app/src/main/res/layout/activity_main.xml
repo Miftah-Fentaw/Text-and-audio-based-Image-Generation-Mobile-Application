@@ -18,10 +18,29 @@
             android:id="@+id/nav_host_fragment"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            app:layout_constraintBottom_toTopOf="@id/bottom_bar"
+            app:layout_constraintBottom_toTopOf="@id/connection"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Says that there is no connection, and when it is back -->
+        <TextView
+            android:id="@+id/connection"
+            style="@style/Text.Mint.Label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:background="@color/surface_sunken"
+            android:drawablePadding="8dp"
+            android:gravity="center"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="8dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@id/bottom_bar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:text="@string/offline_banner"
+            tools:visibility="visible" />
 
         <!-- Holds the bar above the system navigation, in the page colour -->
         <FrameLayout

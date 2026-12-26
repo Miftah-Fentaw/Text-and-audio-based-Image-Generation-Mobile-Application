@@ -1,5 +1,8 @@
 import uuid
 
+import jwt
+from cryptography.hazmat.primitives.asymmetric import ec
+
 from conftest import make_token
 
 
@@ -28,6 +31,23 @@ def test_requests_without_a_valid_token_are_refused(client):
     response = client.get("/api/me", headers=bearer(wrong_key))
     assert response.status_code == 401
     assert response.json()["detail"]
+
+
+def test_a_sign_in_that_cannot_be_checked_is_not_refused(client, monkeypatch):
+    """The app ends the session on a 401, so trouble reaching Supabase must not look like one."""
+    key = ec.generate_private_key(ec.SECP256R1())
+    token = jwt.encode({"sub": str(uuid.uuid4())}, key, algorithm="ES256", headers={"kid": "k1"})
+
+    def answer(error):
+        def get_signing_key(self, _token):
+            raise error
+        monkeypatch.setattr(jwt.PyJWKClient, "get_signing_key_from_jwt", get_signing_key)
+        return client.get("/api/me", headers=bearer(token))
+
+    response = answer(jwt.PyJWKClientConnectionError("no route"))
+    assert response.status_code == 503
+    assert "Try again" in response.json()["detail"]
+    assert answer(jwt.PyJWKClientError("no such key")).status_code == 401
 
 
 def test_first_request_adds_the_user_from_the_token(client):

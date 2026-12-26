@@ -45,6 +45,8 @@ public class LoadingOverlay extends FrameLayout {
     /** Loads quicker than this don't flash the overlay */
     private static final long SHOW_DELAY_MS = 150;
     private static final long FADE_MS = 200;
+    /** After this the user is told that it's taking long, so it doesn't look stuck */
+    private static final long SLOW_AFTER_MS = 8000;
     private static final float BLUR_DP = 16f;
 
     @Nullable
@@ -60,6 +62,9 @@ public class LoadingOverlay extends FrameLayout {
     /** Whether the user asked for the coming load */
     private boolean asked;
     private final Runnable reveal = this::reveal;
+    private final Runnable sayItsSlow = this::sayItsSlow;
+    private boolean tellsWhenSlow = true;
+    private boolean slowShown;
     private final OnLayoutChangeListener follow = (v, l, t, r, b, ol, ot, or, ob) -> cover();
 
     public LoadingOverlay(@NonNull Context context) {
@@ -148,6 +153,7 @@ public class LoadingOverlay extends FrameLayout {
 
     private void detach() {
         removeCallbacks(reveal);
+        removeCallbacks(sayItsSlow);
         unblur();
         if (target != null) {
             target.removeOnLayoutChangeListener(follow);
@@ -184,6 +190,33 @@ public class LoadingOverlay extends FrameLayout {
         wanted = true;
         removeCallbacks(reveal);
         postDelayed(reveal, SHOW_DELAY_MS);
+        watchForSlow();
+    }
+
+    /**
+     * Whether to say so when loading takes long. Off while waiting for something other than the
+     * connection, such as a choice in Google's sheet. Turning it on starts the wait again.
+     */
+    public void setTellsWhenSlow(boolean tells) {
+        tellsWhenSlow = tells;
+        if (wanted) {
+            watchForSlow();
+        }
+    }
+
+    private void watchForSlow() {
+        removeCallbacks(sayItsSlow);
+        if (tellsWhenSlow) {
+            postDelayed(sayItsSlow, SLOW_AFTER_MS);
+        }
+    }
+
+    private void sayItsSlow() {
+        // Not over what the screen itself says there
+        if (wanted && detail.getVisibility() != VISIBLE) {
+            slowShown = true;
+            setText(detail, getContext().getString(R.string.loading_slow));
+        }
     }
 
     public void show(@StringRes int message) {
@@ -193,7 +226,11 @@ public class LoadingOverlay extends FrameLayout {
     /** Null text is left out. */
     public void show(@Nullable CharSequence message, @Nullable CharSequence detail) {
         setText(this.message, message);
-        setText(this.detail, detail);
+        // Asked again for the same load, as when a state is observed twice: what was said stays
+        if (!wanted || !slowShown || detail != null) {
+            slowShown = false;
+            setText(this.detail, detail);
+        }
         show();
     }
 
@@ -253,6 +290,7 @@ public class LoadingOverlay extends FrameLayout {
     public void hide() {
         wanted = false;
         removeCallbacks(reveal);
+        removeCallbacks(sayItsSlow);
         if (getVisibility() != VISIBLE) {
             return;
         }
@@ -337,6 +375,7 @@ public class LoadingOverlay extends FrameLayout {
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         removeCallbacks(reveal);
+        removeCallbacks(sayItsSlow);
         unblur();
     }
 }

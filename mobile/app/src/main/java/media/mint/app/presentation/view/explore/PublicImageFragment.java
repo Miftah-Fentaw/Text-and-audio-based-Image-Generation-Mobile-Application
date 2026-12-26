@@ -111,6 +111,11 @@ public class PublicImageFragment extends Fragment {
             show(known);
         }
         load();
+        Ui.onReconnect(getViewLifecycleOwner(), () -> {
+            if (image == null) {
+                load();
+            }
+        });
         ServiceLocator.library().getFavorites().observe(getViewLifecycleOwner(), this::showFavorite);
     }
 

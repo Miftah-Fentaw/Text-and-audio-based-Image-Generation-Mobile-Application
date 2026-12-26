@@ -69,6 +69,7 @@ public class ReportedFragment extends Fragment {
             update();
         });
         reported.loadIfNeeded();
+        Ui.onReconnect(getViewLifecycleOwner(), reported::reloadIfFailed);
     }
 
     private void showAgain(ReportedImage item) {

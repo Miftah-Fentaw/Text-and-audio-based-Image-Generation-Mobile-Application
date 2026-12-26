@@ -7,6 +7,8 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import media.mint.app.data.api.ApiClient;
+import media.mint.app.data.api.Connectivity;
 import media.mint.app.data.api.DevServer;
 import media.mint.app.presentation.view.Notifications;
 import media.mint.app.util.ServiceLocator;
@@ -22,12 +24,27 @@ public class MintApp extends Application {
         ServiceLocator.preferences().applyTheme();
         Notifications.createChannel(this);
         registerActivityLifecycleCallbacks(new VisibilityTracker());
-        if (BuildConfig.DEBUG) {
-            // The computer running the server may have another address on this network. The
-            // content is loaded once it's known.
-            DevServer.find(ServiceLocator.preferences(), () -> ServiceLocator.content().refresh());
-        } else {
+        Connectivity.start(this, () -> catchUp(true));
+    }
+
+    /**
+     * Brings the session and the ideas, styles and tips up to date, when the app is opened and when
+     * the connection is back. Screens that couldn't load then try again.
+     */
+    private static void catchUp(boolean connectionBack) {
+        ApiClient.renewAhead();
+        String before = ApiClient.address();
+        Runnable load = () -> {
             ServiceLocator.content().refresh();
+            if (connectionBack || !before.equals(ApiClient.address())) {
+                Connectivity.announceReturn();
+            }
+        };
+        if (BuildConfig.DEBUG) {
+            // The computer running the server may have another address on this network
+            DevServer.find(ServiceLocator.preferences(), load);
+        } else {
+            load.run();
         }
     }
 
@@ -40,8 +57,7 @@ public class MintApp extends Application {
         @Override
         public void onActivityStarted(@NonNull Activity activity) {
             if (startedActivities++ == 0) {
-                // Back in the app: the ideas, styles and tips may have changed on the server
-                ServiceLocator.content().refresh();
+                catchUp(false);
             }
         }
 

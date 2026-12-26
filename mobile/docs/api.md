@@ -11,10 +11,15 @@ The app's side is in `data/api/ApiService.java` (routes), `data/model/ApiDtos.ja
 | `BASE_URL` | `http://10.0.2.2:8000/` | `API_BASE_URL` in `mobile/.env`, else `app/build.gradle.kts` | Where the app looks first. `10.0.2.2` is the computer that runs the emulator. Must end with `/`. |
 | Server address | empty | Settings › Server address | Replaces `BASE_URL` on this phone. **Test connection** next to it checks it. See [development.md](development.md#connect-to-a-server). |
 | `DEV_SERVERS` | this computer's addresses, port 8000 | `app/build.gradle.kts`, debug builds only | Tried with `GET /` when the address in use doesn't answer. The first that answers becomes the server address. |
-| `CONNECT_TIMEOUT_SECONDS` | 30 | `util/Constants.java` | Time to reach the server |
-| `READ_TIMEOUT_SECONDS` | 120 | `util/Constants.java` | Longest silence while waiting for an answer |
+| `CONNECT_TIMEOUT_SECONDS` | 10 | `util/Constants.java` | Time to reach the server |
+| `READ_TIMEOUT_SECONDS` | 20 | `util/Constants.java` | Longest silence while waiting for an answer |
+| `GENERATE_TIMEOUT_SECONDS` | 120 | `util/Constants.java` | The same for `/api/generate/…`, where the server may turn speech into words first |
+| `SIGN_IN_TIMEOUT_SECONDS` | 25 | `util/Constants.java` | Longest time for a whole request to Supabase |
+| `RENEW_AHEAD_MS` | 10 minutes | `util/Constants.java` | A token with less time left is renewed when the app is opened |
 | `POLL_INTERVAL_MS` | 2000 | `util/Constants.java` | Pause between status requests |
 | `MAX_POLLS` | 90 | `util/Constants.java` | Status requests before giving up, about 3 minutes |
+| `LONGEST_POLL_INTERVAL_MS` | 8000 | `util/Constants.java` | Longest pause between status requests while none is answered |
+| `FOLLOW_LIMIT_MS` | 5 minutes | `util/Constants.java` | The app stops asking about an image after this |
 | `IMAGE_TIMEOUT_MS` | 30000 | `util/Constants.java` | Time limit for loading a finished image |
 | `MAX_PROMPT_LENGTH` | 500 | `util/Constants.java` | Longest prompt the user can type. The server takes up to 1000. |
 
@@ -33,7 +38,9 @@ Every Supabase request carries the project's anon key in an `apikey` header. Eve
 Authorization: Bearer <Supabase access token>
 ```
 
-The tokens are kept in `data/local/TokenStore.java`. A minute before the access token expires, the app swaps the refresh token for a new pair (`grant_type=refresh_token`). If the server still answers **401**, the app refreshes once and repeats the request. If that fails too, the session ends: the app forgets the tokens and opens the sign-in screen with "Your session has ended. Log in again."
+The tokens are kept in `data/local/TokenStore.java`. A minute before the access token expires, the app swaps the refresh token for a new pair (`grant_type=refresh_token`). If the server still answers **401**, the app does so once and repeats the request. The session ends only when Supabase refuses the refresh token, or the server refuses the new access token too: the app forgets the tokens and opens the sign-in screen with "Your session has ended. Log in again." When Supabase can't be reached the user stays signed in.
+
+The server answers **503**, not 401, when it can't get Supabase's keys to check a token.
 
 Signing out also calls `POST {SUPABASE_URL}/auth/v1/logout`.
 
@@ -374,16 +381,21 @@ Hearts other people gave the user's images, newest first. The user's own hearts 
 
 | What happened | What the user reads |
 | --- | --- |
-| No connection, or the server is off | Can't reach the server. Check your connection and try again. |
-| A time limit passed | The server took too long to answer. Try again. |
+| The phone has no connection | You're offline. Check your Wi-Fi or mobile data. |
+| Connected, but Android finds no internet | This network has no internet access. Try another Wi-Fi or mobile data. |
+| The server is off or can't be reached | Mint's server can't be reached right now. Try again in a moment. |
+| A time limit passed | This took too long. Your connection may be slow. Try again. |
+| The token couldn't be renewed just now | We couldn't check your sign-in just now. You're still signed in. Try again in a moment. |
 | The answer is not valid JSON | The server sent an unexpected answer. Try again. |
 | Any HTTP error with a text in `detail` | That text |
-| HTTP 401, after one refresh | Your session has ended. Log in again. |
+| HTTP 502, 503 or 504 | Mint is busy or restarting. Try again in a moment. |
+| The session has ended | Your session has ended. Log in again. |
 | HTTP 404 or 405 | This isn't available on the server yet. |
 | HTTP 413 | The recording is too large. Keep it under a minute. |
 | HTTP 429 | You've made a lot of images. Wait a moment and try again. |
 | Another HTTP error | The server had a problem (error *code*). Try again. |
 | `status` is `failed` | `error_message`, or: The image couldn't be created. Try a different description. |
+| The connection was gone too long while an image was made | The connection dropped while your image was being made. It'll be in your gallery once it's ready. |
 | Still not finished after 90 requests | This is taking longer than usual. Check your Gallery in a few minutes. |
 
 `detail` is where FastAPI puts the text of an `HTTPException`, and the server writes those for people, so they reach the user as written:
