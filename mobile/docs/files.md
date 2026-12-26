@@ -9,6 +9,7 @@ One line about each file in the repository, except build output and personal set
 | [`.gitignore`](../../.gitignore) | What Git leaves out in the whole repository |
 | [`README.md`](../../README.md) | Overview, setup and links to the documentation |
 | [`LICENSE`](../../LICENSE) | MIT License |
+| [`.github/assets/mint-logo.png`](../../.github/assets/mint-logo.png) | The logo in the README, with rounded corners |
 
 ## Android Studio settings
 
